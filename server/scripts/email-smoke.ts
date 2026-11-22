@@ -73,8 +73,11 @@ async function latestCode(
 async function main() {
   const suffix = Date.now().toString(36).slice(-6);
   const username = `mail_${suffix}`;
-  const email = `mail_${suffix}@example.com`;
-  const newEmail = `mail_${suffix}_new@example.com`;
+  const supplied = process.env.TEST_EMAIL?.trim().toLowerCase();
+  const email = supplied || `mail_${suffix}@example.com`;
+  const newEmail = supplied
+    ? supplied.replace('@', '+new@')
+    : `mail_${suffix}_new@example.com`;
   const password = 'secreto123';
   const newPassword = 'secreto456';
 

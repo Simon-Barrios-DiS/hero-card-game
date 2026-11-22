@@ -231,6 +231,15 @@ El servidor usa el patrón **outbox**: siempre guarda el correo renderizado en `
 
 Sin proveedor configurado la lógica funciona, pero **los usuarios no reciben el correo real**.
 
+Para probar la entrega real con tu propio buzón:
+
+```powershell
+$env:TEST_EMAIL="tu@correo.com"
+npm run test:email
+```
+
+El script crea una cuenta temporal, envía verificación, reset y cambio de email, comprueba los códigos y borra la cuenta al terminar.
+
 ### Compra de sobres
 
 ```json
