@@ -80,6 +80,7 @@ function BattleSession({ target }: { target: number }) {
       const earned = registerMatch(
         winner === 'player' ? 'win' : 'loss',
         playerCombatWins,
+        target,
       );
       setTokensEarned(earned);
     },

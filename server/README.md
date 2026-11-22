@@ -1,0 +1,269 @@
+# Heroes API
+
+Backend autoritativo de **Hero Card Game**. Corre en **Cloudflare Workers** (Hono), guarda el estado en **Neon Postgres** con Drizzle ORM y se conecta mediante **Hyperdrive**.
+
+## Qué resuelve
+
+- Cuentas remotas con contraseñas **bcrypt** (pgcrypto en Postgres) y sesiones opacas.
+- Colección, mazos, tokens, tutorial y récord en la nube.
+- **Sobres autoritativos**: el servidor sortea, cobra, acredita duplicados y registra cada apertura.
+- **Recompensas de partida** con marcador validado e idempotencia por `clientMatchId`.
+- **Ledger de tokens** append-only para auditar cada movimiento.
+- Migración de cuentas locales de AsyncStorage.
+- Rate limiting en Postgres para login, registro, compras y partidas.
+
+## Arquitectura
+
+```
+Expo (móvil/web) ──HTTPS──▶ Cloudflare Worker (Hono)
+                                │
+                                ├─ Hyperdrive (pooling)
+                                │
+                                └─▶ Neon Postgres
+                                      ├─ users / sessions
+                                      ├─ heroes / user_heroes
+                                      ├─ decks / deck_cards
+                                      ├─ pack_openings
+                                      ├─ matches
+                                      ├─ token_ledger
+                                      └─ rate_limits
+```
+
+## Requisitos
+
+- Node.js 22.20+.
+- Neon CLI autenticado (`neon login`) y el proyecto vinculado con `neon.ts`.
+- Cuenta de Cloudflare para desplegar el Worker.
+- Hyperdrive está incluido en los planes Free y Paid de Workers.
+- bcrypt se calcula en Postgres, así que el plan gratuito de Workers es suficiente (10 ms de CPU por petición).
+
+## Desarrollo local
+
+### 1. Traer el entorno de Neon
+
+En la raíz del repo:
+
+```bash
+neon login
+neon deploy
+```
+
+`neon deploy` aplica `neon.ts` y escribe `.env.local` con:
+
+- `DATABASE_URL` (pooled, para la app)
+- `DATABASE_URL_UNPOOLED` (directa, para migraciones)
+- variables de rama
+
+Los scripts del servidor leen `.env.local` automáticamente. **No copies secretos a `server/.env`.**
+
+### 2. Migrar y sembrar
+
+```bash
+npm --prefix server install
+npm run db:migrate
+npm run db:seed
+```
+
+- Las migraciones usan `DATABASE_URL_UNPOOLED` (conexión directa), como recomienda Neon.
+- `db:seed` descarga el catálogo público, lo normaliza y hace upsert en `heroes`. La selección curada de 40 héroes tiene prioridad.
+- La migración `0001_enable_pgcrypto.sql` habilita bcrypt en Postgres.
+
+### 3. Worker local
+
+```bash
+npm run server:dev
+```
+
+El script lee `.env.local` y configura `CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE` automáticamente. El Worker queda en `http://localhost:8787`.
+
+Prueba:
+
+```bash
+curl http://localhost:8787/health
+```
+
+En otra terminal, la app:
+
+```bash
+npm run web
+```
+
+`EXPO_PUBLIC_API_URL` en `.env.local` debe apuntar a `http://localhost:8787`.
+
+### 4. Verificación
+
+```bash
+npm run test:economy   # sorteo, plan inicial y reembolsos
+npm run test:smoke     # registro, compras, mazos, partidas e idempotencia
+npm run db:stats       # totales reales en Neon
+```
+
+## Producción en Cloudflare
+
+```bash
+npx wrangler login
+
+npx wrangler hyperdrive create heroes-db \
+  --connection-string="postgresql://usuario:clave@ep-xxxx.region.aws.neon.tech/neondb?sslmode=require"
+```
+
+Usa la conexión **directa** (sin `-pooler`); Hyperdrive hace el pooling. Copia el `id` en `server/wrangler.jsonc`:
+
+```jsonc
+"hyperdrive": [
+  { "binding": "HYPERDRIVE", "id": "TU_HYPERDRIVE_ID" }
+]
+```
+
+Antes de desplegar, cambia `ALLOWED_ORIGINS` en `wrangler.jsonc` por el dominio de Pages (o déjalo en `*` solo para pruebas).
+
+```bash
+npm run server:deploy
+```
+
+## Contrato de la API
+
+Base: `https://<worker>.workers.dev/v1`
+
+Éxito:
+
+```json
+{ "ok": true, "data": { } }
+```
+
+Error:
+
+```json
+{ "ok": false, "error": { "code": "validation_error", "message": "…", "details": { } } }
+```
+
+| Método | Ruta | Auth | Descripción |
+| --- | --- | --- | --- |
+| GET | `/health` | No | Estado del Worker y de la BD |
+| GET | `/v1/catalog` | No | Catálogo completo (cacheable) |
+| GET | `/v1/heroes/:id` | No | Ficha de un héroe |
+| GET | `/v1/shop/offers` | No | Sobres y precios |
+| POST | `/v1/auth/register` | No | Crear cuenta |
+| POST | `/v1/auth/login` | No | Iniciar sesión |
+| POST | `/v1/auth/logout` | Bearer | Cerrar la sesión actual |
+| POST | `/v1/auth/logout-all` | Bearer | Cerrar todas las sesiones |
+| POST | `/v1/auth/import-local` | No | Migrar una cuenta local |
+| GET | `/v1/me` | Bearer | Snapshot completo de la cuenta |
+| GET | `/v1/me/collection` | Bearer | Colección y mazo |
+| PUT | `/v1/me/deck` | Bearer | Guardar mazo |
+| GET | `/v1/me/matches` | Bearer | Historial de partidas |
+| GET | `/v1/me/ledger` | Bearer | Historial de tokens |
+| POST | `/v1/shop/purchase` | Bearer | Comprar y abrir sobres |
+| POST | `/v1/matches` | Bearer | Registrar resultado de partida |
+
+### Autenticación
+
+```http
+Authorization: Bearer <token>
+```
+
+Token aleatorio de 32 bytes; en la base solo se guarda su SHA-256. Sesiones de 30 días (`SESSION_TTL_DAYS`).
+
+### Registro y login
+
+```json
+POST /v1/auth/register
+{ "username": "mi_usuario", "password": "secreto123" }
+```
+
+Devuelve `{ user, token, expiresAt }`. El usuario incluye tokens, tutorial, récord, colección y mazo.
+
+### Compra de sobres
+
+```json
+POST /v1/shop/purchase
+{ "offerId": "pack5", "idempotencyKey": "purchase_1732300000_abc123" }
+```
+
+- `offerId`: `pack1` (10), `pack3` (20), `pack5` (40), `pack10` (70).
+- Repetir `idempotencyKey` devuelve el mismo resultado sin cobrar ni sortear otra vez.
+- Todo ocurre en una transacción con bloqueo de la fila del usuario.
+- El set inicial (1 SSR + 9 SR + 20 comunes) se genera en la primera compra de una cuenta nueva.
+
+### Registrar partida
+
+```json
+POST /v1/matches
+{
+  "mode": "classic",
+  "result": "win",
+  "combatsWon": 10,
+  "combatsLost": 4,
+  "clientMatchId": "match_1732300000_abc123"
+}
+```
+
+- `mode`: `classic` (objetivo 10) o `quick` (objetivo 3).
+- Una victoria exige `combatsWon === objetivo`.
+- Recompensa: `combatsWon × 5` tokens.
+- `clientMatchId` es idempotente.
+
+### Migrar cuenta local
+
+```json
+POST /v1/auth/import-local
+{
+  "username": "coleccion",
+  "password": "coleccion123",
+  "local": {
+    "passwordSalt": "…",
+    "passwordHash": "…",
+    "tokens": 1000,
+    "ownsAllCards": true,
+    "ownedHeroIds": [70, 644],
+    "deckIds": [70],
+    "tutorial": { "singleBought": true, "fiveBought": true },
+    "record": { "wins": 3, "losses": 1, "draws": 0, "matches": 4 }
+  }
+}
+```
+
+El servidor verifica el hash FNV-1a local y crea la cuenta con bcrypt. Solo acepta héroes que existan en el catálogo.
+
+## Seguridad
+
+- bcrypt (coste 10–14, por defecto 12) calculado en Postgres.
+- Sesiones opacas con hash SHA-256 y expiración.
+- Rate limiting: registro 5/h por IP, login 20/min por IP y 10/15 min por usuario, partidas 120/h por usuario.
+- Validación con Zod.
+- CORS configurable con `ALLOWED_ORIGINS`.
+- Compras y partidas con idempotencia, transacciones y ledger append-only.
+- Nunca se guarda la contraseña en claro ni se devuelve el hash.
+
+## Variables
+
+| Variable | Dónde | Descripción |
+| --- | --- | --- |
+| `DATABASE_URL` | `.env.local` (Neon) | Pooled; la usa la app en producción vía Hyperdrive |
+| `DATABASE_URL_UNPOOLED` | `.env.local` (Neon) | Directa; migraciones, seed y stats |
+| `CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE` | `server:dev` | La inyecta el script desde `.env.local` |
+| `ALLOWED_ORIGINS` | `wrangler.jsonc` | Orígenes permitidos, separados por coma o `*` |
+| `AUTH_BCRYPT_COST` | `wrangler.jsonc` | Coste bcrypt (10–14, por defecto 12) |
+| `SESSION_TTL_DAYS` | `wrangler.jsonc` | Duración de la sesión en días |
+
+## Scripts
+
+```bash
+npm run dev           # worker local (inyecta Hyperdrive local)
+npm run deploy        # wrangler deploy
+npm run typecheck     # tsc --noEmit
+npm run db:generate   # genera migración desde el schema
+npm run db:migrate    # aplica migraciones
+npm run db:seed       # sincroniza el catálogo
+npm run db:stats      # totales reales en Neon
+npm run test:economy  # invariantes del sorteo
+npm run test:smoke    # prueba end-to-end contra el Worker local
+npm run db:studio     # Drizzle Studio
+```
+
+## Siguientes pasos
+
+1. ~~Configurar Hyperdrive y desplegar el Worker.~~ Hecho: `heroes-api.heroes-server.workers.dev`.
+2. ~~Desplegar la web en Cloudflare Pages.~~ Hecho: `hero-card-game.pages.dev`.
+3. Validación de partidas por replay determinista (el motor ya acepta RNG inyectado).
+4. Dominio propio opcional para la web y la API.

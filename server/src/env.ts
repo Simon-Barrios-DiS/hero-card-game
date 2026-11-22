@@ -1,0 +1,21 @@
+export interface Env {
+  /** Binding de Cloudflare Hyperdrive hacia Neon. */
+  HYPERDRIVE: Hyperdrive;
+  ENVIRONMENT?: string;
+  /** Lista separada por comas, o "*" para permitir cualquier origen. */
+  ALLOWED_ORIGINS?: string;
+  AUTH_BCRYPT_COST?: string;
+  SESSION_TTL_DAYS?: string;
+}
+
+export function intVar(value: string | undefined, fallback: number): number {
+  const parsed = Number(value);
+  return Number.isFinite(parsed) && parsed > 0 ? Math.floor(parsed) : fallback;
+}
+
+export function allowedOrigins(value: string | undefined): string[] {
+  return (value ?? '*')
+    .split(',')
+    .map((origin) => origin.trim())
+    .filter(Boolean);
+}

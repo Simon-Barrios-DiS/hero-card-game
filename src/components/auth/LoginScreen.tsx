@@ -10,29 +10,36 @@ import { colors, fonts, radii, spacing, withAlpha } from '../../theme';
 type AuthMode = 'login' | 'register';
 
 export function LoginScreen() {
-  const { login, register } = useAuth();
+  const { login, register, backendEnabled } = useAuth();
   const [mode, setMode] = useState<AuthMode>('login');
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [confirmation, setConfirmation] = useState('');
   const [error, setError] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
 
   const switchMode = (next: AuthMode) => {
     setMode(next);
     setError(null);
   };
 
-  const handleSubmit = () => {
+  const handleSubmit = async () => {
+    if (submitting) return;
     setError(null);
     if (mode === 'register' && password !== confirmation) {
       setError('Las contraseñas no coinciden.');
       return;
     }
-    const result =
-      mode === 'login'
-        ? login(username, password)
-        : register(username, password);
-    if (!result.ok) setError(result.error);
+    setSubmitting(true);
+    try {
+      const result =
+        mode === 'login'
+          ? await login(username, password)
+          : await register(username, password);
+      if (!result.ok) setError(result.error);
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -53,7 +60,7 @@ export function LoginScreen() {
           HERO CARD GAME
         </AppText>
         <AppText variant="caption" color={colors.textMuted} align="center">
-          Beta 1.0 · Solo local/offline · usuario y contraseña
+          Beta 1.1 · Cuenta en la nube · usuario y contraseña
         </AppText>
       </View>
 
@@ -137,20 +144,33 @@ export function LoginScreen() {
           icon={mode === 'login' ? 'login' : 'account-plus-outline'}
           size="md"
           fullWidth
+          loading={submitting}
         />
       </View>
 
-      <View style={styles.demo}>
-        <AppText variant="label" size={8} color={colors.textDim}>
-          CUENTAS DE PRUEBA
-        </AppText>
-        <AppText variant="caption" size={10} color={colors.textMuted}>
-          coleccion · coleccion123 — todas las cartas
-        </AppText>
-        <AppText variant="caption" size={10} color={colors.textMuted}>
-          novato · novato123 — cuenta de prueba con 50 tokens iniciales
-        </AppText>
-      </View>
+      {backendEnabled ? (
+        <View style={styles.demo}>
+          <AppText variant="label" size={8} color={colors.textDim}>
+            CUENTA EN LA NUBE
+          </AppText>
+          <AppText variant="caption" size={10} color={colors.textMuted}>
+            Tu colección, mazos y tokens se guardan en Neon y se sincronizan
+            entre dispositivos.
+          </AppText>
+        </View>
+      ) : (
+        <View style={styles.demo}>
+          <AppText variant="label" size={8} color={colors.textDim}>
+            CUENTAS DE PRUEBA
+          </AppText>
+          <AppText variant="caption" size={10} color={colors.textMuted}>
+            coleccion · coleccion123 — todas las cartas
+          </AppText>
+          <AppText variant="caption" size={10} color={colors.textMuted}>
+            novato · novato123 — cuenta de prueba con 50 tokens iniciales
+          </AppText>
+        </View>
+      )}
     </ScrollScreen>
   );
 }

@@ -1,0 +1,39 @@
+{
+  "name": "@heroes/server",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "API autoritativa de Hero Card Game (Cloudflare Workers + Neon)",
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "deploy": "wrangler deploy",
+    "typecheck": "tsc --noEmit",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "drizzle-kit migrate",
+    "db:seed": "tsx scripts/seed-catalog.ts",
+    "db:studio": "drizzle-kit studio",
+    "test:economy": "tsx scripts/verify-economy.ts",
+    "test:smoke": "tsx scripts/smoke.ts",
+    "test:prod": "node scripts/prod-check.mjs",
+    "db:stats": "tsx scripts/db-stats.ts",
+    "hyperdrive:create": "node scripts/create-hyperdrive.mjs",
+    "db:role": "node scripts/create-db-role.mjs",
+    "pages:create": "wrangler pages project create hero-card-game --production-branch main",
+    "pages:deploy": "wrangler pages deploy ../dist --project-name hero-card-game --branch main"
+  },
+  "dependencies": {
+    "drizzle-orm": "^0.45.4",
+    "hono": "^4.13.20",
+    "pg": "^8.23.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261121.1",
+    "@types/pg": "^8.23.1",
+    "dotenv": "^18.0.10",
+    "drizzle-kit": "^0.31.11",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "wrangler": "^4.158.0"
+  }
+}

@@ -1,0 +1,6 @@
+# Variables locales del Worker (wrangler dev). No se suben al repositorio.
+# La conexión a Neon en local se configura con la variable de entorno
+# CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE, no aquí.
+ALLOWED_ORIGINS=http://localhost:8081,http://localhost:19006
+AUTH_BCRYPT_COST=12
+SESSION_TTL_DAYS=30

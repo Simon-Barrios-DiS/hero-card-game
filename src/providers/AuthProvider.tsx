@@ -21,6 +21,19 @@ import {
   saveAccountStore,
   type StoredUser,
 } from '../data/authStorage';
+import {
+  BACKEND_ENABLED,
+  BackendError,
+  clearSessionToken,
+  errorMessage,
+  fetchMe,
+  loadSessionToken,
+  loginRemote,
+  logoutRemote,
+  registerRemote,
+  saveSessionToken,
+  toStoredUser,
+} from '../data/backend';
 import { createSalt, hashPassword } from '../utils/password';
 import type { MatchRecord } from '../game/types';
 
@@ -34,10 +47,13 @@ export type AuthResult =
 interface AuthContextValue {
   ready: boolean;
   currentUser: StoredUser | null;
-  login: (username: string, password: string) => AuthResult;
-  register: (username: string, password: string) => AuthResult;
-  logout: () => void;
+  backendEnabled: boolean;
+  sessionToken: string | null;
+  login: (username: string, password: string) => Promise<AuthResult>;
+  register: (username: string, password: string) => Promise<AuthResult>;
+  logout: () => Promise<void>;
   updateCurrentUser: (updater: (user: StoredUser) => StoredUser) => void;
+  refreshUser: () => Promise<StoredUser | null>;
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
@@ -117,14 +133,37 @@ function createUserId(): string {
 }
 
 export function AuthProvider({ children }: { children: ReactNode }) {
+  // Modo local (sin EXPO_PUBLIC_API_URL) para no romper el uso offline.
   const [users, setUsers] = useState<StoredUser[]>([]);
   const [currentUserId, setCurrentUserId] = useState<string | null>(null);
+
+  // Modo remoto (Neon a través de la API).
+  const [remoteUser, setRemoteUser] = useState<StoredUser | null>(null);
+  const [sessionToken, setSessionToken] = useState<string | null>(null);
+
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
     let active = true;
 
     (async () => {
+      if (BACKEND_ENABLED) {
+        const token = await loadSessionToken();
+        if (!active) return;
+        if (token) {
+          try {
+            const snapshot = await fetchMe(token);
+            if (!active) return;
+            setSessionToken(token);
+            setRemoteUser(toStoredUser(snapshot));
+          } catch {
+            await clearSessionToken();
+          }
+        }
+        if (active) setReady(true);
+        return;
+      }
+
       const stored = await loadAccountStore();
       if (!active) return;
 
@@ -147,12 +186,32 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   useEffect(() => {
-    if (!ready) return;
+    if (!ready || BACKEND_ENABLED) return;
     void saveAccountStore({ users, currentUserId });
   }, [users, currentUserId, ready]);
 
+  const applyRemoteAuth = useCallback(async (username: string, password: string, mode: 'login' | 'register') => {
+    try {
+      const auth =
+        mode === 'login'
+          ? await loginRemote(username, password)
+          : await registerRemote(username, password);
+      await saveSessionToken(auth.token);
+      const user = toStoredUser(auth.user);
+      setSessionToken(auth.token);
+      setRemoteUser(user);
+      return { ok: true as const, user };
+    } catch (error) {
+      return { ok: false as const, error: errorMessage(error) };
+    }
+  }, []);
+
   const login = useCallback(
-    (username: string, password: string): AuthResult => {
+    async (username: string, password: string): Promise<AuthResult> => {
+      if (BACKEND_ENABLED) {
+        return applyRemoteAuth(username, password, 'login');
+      }
+
       const key = normalizeUsername(username);
       const user = users.find(
         (item) => normalizeUsername(item.username) === key,
@@ -167,12 +226,29 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setCurrentUserId(user.id);
       return { ok: true, user };
     },
-    [users],
+    [applyRemoteAuth, users],
   );
 
   const register = useCallback(
-    (username: string, password: string): AuthResult => {
+    async (username: string, password: string): Promise<AuthResult> => {
       const cleanUsername = username.trim();
+
+      if (BACKEND_ENABLED) {
+        if (!USERNAME_PATTERN.test(cleanUsername)) {
+          return {
+            ok: false,
+            error: 'El usuario debe tener 3-16 letras, números o guiones bajos.',
+          };
+        }
+        if (password.length < MIN_PASSWORD_LENGTH) {
+          return {
+            ok: false,
+            error: `La contraseña debe tener al menos ${MIN_PASSWORD_LENGTH} caracteres.`,
+          };
+        }
+        return applyRemoteAuth(cleanUsername, password, 'register');
+      }
+
       if (!USERNAME_PATTERN.test(cleanUsername)) {
         return {
           ok: false,
@@ -199,13 +275,30 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setCurrentUserId(user.id);
       return { ok: true, user };
     },
-    [users],
+    [applyRemoteAuth, users],
   );
 
-  const logout = useCallback(() => setCurrentUserId(null), []);
+  const logout = useCallback(async () => {
+    if (BACKEND_ENABLED) {
+      try {
+        await logoutRemote(sessionToken);
+      } catch {
+        // Cerrar sesión localmente es suficiente.
+      }
+      await clearSessionToken();
+      setSessionToken(null);
+      setRemoteUser(null);
+      return;
+    }
+    setCurrentUserId(null);
+  }, [sessionToken]);
 
   const updateCurrentUser = useCallback(
     (updater: (user: StoredUser) => StoredUser) => {
+      if (BACKEND_ENABLED) {
+        setRemoteUser((previous) => (previous ? updater(previous) : previous));
+        return;
+      }
       if (!currentUserId) return;
       setUsers((previous) =>
         previous.map((user) =>
@@ -216,21 +309,53 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     [currentUserId],
   );
 
-  const currentUser = useMemo(
-    () => users.find((user) => user.id === currentUserId) ?? null,
-    [users, currentUserId],
-  );
+  const refreshUser = useCallback(async (): Promise<StoredUser | null> => {
+    if (!BACKEND_ENABLED) {
+      return users.find((user) => user.id === currentUserId) ?? null;
+    }
+    if (!sessionToken) return null;
+    try {
+      const snapshot = await fetchMe(sessionToken);
+      const user = toStoredUser(snapshot);
+      setRemoteUser(user);
+      return user;
+    } catch (error) {
+      if (error instanceof BackendError && error.status === 401) {
+        await clearSessionToken();
+        setSessionToken(null);
+        setRemoteUser(null);
+      }
+      return null;
+    }
+  }, [currentUserId, sessionToken, users]);
+
+  const currentUser = useMemo(() => {
+    if (BACKEND_ENABLED) return remoteUser;
+    return users.find((user) => user.id === currentUserId) ?? null;
+  }, [currentUserId, remoteUser, users]);
 
   const value = useMemo<AuthContextValue>(
     () => ({
       ready,
       currentUser,
+      backendEnabled: BACKEND_ENABLED,
+      sessionToken,
       login,
       register,
       logout,
       updateCurrentUser,
+      refreshUser,
     }),
-    [ready, currentUser, login, register, logout, updateCurrentUser],
+    [
+      ready,
+      currentUser,
+      sessionToken,
+      login,
+      register,
+      logout,
+      updateCurrentUser,
+      refreshUser,
+    ],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

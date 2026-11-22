@@ -1,0 +1,29 @@
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "heroes-api",
+	"main": "src/index.ts",
+	"compatibility_date": "2026-11-01",
+	"observability": {
+		"enabled": true
+	},
+	"triggers": {
+		"crons": [
+			"0 4 * * *"
+		]
+	},
+	"placement": {
+		"mode": "smart"
+	},
+	"vars": {
+		"ENVIRONMENT": "production",
+		"ALLOWED_ORIGINS": "https://hero-card-game.pages.dev,http://localhost:8081",
+		"AUTH_BCRYPT_COST": "12",
+		"SESSION_TTL_DAYS": "30"
+	},
+	"hyperdrive": [
+		{
+			"binding": "HYPERDRIVE",
+			"id": "9b32712e99c947e8bd958028f8c74d66"
+		}
+	]
+}

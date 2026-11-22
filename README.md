@@ -1,6 +1,6 @@
-# Hero Card Game — Beta 1.0
+# Hero Card Game — Beta 1.1
 
-> **Estado: Beta 1.0 · Solo local/offline.** La app funciona en el dispositivo sin backend propio ni sincronización en la nube. Las cuentas, la colección, los mazos, los tokens y el récord se guardan en el almacenamiento local (AsyncStorage). No hay integración de correo ni autenticación remota.
+> **Estado: Beta 1.1 · Cuenta en la nube.** Las cuentas, la colección, los mazos, los tokens y el récord viven en **Neon Postgres** y se sirven desde una API propia en **Cloudflare Workers**. La app mantiene caché local para seguir jugando sin conexión. Sin integración de correo.
 
 Juego de cartas de superhéroes para móvil, hecho con **Expo / React Native**. Cada partida enfrenta tu mazo contra la CPU en combates de cinco duelos de cualidades.
 
@@ -24,41 +24,56 @@ La cualidad **POD** existe en los datos y en la ficha de cada héroe, pero todav
 - **Compendio**: catálogo completo de consulta con búsqueda por nombre/alias, filtros por editorial y orden por nombre, poder o cada estadística, con dirección conmutable. Los héroes que no tienes aparecen en gris y marcados como “No lo tienes”.
 - **Ficha de héroe**: retrato, cualidades con barras animadas, biografía, aspecto, alias y gestión del mazo. Si hay token de la API oficial, la ficha se refresca contra ella.
 - **Partida**: tablero de 5 duelos, revelado escalonado, resumen de combate y pantalla de resultado con revancha. Cada ronda ganada suma 5 tokens. Si las cinco cartas de una formación comparten editorial y alineación, reciben +5 por duelo.
-- **Cuentas locales**: login con usuario y contraseña, registro local y sesión persistente. No hay integración con correo.
-- **Persistencia**: cuentas, colección, mazo, tokens, tutorial, récord y caché del catálogo se guardan con AsyncStorage.
+- **Cuentas en la nube**: login con usuario y contraseña, registro y sesión persistente contra la API. Las contraseñas se guardan con bcrypt en Postgres. Sin integración con correo.
+- **Persistencia**: cuentas, colección, mazo, tokens, tutorial y récord se guardan en Neon. La caché del catálogo y el token de sesión se guardan en AsyncStorage.
 - **Sin conexión**: incluye 40 héroes curados; el catálogo remoto se cachea y se refresca cada 24 h.
 
-## Cuentas de prueba
+## Cuentas
 
-Al primer arranque se crean dos cuentas locales:
+En modo nube, cualquier usuario puede crear una cuenta desde la pantalla de acceso. Cada cuenta nueva empieza con **50 tokens** y el tutorial pide comprar **1 sobre** y el **pack de 5**. Las primeras compras completan una colección inicial válida para el mazo.
 
-| Usuario | Contraseña | Estado |
-| --- | --- | --- |
-| `coleccion` | `coleccion123` | Todas las cartas, mazo inicial y 1000 tokens |
-| `novato` | `novato123` | Cuenta nueva: 0 cartas, 50 tokens y tutorial pendiente |
-
-Los usuarios nuevos empiezan con **50 tokens** y el tutorial pide comprar **1 sobre** y el **pack de 5**. Las primeras compras completan una colección inicial válida para el mazo. Las contraseñas se guardan con un hash local de prototipo; no sustituye una autenticación de servidor.
+Si arrancas la app sin `EXPO_PUBLIC_API_URL`, vuelve al modo local de demostración y crea las cuentas `coleccion` / `coleccion123` y `novato` / `novato123`.
 
 ## Estado de la versión
 
-- **Beta 1.0**: versión de prueba local.
-- **Solo local/offline**: no hay backend, sincronización entre dispositivos, correo ni autenticación remota.
-- Todos los datos de juego se guardan en **AsyncStorage** del dispositivo.
-- El catálogo público de Superhero API es opcional: si hay red se descarga y se cachea; sin red se usan los 40 héroes semilla.
-- El login y las contraseñas son locales y de prototipo.
+- **Beta 1.1**: cuentas y economía en la nube.
+- **Backend**: Cloudflare Worker con Hono + Neon Postgres (Drizzle + Hyperdrive). Economía autoritativa: sobres, tokens y recompensas se calculan en el servidor.
+- **Credenciales**: bcrypt en Postgres y sesiones opacas con expiración.
+- **Offline**: el catálogo y el token de sesión se cachean en el dispositivo; sin red se usan los 40 héroes semilla.
+- **Cloudflare Pages**: web desplegada en https://hero-card-game.pages.dev, conectada al Worker https://heroes-api.heroes-server.workers.dev.
 
 ## Cómo iniciar
 
-Requisitos: **Node.js 22.13 o superior** y npm.
+Requisitos: **Node.js 22.20 o superior** (Expo pide 22.13 y las herramientas de Neon piden 22.20) y npm.
 
 ```bash
 git clone https://github.com/Simon-Barrios-DiS/hero-card-game.git
 cd hero-card-game
 npm install
-npm run web
+npm --prefix server install
 ```
 
-La vista web se abre en `http://localhost:8081`.
+### Backend (Neon + Worker)
+
+El proyecto está vinculado a Neon con `neon.ts`. Para traer las variables y preparar la base:
+
+```bash
+neon login
+neon deploy          # aplica neon.ts y escribe .env.local
+npm run db:migrate   # migraciones sobre la conexión DIRECTA
+npm run db:seed      # catálogo de héroes
+```
+
+Después, en dos terminales:
+
+```bash
+npm run server:dev   # Worker en http://localhost:8787
+npm run web          # Expo Web en http://localhost:8081
+```
+
+`server:dev` lee `.env.local` y configura Hyperdrive local automáticamente; no hace falta pegar la cadena en `wrangler.jsonc`. Para desplegar el Worker se necesita `npx wrangler login` y crear la configuración de Hyperdrive (ver `server/README.md`).
+
+Si no hay backend configurado, la app arranca en **modo local de demostración** con las cuentas `coleccion` / `coleccion123` y `novato` / `novato123`.
 
 Para móvil:
 
@@ -68,27 +83,52 @@ npm run android      # emulador o dispositivo Android
 npm run ios          # simulador iOS (macOS)
 ```
 
-En el primer arranque se crean las cuentas de prueba (`coleccion` / `coleccion123` y `novato` / `novato123`). La app no necesita un backend ni una base de datos: el estado se guarda en el dispositivo. Para jugar sin conexión usa los 40 héroes semilla; si hay red, el catálogo público se descarga y se cachea.
-
-### Token opcional de Superhero API
-
-Copia `.env.example` a `.env` y completa:
+### Variables de entorno
 
 ```env
+# .env.local (lo escribe neon deploy)
+DATABASE_URL=postgresql://...
+DATABASE_URL_UNPOOLED=postgresql://...
+EXPO_PUBLIC_API_URL=http://localhost:8787
+
+# Opcional, token de la API oficial de Superhero API
 EXPO_PUBLIC_SUPERHERO_API_TOKEN=tu_token
 ```
 
-Sin token la app funciona igual: usa el catálogo público y los retratos del CDN. Con token, las fichas de detalle se refrescan contra la API oficial de Superhero API.
+Sin `EXPO_PUBLIC_API_URL`, la app usa el modo local. Sin el token de Superhero API, usa el catálogo público y los retratos del CDN.
 
 ## Scripts
 
 ```bash
-npm run typecheck   # TypeScript en modo estricto
-npm run lint        # ESLint de Expo
-npm run simulate    # 250 partidas automáticas del motor y la IA
+npm run typecheck      # TypeScript en modo estricto
+npm run lint           # ESLint de Expo
+npm run build          # export web a dist/
+npm run simulate       # 250 partidas automáticas del motor y la IA
+npm run server:dev     # Worker local
+npm run server:deploy  # Worker a Cloudflare
+npm run db:migrate     # migraciones
+npm run db:seed        # catálogo
+npm run pages:publish  # build de producción + deploy a Pages
+npm run deploy:all     # Worker + Pages
 ```
 
 El script de simulación comprueba invariantes del motor (manos, colocaciones, revelados, marcadores y objetivo) e imprime el balance actual. Sirve como red de seguridad al tocar el motor o la IA.
+
+## Despliegue
+
+| Servicio | URL |
+| --- | --- |
+| Web (Cloudflare Pages) | https://hero-card-game.pages.dev |
+| API (Cloudflare Worker) | https://heroes-api.heroes-server.workers.dev |
+| Base de datos | Neon Postgres (`production` / `neondb`) |
+
+```bash
+npm run pages:publish   # build con EXPO_PUBLIC_API_URL de producción + deploy
+npm run server:deploy   # Worker
+npm run deploy:all      # ambos
+```
+
+El build de Pages usa `build:pages`, que fuerza `EXPO_PUBLIC_API_URL` al Worker de producción. El `wrangler.jsonc` del servidor restringe CORS a `https://hero-card-game.pages.dev` y `http://localhost:8081`.
 
 ## Estructura
 
@@ -99,11 +139,18 @@ src/
     battle.tsx         Partida
     hero/[id].tsx      Ficha de héroe
   components/          Tarjetas, tablero, resumen y UI base
-  data/                Catálogo semilla, API, cuentas y persistencia
+  data/                Catálogo semilla, cliente de API y persistencia
   game/                Motor puro, IA, configuración, rarezas, sobres y tipos
   hooks/useMatch.ts    Orquestación de turnos y animaciones
   providers/           Autenticación, colección, mazo, tienda y récord
   theme/               Colores, tipografías y sombras
+server/                API autoritativa (Cloudflare Worker + Drizzle)
+  src/routes/          auth, me, catalog, shop, matches
+  src/lib/             economía, bcrypt, sesiones, rate limit
+  migrations/          SQL versionado
+  scripts/             seed, smoke test, estadísticas
+neon.ts                Servicios y política de ramas de Neon
+.agents/skills/        Skills de Neon instalados
 scripts/               Simulación y generación del catálogo semilla
 ```
 
@@ -121,6 +168,8 @@ La prioridad de esta versión fue completar la funcionalidad. El balance se ajus
 
 Ideas previstas:
 
+- Desplegar el Worker en Cloudflare y la web en Pages.
+- Validación de partidas por replay determinista en el servidor.
 - Modo local por turnos para dos jugadores.
 - Activar la cualidad POD y añadir nuevas cualidades.
 - Efectos especiales por héroe y sinergias de equipo.

@@ -4,6 +4,7 @@ import React, {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from 'react';
@@ -31,6 +32,14 @@ import {
 } from '../game/shop';
 import { SEED_HEROES } from '../data/seedHeroes';
 import { fetchCatalog, HAS_OFFICIAL_TOKEN } from '../data/api';
+import {
+  createClientId,
+  errorMessage,
+  fetchBackendCatalog,
+  purchaseRemote,
+  recordMatchRemote,
+  saveDeckRemote,
+} from '../data/backend';
 import {
   emptyRecord,
   loadCatalogCache,
@@ -84,27 +93,57 @@ interface CollectionContextValue {
   toggleDeckHero: (heroId: number) => ToggleDeckResult;
   fillDeck: () => FillDeckResult;
   clearDeck: () => void;
-  buyPacks: (offerId: PackOffer['id']) => PackPurchaseResult;
+  buyPacks: (offerId: PackOffer['id']) => Promise<PackPurchaseResult>;
   record: MatchRecord;
-  registerMatch: (result: 'win' | 'loss' | 'draw', combatsWon?: number) => number;
+  registerMatch: (
+    result: 'win' | 'loss' | 'draw',
+    combatsWon?: number,
+    target?: number,
+  ) => number;
   hasOfficialToken: boolean;
 }
 
 const CollectionContext = createContext<CollectionContextValue | null>(null);
 
 export function CollectionProvider({ children }: { children: ReactNode }) {
-  const { currentUser, updateCurrentUser } = useAuth();
+  const {
+    currentUser,
+    updateCurrentUser,
+    backendEnabled,
+    sessionToken,
+    refreshUser,
+  } = useAuth();
   const [remoteHeroes, setRemoteHeroes] = useState<Hero[]>([]);
   const [loadingCatalog, setLoadingCatalog] = useState(false);
   const [catalogError, setCatalogError] = useState<string | null>(null);
   const [catalogSource, setCatalogSource] = useState<CatalogSource>('seed');
   const [lastUpdated, setLastUpdated] = useState<number | null>(null);
   const [catalogReady, setCatalogReady] = useState(false);
+  const deckSyncTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const pendingDeckIds = useRef<number[] | null>(null);
+
+  useEffect(
+    () => () => {
+      if (deckSyncTimer.current) clearTimeout(deckSyncTimer.current);
+    },
+    [],
+  );
 
   const loadRemoteCatalog = useCallback(async () => {
     setLoadingCatalog(true);
     setCatalogError(null);
     try {
+      if (backendEnabled) {
+        const backendCatalog = await fetchBackendCatalog();
+        if (backendCatalog.heroes.length > 0) {
+          setRemoteHeroes(backendCatalog.heroes);
+          setCatalogSource('network');
+          setLastUpdated(backendCatalog.updatedAt ?? Date.now());
+          await saveCatalogCache(backendCatalog.heroes);
+          return;
+        }
+      }
+
       const heroes = await fetchCatalog();
       setRemoteHeroes(heroes);
       setCatalogSource('network');
@@ -121,7 +160,7 @@ export function CollectionProvider({ children }: { children: ReactNode }) {
     } finally {
       setLoadingCatalog(false);
     }
-  }, []);
+  }, [backendEnabled]);
 
   useEffect(() => {
     let active = true;
@@ -210,12 +249,23 @@ export function CollectionProvider({ children }: { children: ReactNode }) {
 
   const commitDeckIds = useCallback(
     (updater: (previous: number[]) => number[]) => {
+      const next = updater(currentUser?.deckIds ?? []);
       updateCurrentUser((user) => ({
         ...user,
-        deckIds: updater(user.deckIds ?? []),
+        deckIds: next,
       }));
+
+      if (backendEnabled && sessionToken) {
+        pendingDeckIds.current = next;
+        if (deckSyncTimer.current) clearTimeout(deckSyncTimer.current);
+        deckSyncTimer.current = setTimeout(() => {
+          const ids = pendingDeckIds.current;
+          if (!ids) return;
+          void saveDeckRemote(sessionToken, ids).catch(() => undefined);
+        }, 600);
+      }
     },
-    [updateCurrentUser],
+    [backendEnabled, currentUser?.deckIds, sessionToken, updateCurrentUser],
   );
 
   const canAddToDeck = useCallback(
@@ -258,7 +308,11 @@ export function CollectionProvider({ children }: { children: ReactNode }) {
   const clearDeck = useCallback(() => commitDeckIds(() => []), [commitDeckIds]);
 
   const registerMatch = useCallback(
-    (result: 'win' | 'loss' | 'draw', combatsWon = 0): number => {
+    (
+      result: 'win' | 'loss' | 'draw',
+      combatsWon = 0,
+      target?: number,
+    ): number => {
       const earned =
         Math.max(0, Math.floor(combatsWon)) * GAME.tokensPerCombatWin;
       updateCurrentUser((user) => ({
@@ -271,17 +325,34 @@ export function CollectionProvider({ children }: { children: ReactNode }) {
           matches: user.record.matches + 1,
         },
       }));
+
+      if (backendEnabled && sessionToken) {
+        const mode = target === 3 ? 'quick' : 'classic';
+        void recordMatchRemote(sessionToken, {
+          mode,
+          result,
+          combatsWon: Math.max(0, Math.floor(combatsWon)),
+          clientMatchId: createClientId('match'),
+        })
+          .then((server) => {
+            updateCurrentUser((user) => ({
+              ...user,
+              tokens: server.tokens,
+              record: server.record,
+            }));
+          })
+          .catch(() => {
+            void refreshUser();
+          });
+      }
+
       return earned;
     },
-    [updateCurrentUser],
+    [backendEnabled, refreshUser, sessionToken, updateCurrentUser],
   );
 
   const buyPacks = useCallback(
-    (offerId: PackOffer['id']): PackPurchaseResult => {
-      if (!currentUser) {
-        return { ok: false, error: 'Inicia sesión para comprar.' };
-      }
-
+    async (offerId: PackOffer['id']): Promise<PackPurchaseResult> => {
       const offer = PACK_OFFERS.find((item) => item.id === offerId);
       if (!offer) {
         return { ok: false, error: 'Ese sobre no existe.' };
@@ -289,6 +360,41 @@ export function CollectionProvider({ children }: { children: ReactNode }) {
       if (!catalogReady || heroes.length < CARDS_PER_PACK) {
         return { ok: false, error: 'El catálogo todavía se está cargando.' };
       }
+      if (!currentUser) {
+        return { ok: false, error: 'Inicia sesión para comprar.' };
+      }
+
+      if (backendEnabled) {
+        if (!sessionToken) {
+          return { ok: false, error: 'Inicia sesión para comprar.' };
+        }
+        try {
+          const result = await purchaseRemote(
+            sessionToken,
+            offerId,
+            createClientId('purchase'),
+          );
+          const fresh = await refreshUser();
+          return {
+            ok: true,
+            offer,
+            cards: result.cards.map((card) => ({
+              hero: card.hero,
+              duplicate: card.duplicate,
+              refund: card.refund,
+            })),
+            newCount: result.newCount,
+            duplicateCount: result.duplicateCount,
+            refund: result.refund,
+            spent: result.spent,
+            tokens: fresh?.tokens ?? result.tokens,
+            tutorial: result.tutorial,
+          };
+        } catch (error) {
+          return { ok: false, error: errorMessage(error) };
+        }
+      }
+
       if (currentUser.tokens < offer.price) {
         return { ok: false, error: 'No tienes tokens suficientes.' };
       }
@@ -357,7 +463,15 @@ export function CollectionProvider({ children }: { children: ReactNode }) {
         tutorial: nextTutorial,
       };
     },
-    [catalogReady, currentUser, heroes, updateCurrentUser],
+    [
+      backendEnabled,
+      catalogReady,
+      currentUser,
+      heroes,
+      refreshUser,
+      sessionToken,
+      updateCurrentUser,
+    ],
   );
 
   const refreshCatalog = useCallback(async () => {

@@ -334,7 +334,7 @@ export default function HomeScreen() {
             {DATA_ATTRIBUTION}
           </AppText>
           <AppText variant="caption" size={9} color={colors.textDim} align="center">
-            Beta 1.0 · Solo local/offline
+            Beta 1.1 · Cuenta en la nube
           </AppText>
         </View>
       </ScrollScreen>

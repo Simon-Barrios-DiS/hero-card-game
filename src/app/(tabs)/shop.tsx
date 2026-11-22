@@ -20,6 +20,7 @@ export default function ShopScreen() {
   const [lastPurchase, setLastPurchase] = useState<PackPurchaseSuccess | null>(
     null,
   );
+  const [buyingOffer, setBuyingOffer] = useState<PackOffer['id'] | null>(null);
   const [toast, setToast] = useState<ToastData | null>(null);
   const buyingRef = useRef(false);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -60,10 +61,12 @@ export default function ShopScreen() {
     return null;
   };
 
-  const handleBuy = (offer: PackOffer) => {
+  const handleBuy = async (offer: PackOffer) => {
     if (buyingRef.current) return;
     buyingRef.current = true;
-    const result = buyPacks(offer.id);
+    setBuyingOffer(offer.id);
+    const result = await buyPacks(offer.id);
+    setBuyingOffer(null);
 
     if (result.ok) {
       setLastPurchase(result);
@@ -179,7 +182,8 @@ export default function ShopScreen() {
                   icon="diamond-stone"
                   variant={locked ? 'ghost' : 'gold'}
                   size="sm"
-                  disabled={locked || !catalogReady}
+                  loading={buyingOffer === offer.id}
+                  disabled={locked || !catalogReady || buyingOffer !== null}
                 />
               </View>
             );
