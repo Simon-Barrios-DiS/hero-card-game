@@ -32,7 +32,7 @@ La cualidad **POD** existe en los datos y en la ficha de cada héroe, pero todav
 
 En modo nube, cualquier usuario puede crear una **cuenta beta temporal** desde la pantalla de acceso con usuario y contraseña. No se pide correo. Cada cuenta nueva empieza con **50 tokens** y el tutorial pide comprar **1 sobre** y el **pack de 5**.
 
-Las cuentas beta que pasan **7 días sin actividad** se eliminan automáticamente, junto con su colección, mazos, tokens y récord. La app lo avisa en la pantalla de acceso y en el inicio.
+Las cuentas beta que pasan **7 días sin actividad** se eliminan automáticamente, junto con su colección, mazos, tokens y récord. Las cuentas con **correo verificado** quedan excluidas de esa purga. La app avisa de la política beta en la pantalla de acceso y en el inicio.
 
 Si arrancas la app sin `EXPO_PUBLIC_API_URL`, vuelve al modo local de demostración y crea las cuentas `coleccion` / `coleccion123` y `novato` / `novato123`.
 

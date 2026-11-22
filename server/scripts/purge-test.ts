@@ -6,35 +6,47 @@ import { directDatabaseUrl } from './load-env';
 
 const pool = new Pool({ connectionString: directDatabaseUrl(), max: 1 });
 const db = drizzle(pool, { schema });
-const username = `purge_${Date.now().toString(36).slice(-6)}`;
+const suffix = Date.now().toString(36).slice(-6);
+const beta = `purge_beta_${suffix}`;
+const verified = `purge_verified_${suffix}`;
+
+async function countUser(username: string): Promise<number> {
+  const result = await pool.query('select 1 from users where username = $1', [
+    username,
+  ]);
+  return result.rowCount ?? 0;
+}
 
 try {
   await pool.query(
     `insert into users (username, username_key, password_hash, last_seen_at)
      values ($1, $1, 'test-only', now() - interval '8 days')`,
-    [username],
+    [beta],
+  );
+  await pool.query(
+    `insert into users
+       (username, username_key, email, email_key, email_verified_at, password_hash, last_seen_at)
+     values ($1, $1, $2, $2, now(), 'test-only', now() - interval '8 days')`,
+    [verified, `${verified}@example.com`],
   );
 
-  const before = await pool.query('select 1 from users where username = $1', [
-    username,
-  ]);
-  if (before.rowCount !== 1) throw new Error('No se creó la cuenta de prueba');
+  const before = { beta: await countUser(beta), verified: await countUser(verified) };
+  if (before.beta !== 1 || before.verified !== 1) {
+    throw new Error('No se crearon las cuentas de prueba');
+  }
 
   await runMaintenance(db);
 
-  const after = await pool.query('select 1 from users where username = $1', [
-    username,
-  ]);
-  if (after.rowCount !== 0) throw new Error('La cuenta inactiva no se eliminó');
+  const after = { beta: await countUser(beta), verified: await countUser(verified) };
+  if (after.beta !== 0) throw new Error('La cuenta beta inactiva no se eliminó');
+  if (after.verified !== 1) throw new Error('La cuenta verificada se eliminó');
 
-  console.log({
-    username,
-    before: before.rowCount,
-    after: after.rowCount,
-    purgeAfterDays: 7,
-  });
-  console.log('Purga de cuentas beta OK');
+  console.log({ before, after, purgeAfterDays: 7 });
+  console.log('Purga selectiva OK: beta eliminada, verificada intacta');
 } finally {
-  await pool.query('delete from users where username = $1', [username]);
+  await pool.query('delete from users where username in ($1, $2)', [
+    beta,
+    verified,
+  ]);
   await pool.end();
 }

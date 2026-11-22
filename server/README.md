@@ -195,7 +195,7 @@ POST /v1/auth/login
 
 ### Cuentas beta y purga
 
-Cada request autenticado actualiza `users.last_seen_at` como máximo una vez por hora. El cron diario elimina las cuentas con más de **7 días sin actividad**; el `ON DELETE CASCADE` borra sesiones, colección, mazos, partidas y ledger. La app avisa de esta política en el login y en el inicio.
+Cada request autenticado actualiza `users.last_seen_at` como máximo una vez por hora. El cron diario elimina las cuentas con más de **7 días sin actividad** y sin **correo verificado**; el `ON DELETE CASCADE` borra sesiones, colección, mazos, partidas y ledger. Una cuenta con `email_verified_at` nunca entra en la purga. La app avisa de esta política en el login y en el inicio.
 
 ### Verificación de correo
 
