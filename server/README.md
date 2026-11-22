@@ -4,7 +4,9 @@ Backend autoritativo de **Hero Card Game**. Corre en **Cloudflare Workers** (Hon
 
 ## Qué resuelve
 
-- Cuentas remotas con contraseñas **bcrypt** (pgcrypto en Postgres) y sesiones opacas.
+- Cuentas beta temporales con usuario y contraseña; sin correo obligatorio.
+- Purga automática de cuentas con 7 días sin actividad.
+- Verificación/reset por correo implementados pero ocultos en la app hasta configurar Resend.
 - Colección, mazos, tokens, tutorial y récord en la nube.
 - **Sobres autoritativos**: el servidor sortea, cobra, acredita duplicados y registra cada apertura.
 - **Recompensas de partida** con marcador validado e idempotencia por `clientMatchId`.
@@ -176,10 +178,11 @@ Token aleatorio de 32 bytes; en la base solo se guarda su SHA-256. Sesiones de 3
 POST /v1/auth/register
 {
   "username": "mi_usuario",
-  "email": "mi@correo.com",
   "password": "secreto123"
 }
 ```
+
+`email` es opcional. La app beta actual no lo envía: crea cuentas temporales sin correo.
 
 Devuelve `{ user, token, expiresAt, emailDelivery }`. El usuario incluye email, estado de verificación, tokens, tutorial, récord, colección y mazo.
 
@@ -187,12 +190,16 @@ El login acepta usuario o correo:
 
 ```json
 POST /v1/auth/login
-{ "identifier": "mi@correo.com", "password": "secreto123" }
+{ "identifier": "mi_usuario", "password": "secreto123" }
 ```
+
+### Cuentas beta y purga
+
+Cada request autenticado actualiza `users.last_seen_at` como máximo una vez por hora. El cron diario elimina las cuentas con más de **7 días sin actividad**; el `ON DELETE CASCADE` borra sesiones, colección, mazos, partidas y ledger. La app avisa de esta política en el login y en el inicio.
 
 ### Verificación de correo
 
-Al registrarse se envía un código de 6 dígitos (15 minutos). También se puede reenviar:
+Este flujo está **oculto en la app** mientras no haya proveedor configurado. Si un cliente registra un email, el servidor envía o guarda un código de 6 dígitos (15 minutos) y se puede verificar/reenviar:
 
 ```json
 POST /v1/auth/email/verify   // Authorization: Bearer <token>
@@ -334,6 +341,7 @@ npm run email:last    # lee el último código del outbox (desarrollo)
 npm run test:economy  # invariantes del sorteo
 npm run test:smoke    # prueba end-to-end contra el Worker local
 npm run test:email    # registro, verificación, reset y cambio de email
+npm run test:purge    # comprueba la purga de cuentas beta inactivas
 npm run test:prod     # login/logout contra producción
 npm run db:studio     # Drizzle Studio
 ```

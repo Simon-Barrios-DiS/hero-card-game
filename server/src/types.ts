@@ -34,5 +34,6 @@ export interface UserSnapshot {
   };
   ownedHeroIds: number[];
   deckIds: number[];
+  lastSeenAt: string;
   createdAt: string;
 }

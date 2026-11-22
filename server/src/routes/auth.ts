@@ -57,7 +57,7 @@ const codeField = z
 const registerSchema = z.object({
   username: usernameField,
   password: passwordField,
-  email: emailField,
+  email: emailField.optional(),
 });
 
 const loginSchema = z
@@ -152,7 +152,7 @@ auth.post('/register', async (c) => {
 
   const body = await readJson(c, registerSchema);
   const usernameKey = normalizeUsername(body.username);
-  const emailKey = body.email;
+  const emailKey = body.email ?? null;
 
   const [byName, byEmail] = await Promise.all([
     db
@@ -160,11 +160,13 @@ auth.post('/register', async (c) => {
       .from(users)
       .where(eq(users.usernameKey, usernameKey))
       .limit(1),
-    db
-      .select({ id: users.id })
-      .from(users)
-      .where(eq(users.emailKey, emailKey))
-      .limit(1),
+    emailKey
+      ? db
+          .select({ id: users.id })
+          .from(users)
+          .where(eq(users.emailKey, emailKey))
+          .limit(1)
+      : Promise.resolve([]),
   ]);
   if (byName[0]) throw conflict('Ese usuario ya existe.', 'username_taken');
   if (byEmail[0]) throw conflict('Ese correo ya está en uso.', 'email_taken');
@@ -176,7 +178,7 @@ auth.post('/register', async (c) => {
     .values({
       username: body.username.trim(),
       usernameKey,
-      email: body.email,
+      email: body.email ?? null,
       emailKey,
       passwordHash,
       tokens: STARTING_TOKENS,
@@ -188,15 +190,18 @@ auth.post('/register', async (c) => {
 
   const session = await issueSession(c, user.id);
 
-  let emailDelivery: 'sent' | 'stored' | 'failed' = 'failed';
-  try {
-    emailDelivery = await sendEmailCode(c, db, {
-      userId: user.id,
-      to: body.email,
-      kind: 'verify_email',
-    });
-  } catch (error) {
-    console.error('No se pudo preparar el correo de verificación', error);
+  let emailDelivery: 'sent' | 'stored' | 'failed' | 'skipped' = 'skipped';
+  if (body.email) {
+    try {
+      emailDelivery = await sendEmailCode(c, db, {
+        userId: user.id,
+        to: body.email,
+        kind: 'verify_email',
+      });
+    } catch (error) {
+      emailDelivery = 'failed';
+      console.error('No se pudo preparar el correo de verificación', error);
+    }
   }
 
   const snapshot = await snapshotOrThrow(db, user.id);
@@ -239,6 +244,10 @@ auth.post('/login', async (c) => {
   }
 
   const session = await issueSession(c, user.id);
+  await db
+    .update(users)
+    .set({ lastSeenAt: new Date() })
+    .where(eq(users.id, user.id));
   const snapshot = await snapshotOrThrow(db, user.id);
   return ok(c, authPayload(snapshot, session.token, session.expiresAt));
 });

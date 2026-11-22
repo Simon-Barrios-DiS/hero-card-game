@@ -7,6 +7,9 @@ async function main() {
     const totals = await pool.query(`
       select
         (select count(*) from users)::int as users,
+        (select count(*) from users where email is null)::int as beta_accounts,
+        (select count(*) from users where last_seen_at > now() - interval '7 days')::int as active_7d,
+        (select count(*) from users where last_seen_at <= now() - interval '7 days')::int as inactive_7d,
         (select count(*) from users where email_verified_at is not null)::int as verified_emails,
         (select count(*) from heroes)::int as heroes,
         (select count(*) from user_heroes)::int as owned_cards,
@@ -23,6 +26,7 @@ async function main() {
         u.username,
         u.email,
         (u.email_verified_at is not null) as email_verified,
+        u.last_seen_at,
         u.tokens,
         u.record_wins,
         u.record_losses,

@@ -23,6 +23,38 @@ import { DATA_ATTRIBUTION } from '../../data/api';
 import { colors, radii, spacing, withAlpha } from '../../theme';
 import type { Hero } from '../../game/types';
 
+const ROADMAP_ITEMS: {
+  icon: keyof typeof MaterialCommunityIcons.glyphMap;
+  title: string;
+  detail: string;
+}[] = [
+  {
+    icon: 'email-check-outline',
+    title: 'Cuentas con correo verificado',
+    detail: 'En pausa hasta configurar el proveedor de correo.',
+  },
+  {
+    icon: 'scale-balance',
+    title: 'Mejor balance',
+    detail: 'Ajustar IA, mazos y recompensas con más simulaciones.',
+  },
+  {
+    icon: 'message-text-outline',
+    title: 'Chat de texto en partida',
+    detail: 'Mensajes entre jugadores durante el duelo.',
+  },
+  {
+    icon: 'storefront-outline',
+    title: 'Mercado de cartas',
+    detail: 'Intercambio y compraventa entre cuentas.',
+  },
+  {
+    icon: 'star-four-points-outline',
+    title: 'Cartas brillantes',
+    detail: 'Variantes shiny con efectos visuales especiales.',
+  },
+];
+
 export default function HomeScreen() {
   const {
     heroes,
@@ -118,6 +150,22 @@ export default function HomeScreen() {
               label="Cerrar sesión"
               onPress={logout}
             />
+          </View>
+        </View>
+
+        <View style={styles.betaBanner}>
+          <MaterialCommunityIcons
+            name="flask-outline"
+            size={15}
+            color={colors.gold}
+          />
+          <View style={styles.betaBannerText}>
+            <AppText variant="label" size={8} color={colors.gold}>
+              CUENTA BETA TEMPORAL
+            </AppText>
+            <AppText variant="caption" size={10} color={colors.textMuted}>
+              Sin correo. Se elimina automáticamente tras 7 días sin conectarte.
+            </AppText>
           </View>
         </View>
 
@@ -329,12 +377,44 @@ export default function HomeScreen() {
           </View>
         </View>
 
+        <View style={styles.roadmap}>
+          <View style={styles.roadmapHeader}>
+            <MaterialCommunityIcons
+              name="hammer-wrench"
+              size={14}
+              color={colors.accent}
+            />
+            <AppText variant="label" size={9} color={colors.textMuted}>
+              En desarrollo
+            </AppText>
+          </View>
+          {ROADMAP_ITEMS.map((item) => (
+            <View key={item.title} style={styles.roadmapItem}>
+              <View style={styles.roadmapIcon}>
+                <MaterialCommunityIcons
+                  name={item.icon}
+                  size={14}
+                  color={colors.accent}
+                />
+              </View>
+              <View style={styles.roadmapText}>
+                <AppText variant="label" size={9} color={colors.text}>
+                  {item.title}
+                </AppText>
+                <AppText variant="caption" size={10} color={colors.textDim}>
+                  {item.detail}
+                </AppText>
+              </View>
+            </View>
+          ))}
+        </View>
+
         <View style={styles.footerNote}>
           <AppText variant="caption" size={10} color={colors.textDim} align="center">
             {DATA_ATTRIBUTION}
           </AppText>
           <AppText variant="caption" size={9} color={colors.textDim} align="center">
-            Beta 1.1 · Cuenta en la nube
+            Beta 1.3 · Cuentas beta temporales
           </AppText>
         </View>
       </ScrollScreen>
@@ -747,6 +827,54 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
     padding: spacing.md,
     gap: spacing.sm,
+  },
+  betaBanner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    borderRadius: radii.md,
+    borderWidth: 1,
+    borderColor: withAlpha(colors.gold, 0.26),
+    backgroundColor: withAlpha(colors.gold, 0.06),
+    padding: spacing.sm,
+  },
+  betaBannerText: {
+    flex: 1,
+    gap: 1,
+  },
+  roadmap: {
+    borderRadius: radii.lg,
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: colors.surface,
+    padding: spacing.md,
+    gap: spacing.xs,
+  },
+  roadmapHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    marginBottom: 2,
+  },
+  roadmapItem: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: 10,
+    paddingVertical: 5,
+  },
+  roadmapIcon: {
+    width: 28,
+    height: 28,
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: 'rgba(255,255,255,0.03)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  roadmapText: {
+    flex: 1,
+    gap: 1,
   },
   footerNote: {
     alignItems: 'center',

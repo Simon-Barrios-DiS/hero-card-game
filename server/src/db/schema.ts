@@ -64,6 +64,10 @@ export const users = pgTable(
     recordLosses: integer('record_losses').notNull().default(0),
     recordDraws: integer('record_draws').notNull().default(0),
     recordMatches: integer('record_matches').notNull().default(0),
+    /** Última actividad autenticada; base de la purga de cuentas beta. */
+    lastSeenAt: timestamp('last_seen_at', { withTimezone: true })
+      .notNull()
+      .defaultNow(),
     createdAt: timestamp('created_at', { withTimezone: true })
       .notNull()
       .defaultNow(),
@@ -74,6 +78,7 @@ export const users = pgTable(
   (table) => [
     uniqueIndex('users_username_key_idx').on(table.usernameKey),
     uniqueIndex('users_email_key_idx').on(table.emailKey),
+    index('users_last_seen_at_idx').on(table.lastSeenAt),
   ],
 );
 

@@ -104,7 +104,7 @@ async function main() {
 
   const registered = await request<AuthPayload>('/v1/auth/register', {
     method: 'POST',
-    body: { username, password, email: `${username}@example.com` },
+    body: { username, password },
     expectStatus: 201,
   });
   assert(registered.user.tokens === 50, `Tokens iniciales: ${registered.user.tokens}`);

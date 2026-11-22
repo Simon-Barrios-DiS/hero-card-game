@@ -28,7 +28,7 @@ export interface RemoteAuth {
   user: RemoteSnapshot;
   token: string;
   expiresAt: string;
-  emailDelivery?: 'sent' | 'stored' | 'failed';
+  emailDelivery?: 'sent' | 'stored' | 'failed' | 'skipped';
 }
 
 export interface RemotePackCard {
@@ -189,11 +189,11 @@ export async function clearSessionToken(): Promise<void> {
 export function registerRemote(
   username: string,
   password: string,
-  email: string,
+  email?: string,
 ): Promise<RemoteAuth> {
   return request<RemoteAuth>('/v1/auth/register', {
     method: 'POST',
-    body: { username, password, email },
+    body: { username, password, ...(email ? { email } : {}) },
   });
 }
 

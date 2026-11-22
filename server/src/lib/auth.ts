@@ -77,11 +77,26 @@ export const requireAuth: MiddlewareHandler<AppEnv> = async (c, next) => {
   c.set('tokenHash', tokenHash);
 
   try {
-    c.executionCtx.waitUntil(
+    const now = new Date();
+    const work: Promise<unknown>[] = [
       db
         .update(sessions)
-        .set({ lastUsedAt: new Date() })
-        .where(eq(sessions.id, row.session.id))
+        .set({ lastUsedAt: now })
+        .where(eq(sessions.id, row.session.id)),
+    ];
+
+    // Mantener viva la cuenta beta con actividad, sin escribir en cada request.
+    if (now.getTime() - row.user.lastSeenAt.getTime() > 60 * 60 * 1000) {
+      work.push(
+        db
+          .update(users)
+          .set({ lastSeenAt: now })
+          .where(eq(users.id, row.user.id)),
+      );
+    }
+
+    c.executionCtx.waitUntil(
+      Promise.all(work)
         .then(() => undefined)
         .catch(() => undefined),
     );
@@ -133,6 +148,7 @@ export async function buildSnapshot(
     },
     ownedHeroIds: owned.map((row) => row.heroId).sort((a, b) => a - b),
     deckIds: deck.map((row) => row.heroId),
+    lastSeenAt: user.lastSeenAt.toISOString(),
     createdAt: user.createdAt.toISOString(),
   };
 }

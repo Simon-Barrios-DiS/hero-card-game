@@ -16,6 +16,8 @@
     "test:smoke": "tsx scripts/smoke.ts",
     "test:prod": "node scripts/prod-check.mjs",
     "test:email": "tsx scripts/email-smoke.ts",
+    "test:purge": "tsx scripts/purge-test.ts",
+    "test:beta": "tsx scripts/beta-check.ts",
     "email:last": "tsx scripts/last-email.ts",
     "db:stats": "tsx scripts/db-stats.ts",
     "hyperdrive:create": "node scripts/create-hyperdrive.mjs",

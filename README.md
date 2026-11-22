@@ -1,6 +1,6 @@
-# Hero Card Game — Beta 1.2
+# Hero Card Game — Beta 1.3
 
-> **Estado: Beta 1.2 · Cuenta en la nube con correo.** Las cuentas, la colección, los mazos, los tokens y el récord viven en **Neon Postgres** y se sirven desde una API propia en **Cloudflare Workers**. El registro usa correo con verificación por código, y hay recuperación de contraseña. La app mantiene caché local para seguir jugando sin conexión.
+> **Estado: Beta 1.3 · Cuentas beta temporales.** Las cuentas se crean solo con usuario y contraseña, sin correo. Se guardan en **Neon Postgres** y se sirven desde una API propia en **Cloudflare Workers**. Las cuentas inactivas se eliminan automáticamente tras 7 días. La verificación por correo está implementada pero oculta hasta configurar un proveedor.
 
 Juego de cartas de superhéroes para móvil, hecho con **Expo / React Native**. Cada partida enfrenta tu mazo contra la CPU en combates de cinco duelos de cualidades.
 
@@ -24,23 +24,24 @@ La cualidad **POD** existe en los datos y en la ficha de cada héroe, pero todav
 - **Compendio**: catálogo completo de consulta con búsqueda por nombre/alias, filtros por editorial y orden por nombre, poder o cada estadística, con dirección conmutable. Los héroes que no tienes aparecen en gris y marcados como “No lo tienes”.
 - **Ficha de héroe**: retrato, cualidades con barras animadas, biografía, aspecto, alias y gestión del mazo. Si hay token de la API oficial, la ficha se refresca contra ella.
 - **Partida**: tablero de 5 duelos, revelado escalonado, resumen de combate y pantalla de resultado con revancha. Cada ronda ganada suma 5 tokens. Si las cinco cartas de una formación comparten editorial y alineación, reciben +5 por duelo.
-- **Cuentas en la nube**: registro con usuario, correo y contraseña; login por usuario o email; verificación por código de 6 dígitos y recuperación de contraseña. Las contraseñas se guardan con bcrypt en Postgres.
-- **Correo**: códigos HMAC de un solo uso, plantillas propias y patrón outbox. Con `RESEND_API_KEY` y `EMAIL_FROM` se envía por Resend; sin ellos queda en `email_outbox` para desarrollo.
+- **Cuentas beta temporales**: registro y login con usuario y contraseña, sin correo. La cuenta se elimina automáticamente tras 7 días sin actividad. La verificación por correo queda en pausa y fuera de la interfaz.
 - **Persistencia**: cuentas, colección, mazo, tokens, tutorial y récord se guardan en Neon. La caché del catálogo y el token de sesión se guardan en AsyncStorage.
 - **Sin conexión**: incluye 40 héroes curados; el catálogo remoto se cachea y se refresca cada 24 h.
 
 ## Cuentas
 
-En modo nube, cualquier usuario puede crear una cuenta desde la pantalla de acceso. Cada cuenta nueva empieza con **50 tokens** y el tutorial pide comprar **1 sobre** y el **pack de 5**. Las primeras compras completan una colección inicial válida para el mazo.
+En modo nube, cualquier usuario puede crear una **cuenta beta temporal** desde la pantalla de acceso con usuario y contraseña. No se pide correo. Cada cuenta nueva empieza con **50 tokens** y el tutorial pide comprar **1 sobre** y el **pack de 5**.
+
+Las cuentas beta que pasan **7 días sin actividad** se eliminan automáticamente, junto con su colección, mazos, tokens y récord. La app lo avisa en la pantalla de acceso y en el inicio.
 
 Si arrancas la app sin `EXPO_PUBLIC_API_URL`, vuelve al modo local de demostración y crea las cuentas `coleccion` / `coleccion123` y `novato` / `novato123`.
 
 ## Estado de la versión
 
-- **Beta 1.2**: cuentas con correo, verificación y recuperación de contraseña.
+- **Beta 1.3**: cuentas beta temporales sin correo, con purga automática a los 7 días.
 - **Backend**: Cloudflare Worker con Hono + Neon Postgres (Drizzle + Hyperdrive). Economía autoritativa: sobres, tokens y recompensas se calculan en el servidor.
-- **Credenciales**: bcrypt en Postgres, sesiones opacas con expiración y códigos de correo con HMAC.
-- **Correo**: verificación de cuenta, reset de contraseña y cambio de email. Falta configurar Resend para entrega real.
+- **Credenciales**: bcrypt en Postgres y sesiones opacas con expiración.
+- **Correo**: flujo de verificación/reset implementado en el backend, oculto en la app hasta configurar Resend.
 - **Offline**: el catálogo y el token de sesión se cachean en el dispositivo; sin red se usan los 40 héroes semilla.
 - **Cloudflare Pages**: web desplegada en https://hero-card-game.pages.dev, conectada al Worker https://heroes-api.heroes-server.workers.dev.
 
@@ -181,9 +182,12 @@ La prioridad de esta versión fue completar la funcionalidad. El balance se ajus
 
 Ideas previstas:
 
-- Desplegar el Worker en Cloudflare y la web en Pages.
+- **Mejor balance**: ajustar IA, mazos y recompensas con simulaciones.
+- **Chat de texto en partida**: mensajes entre jugadores durante el duelo.
+- **Mercado de cartas**: intercambio y compraventa entre cuentas.
+- **Cartas brillantes (shinies)**: variantes con efectos visuales especiales.
+- **Cuentas con correo verificado**: el backend ya lo soporta; falta configurar el proveedor y volver a mostrar la UI.
 - Validación de partidas por replay determinista en el servidor.
 - Modo local por turnos para dos jugadores.
 - Activar la cualidad POD y añadir nuevas cualidades.
 - Efectos especiales por héroe y sinergias de equipo.
-- Ajuste fino de la IA y del emparejamiento de mazos.

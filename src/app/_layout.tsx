@@ -14,7 +14,6 @@ import {
 import { AuthProvider, useAuth } from '../providers/AuthProvider';
 import { CollectionProvider } from '../providers/CollectionProvider';
 import { LoginScreen } from '../components/auth/LoginScreen';
-import { EmailVerificationScreen } from '../components/auth/EmailVerificationScreen';
 import { colors } from '../theme';
 
 function BootScreen() {
@@ -30,17 +29,10 @@ function BootScreen() {
 }
 
 function AppGate() {
-  const { ready, currentUser, backendEnabled } = useAuth();
+  const { ready, currentUser } = useAuth();
 
   if (!ready) return <BootScreen />;
   if (!currentUser) return <LoginScreen />;
-  if (
-    backendEnabled &&
-    currentUser.email &&
-    !currentUser.emailVerified
-  ) {
-    return <EmailVerificationScreen />;
-  }
 
   return (
     <CollectionProvider key={currentUser.id}>

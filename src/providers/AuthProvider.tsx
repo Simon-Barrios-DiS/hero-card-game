@@ -50,11 +50,7 @@ interface AuthContextValue {
   backendEnabled: boolean;
   sessionToken: string | null;
   login: (identifier: string, password: string) => Promise<AuthResult>;
-  register: (
-    username: string,
-    password: string,
-    email: string,
-  ) => Promise<AuthResult>;
+  register: (username: string, password: string) => Promise<AuthResult>;
   logout: () => Promise<void>;
   updateCurrentUser: (updater: (user: StoredUser) => StoredUser) => void;
   refreshUser: () => Promise<StoredUser | null>;
@@ -203,13 +199,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       username: string,
       password: string,
       mode: 'login' | 'register',
-      email = '',
     ) => {
       try {
         const auth =
           mode === 'login'
             ? await loginRemote(username, password)
-            : await registerRemote(username, password, email);
+            : await registerRemote(username, password);
         await saveSessionToken(auth.token);
         const user = toStoredUser(auth.user);
         setSessionToken(auth.token);
@@ -248,13 +243,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   );
 
   const register = useCallback(
-    async (
-      username: string,
-      password: string,
-      email: string,
-    ): Promise<AuthResult> => {
+    async (username: string, password: string): Promise<AuthResult> => {
       const cleanUsername = username.trim();
-      const cleanEmail = email.trim().toLowerCase();
 
       if (!USERNAME_PATTERN.test(cleanUsername)) {
         return {
@@ -268,30 +258,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           error: `La contraseña debe tener al menos ${MIN_PASSWORD_LENGTH} caracteres.`,
         };
       }
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
-        return { ok: false, error: 'Escribe un correo válido.' };
-      }
 
       if (BACKEND_ENABLED) {
-        return applyRemoteAuth(cleanUsername, password, 'register', cleanEmail);
+        return applyRemoteAuth(cleanUsername, password, 'register');
       }
 
       const key = normalizeUsername(cleanUsername);
       if (users.some((user) => normalizeUsername(user.username) === key)) {
         return { ok: false, error: 'Ese usuario ya existe.' };
       }
-      if (
-        users.some(
-          (user) => user.email && normalizeUsername(user.email) === cleanEmail,
-        )
-      ) {
-        return { ok: false, error: 'Ese correo ya está en uso.' };
-      }
 
       const user = createUser({
         id: createUserId(),
         username: cleanUsername,
-        email: cleanEmail,
         password,
       });
       setUsers((previous) => [...previous, user]);
