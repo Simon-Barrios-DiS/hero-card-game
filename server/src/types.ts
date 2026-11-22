@@ -17,6 +17,8 @@ export type AppEnv = {
 export interface UserSnapshot {
   id: string;
   username: string;
+  email: string | null;
+  emailVerified: boolean;
   tokens: number;
   ownsAllCards: boolean;
   tutorial: {

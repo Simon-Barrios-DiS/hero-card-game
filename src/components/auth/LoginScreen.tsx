@@ -5,42 +5,99 @@ import { ScrollScreen } from '../ui/Screen';
 import { AppText } from '../ui/AppText';
 import { Button } from '../ui/Button';
 import { useAuth } from '../../providers/AuthProvider';
+import {
+  errorMessage,
+  requestPasswordResetRemote,
+  resetPasswordRemote,
+} from '../../data/backend';
 import { colors, fonts, radii, spacing, withAlpha } from '../../theme';
 
-type AuthMode = 'login' | 'register';
+type AuthMode = 'login' | 'register' | 'forgot' | 'reset';
 
 export function LoginScreen() {
   const { login, register, backendEnabled } = useAuth();
   const [mode, setMode] = useState<AuthMode>('login');
+  const [identifier, setIdentifier] = useState('');
   const [username, setUsername] = useState('');
+  const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirmation, setConfirmation] = useState('');
+  const [resetCode, setResetCode] = useState('');
   const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
   const switchMode = (next: AuthMode) => {
     setMode(next);
     setError(null);
+    setNotice(null);
   };
 
   const handleSubmit = async () => {
     if (submitting) return;
     setError(null);
-    if (mode === 'register' && password !== confirmation) {
+    setNotice(null);
+
+    if ((mode === 'register' || mode === 'reset') && password !== confirmation) {
       setError('Las contraseñas no coinciden.');
       return;
     }
+
     setSubmitting(true);
     try {
-      const result =
-        mode === 'login'
-          ? await login(username, password)
-          : await register(username, password);
-      if (!result.ok) setError(result.error);
+      if (mode === 'login') {
+        const result = await login(identifier, password);
+        if (!result.ok) setError(result.error);
+      } else if (mode === 'register') {
+        const result = await register(username, password, email);
+        if (!result.ok) setError(result.error);
+      } else if (mode === 'forgot') {
+        if (!backendEnabled) {
+          setError('La recuperación por correo requiere el backend.');
+          return;
+        }
+        await requestPasswordResetRemote(email);
+        setMode('reset');
+        setResetCode('');
+        setPassword('');
+        setConfirmation('');
+        setNotice('Si el correo existe, te enviamos un código de 6 dígitos.');
+      } else {
+        if (!backendEnabled) {
+          setError('La recuperación por correo requiere el backend.');
+          return;
+        }
+        await resetPasswordRemote(email, resetCode, password);
+        setMode('login');
+        setPassword('');
+        setConfirmation('');
+        setResetCode('');
+        setNotice('Contraseña actualizada. Inicia sesión.');
+      }
+    } catch (cause) {
+      setError(errorMessage(cause));
     } finally {
       setSubmitting(false);
     }
   };
+
+  const submitLabel =
+    mode === 'login'
+      ? 'Entrar'
+      : mode === 'register'
+        ? 'Crear cuenta'
+        : mode === 'forgot'
+          ? 'Enviar código'
+          : 'Cambiar contraseña';
+
+  const submitIcon =
+    mode === 'login'
+      ? 'login'
+      : mode === 'register'
+        ? 'account-plus-outline'
+        : mode === 'forgot'
+          ? 'email-outline'
+          : 'lock-reset';
 
   return (
     <ScrollScreen
@@ -60,7 +117,7 @@ export function LoginScreen() {
           HERO CARD GAME
         </AppText>
         <AppText variant="caption" color={colors.textMuted} align="center">
-          Beta 1.1 · Cuenta en la nube · usuario y contraseña
+          Beta 1.2 · Cuenta con correo · usuario o email
         </AppText>
       </View>
 
@@ -78,41 +135,100 @@ export function LoginScreen() {
           />
         </View>
 
-        <View style={styles.field}>
-          <AppText variant="label" size={8} color={colors.textDim}>
-            USUARIO
-          </AppText>
-          <TextInput
-            value={username}
-            onChangeText={setUsername}
-            placeholder="Tu nombre de usuario"
-            placeholderTextColor={colors.textDim}
-            autoCapitalize="none"
-            autoCorrect={false}
-            returnKeyType="next"
-            style={styles.input}
-          />
-        </View>
-
-        <View style={styles.field}>
-          <AppText variant="label" size={8} color={colors.textDim}>
-            CONTRASEÑA
-          </AppText>
-          <TextInput
-            value={password}
-            onChangeText={setPassword}
-            placeholder="Mínimo 6 caracteres"
-            placeholderTextColor={colors.textDim}
-            secureTextEntry
-            autoCapitalize="none"
-            autoCorrect={false}
-            returnKeyType={mode === 'login' ? 'go' : 'next'}
-            onSubmitEditing={mode === 'login' ? handleSubmit : undefined}
-            style={styles.input}
-          />
-        </View>
+        {mode === 'login' ? (
+          <View style={styles.field}>
+            <AppText variant="label" size={8} color={colors.textDim}>
+              USUARIO O CORREO
+            </AppText>
+            <TextInput
+              value={identifier}
+              onChangeText={setIdentifier}
+              placeholder="Tu usuario o correo"
+              placeholderTextColor={colors.textDim}
+              autoCapitalize="none"
+              autoCorrect={false}
+              returnKeyType="next"
+              style={styles.input}
+            />
+          </View>
+        ) : null}
 
         {mode === 'register' ? (
+          <View style={styles.field}>
+            <AppText variant="label" size={8} color={colors.textDim}>
+              USUARIO
+            </AppText>
+            <TextInput
+              value={username}
+              onChangeText={setUsername}
+              placeholder="3-16 letras, números o _"
+              placeholderTextColor={colors.textDim}
+              autoCapitalize="none"
+              autoCorrect={false}
+              returnKeyType="next"
+              style={styles.input}
+            />
+          </View>
+        ) : null}
+
+        {mode === 'register' || mode === 'forgot' || mode === 'reset' ? (
+          <View style={styles.field}>
+            <AppText variant="label" size={8} color={colors.textDim}>
+              CORREO
+            </AppText>
+            <TextInput
+              value={email}
+              onChangeText={setEmail}
+              placeholder="tu@correo.com"
+              placeholderTextColor={colors.textDim}
+              autoCapitalize="none"
+              autoCorrect={false}
+              keyboardType="email-address"
+              returnKeyType="next"
+              style={styles.input}
+            />
+          </View>
+        ) : null}
+
+        {mode === 'reset' ? (
+          <View style={styles.field}>
+            <AppText variant="label" size={8} color={colors.textDim}>
+              CÓDIGO DE 6 DÍGITOS
+            </AppText>
+            <TextInput
+              value={resetCode}
+              onChangeText={setResetCode}
+              placeholder="000000"
+              placeholderTextColor={colors.textDim}
+              keyboardType="number-pad"
+              maxLength={6}
+              returnKeyType="next"
+              style={styles.input}
+            />
+          </View>
+        ) : null}
+
+        {mode !== 'forgot' ? (
+          <View style={styles.field}>
+            <AppText variant="label" size={8} color={colors.textDim}>
+              {mode === 'reset' ? 'NUEVA CONTRASEÑA' : 'CONTRASEÑA'}
+            </AppText>
+            <TextInput
+              value={password}
+              onChangeText={setPassword}
+              placeholder="Mínimo 6 caracteres"
+              placeholderTextColor={colors.textDim}
+              secureTextEntry
+              autoCapitalize="none"
+              autoCorrect={false}
+              returnKeyType={mode === 'login' ? 'go' : 'next'}
+              onSubmitEditing={mode === 'login' ? handleSubmit : undefined}
+              style={styles.input}
+            />
+          </View>
+        ) : null}
+
+        {mode === 'register' || mode === 'reset' ? (
           <View style={styles.field}>
             <AppText variant="label" size={8} color={colors.textDim}>
               REPITE LA CONTRASEÑA
@@ -132,6 +248,12 @@ export function LoginScreen() {
           </View>
         ) : null}
 
+        {notice ? (
+          <AppText variant="caption" size={11} color={colors.green}>
+            {notice}
+          </AppText>
+        ) : null}
+
         {error ? (
           <AppText variant="caption" size={11} color={colors.red}>
             {error}
@@ -139,13 +261,37 @@ export function LoginScreen() {
         ) : null}
 
         <Button
-          label={mode === 'login' ? 'Entrar' : 'Crear cuenta'}
+          label={submitLabel}
           onPress={handleSubmit}
-          icon={mode === 'login' ? 'login' : 'account-plus-outline'}
+          icon={submitIcon}
           size="md"
           fullWidth
           loading={submitting}
         />
+
+        {mode === 'login' ? (
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => switchMode('forgot')}
+            style={({ pressed }) => [styles.link, pressed ? styles.pressed : null]}
+          >
+            <AppText variant="caption" size={11} color={colors.accent}>
+              ¿Olvidaste tu contraseña?
+            </AppText>
+          </Pressable>
+        ) : null}
+
+        {mode === 'forgot' || mode === 'reset' ? (
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => switchMode('login')}
+            style={({ pressed }) => [styles.link, pressed ? styles.pressed : null]}
+          >
+            <AppText variant="caption" size={11} color={colors.textMuted}>
+              Volver a iniciar sesión
+            </AppText>
+          </Pressable>
+        ) : null}
       </View>
 
       {backendEnabled ? (
@@ -154,8 +300,8 @@ export function LoginScreen() {
             CUENTA EN LA NUBE
           </AppText>
           <AppText variant="caption" size={10} color={colors.textMuted}>
-            Tu colección, mazos y tokens se guardan en Neon y se sincronizan
-            entre dispositivos.
+            Verificamos tu correo con un código de 6 dígitos. Tu colección,
+            mazos y tokens se guardan en Neon.
           </AppText>
         </View>
       ) : (
@@ -261,6 +407,10 @@ const styles = StyleSheet.create({
   },
   pressed: {
     opacity: 0.75,
+  },
+  link: {
+    alignItems: 'center',
+    paddingVertical: 4,
   },
   field: {
     gap: 4,

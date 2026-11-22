@@ -2,41 +2,84 @@ import { eq, inArray } from 'drizzle-orm';
 import { Hono } from 'hono';
 import { z } from 'zod';
 import type { Database } from '../db';
-import { deckCards, decks, heroes, tokenLedger, userHeroes, users } from '../db/schema';
+import {
+  deckCards,
+  decks,
+  heroes,
+  sessions,
+  tokenLedger,
+  userHeroes,
+  users,
+} from '../db/schema';
 import { buildSnapshot, clientIpHash, issueSession, requireAuth } from '../lib/auth';
+import { consumeAuthToken } from '../lib/authTokens';
 import { verifyLegacyPassword } from '../lib/crypto';
 import { MAX_TOKENS, STARTING_TOKENS } from '../lib/economy';
+import { sendEmailCode } from '../lib/emailFlows';
+import { normalizeEmail, requirePepper } from '../lib/emailCodes';
+import { ApiError, conflict, ok } from '../lib/errors';
 import { hashPassword, verifyPassword } from '../lib/passwords';
-import { conflict, ApiError } from '../lib/errors';
 import { enforceRateLimit } from '../lib/rateLimit';
 import { readJson } from '../lib/validation';
-import { ok } from '../lib/errors';
 import type { AppEnv, UserSnapshot } from '../types';
-import { sessions } from '../db/schema';
 
 const auth = new Hono<AppEnv>();
 
 const USERNAME_PATTERN = /^[a-zA-Z0-9_]{3,16}$/;
 
-const credentialsSchema = z.object({
-  username: z
-    .string()
-    .trim()
-    .min(3, 'El usuario debe tener al menos 3 caracteres.')
-    .max(16, 'El usuario no puede superar 16 caracteres.')
-    .regex(
-      USERNAME_PATTERN,
-      'El usuario debe tener 3-16 letras, números o guiones bajos.',
-    ),
-  password: z
-    .string()
-    .min(6, 'La contraseña debe tener al menos 6 caracteres.')
-    .max(72, 'La contraseña no puede superar 72 caracteres.'),
+const usernameField = z
+  .string()
+  .trim()
+  .min(3, 'El usuario debe tener al menos 3 caracteres.')
+  .max(16, 'El usuario no puede superar 16 caracteres.')
+  .regex(
+    USERNAME_PATTERN,
+    'El usuario debe tener 3-16 letras, números o guiones bajos.',
+  );
+
+const passwordField = z
+  .string()
+  .min(6, 'La contraseña debe tener al menos 6 caracteres.')
+  .max(72, 'La contraseña no puede superar 72 caracteres.');
+
+const emailField = z
+  .string()
+  .trim()
+  .max(254, 'El correo es demasiado largo.')
+  .email('El correo no es válido.')
+  .transform(normalizeEmail);
+
+const codeField = z
+  .string()
+  .trim()
+  .regex(/^\d{6}$/, 'El código debe tener 6 dígitos.');
+
+const registerSchema = z.object({
+  username: usernameField,
+  password: passwordField,
+  email: emailField,
 });
 
-const idList = z
-  .array(z.number().int().positive())
-  .max(5000, 'Demasiadas cartas.');
+const loginSchema = z
+  .object({
+    identifier: z.string().trim().min(1).max(254).optional(),
+    username: z.string().trim().min(1).max(254).optional(),
+    password: passwordField,
+  })
+  .refine((value) => Boolean(value.identifier ?? value.username), {
+    message: 'Falta el usuario o correo.',
+    path: ['identifier'],
+  });
+
+const verifyCodeSchema = z.object({ code: codeField });
+
+const forgotSchema = z.object({ email: emailField });
+
+const resetSchema = z.object({
+  email: emailField,
+  code: codeField,
+  password: passwordField,
+});
 
 const importSchema = z.object({
   username: z
@@ -51,9 +94,9 @@ const importSchema = z.object({
     passwordHash: z.string().min(8).max(200),
     tokens: z.number().int().min(0).max(MAX_TOKENS),
     ownsAllCards: z.boolean(),
-    ownedHeroIds: idList,
-    deckIds: idList.max(100),
-    starterPlan: idList.max(100).optional(),
+    ownedHeroIds: z.array(z.number().int().positive()).max(5000),
+    deckIds: z.array(z.number().int().positive()).max(100),
+    starterPlan: z.array(z.number().int().positive()).max(100).optional(),
     tutorial: z
       .object({
         singleBought: z.boolean(),
@@ -68,7 +111,7 @@ const importSchema = z.object({
         matches: z.number().int().min(0).max(1_000_000),
       })
       .optional(),
-    createdAt: z.number().int().min(0).optional(),
+    createdAt: z.number().int().min(0).max(Date.now()).optional(),
   }),
 });
 
@@ -76,8 +119,13 @@ function normalizeUsername(username: string): string {
   return username.trim().toLowerCase();
 }
 
-function authPayload(user: UserSnapshot, token: string, expiresAt: Date) {
-  return { user, token, expiresAt: expiresAt.toISOString() };
+function authPayload(
+  user: UserSnapshot,
+  token: string,
+  expiresAt: Date,
+  extra: Record<string, unknown> = {},
+) {
+  return { user, token, expiresAt: expiresAt.toISOString(), ...extra };
 }
 
 async function snapshotOrThrow(db: Database, userId: string): Promise<UserSnapshot> {
@@ -86,20 +134,40 @@ async function snapshotOrThrow(db: Database, userId: string): Promise<UserSnapsh
   return snapshot;
 }
 
+function invalidCode(reason: 'missing' | 'attempts' | 'invalid'): ApiError {
+  if (reason === 'attempts') {
+    return new ApiError(
+      429,
+      'too_many_attempts',
+      'Demasiados intentos. Pide un código nuevo.',
+    );
+  }
+  return new ApiError(400, 'invalid_code', 'Código incorrecto o caducado.');
+}
+
 auth.post('/register', async (c) => {
   const db = c.get('db');
   const ipHash = await clientIpHash(c);
   await enforceRateLimit(db, `register:${ipHash}`, 5, 60 * 60);
 
-  const body = await readJson(c, credentialsSchema);
+  const body = await readJson(c, registerSchema);
   const usernameKey = normalizeUsername(body.username);
+  const emailKey = body.email;
 
-  const existing = await db
-    .select({ id: users.id })
-    .from(users)
-    .where(eq(users.usernameKey, usernameKey))
-    .limit(1);
-  if (existing[0]) throw conflict('Ese usuario ya existe.', 'username_taken');
+  const [byName, byEmail] = await Promise.all([
+    db
+      .select({ id: users.id })
+      .from(users)
+      .where(eq(users.usernameKey, usernameKey))
+      .limit(1),
+    db
+      .select({ id: users.id })
+      .from(users)
+      .where(eq(users.emailKey, emailKey))
+      .limit(1),
+  ]);
+  if (byName[0]) throw conflict('Ese usuario ya existe.', 'username_taken');
+  if (byEmail[0]) throw conflict('Ese correo ya está en uso.', 'email_taken');
 
   const passwordHash = await hashPassword(c, db, body.password);
 
@@ -108,6 +176,8 @@ auth.post('/register', async (c) => {
     .values({
       username: body.username.trim(),
       usernameKey,
+      email: body.email,
+      emailKey,
       passwordHash,
       tokens: STARTING_TOKENS,
     })
@@ -117,8 +187,24 @@ auth.post('/register', async (c) => {
   if (!user) throw new ApiError(500, 'user_create_failed', 'No se pudo crear la cuenta.');
 
   const session = await issueSession(c, user.id);
+
+  let emailDelivery: 'sent' | 'stored' | 'failed' = 'failed';
+  try {
+    emailDelivery = await sendEmailCode(c, db, {
+      userId: user.id,
+      to: body.email,
+      kind: 'verify_email',
+    });
+  } catch (error) {
+    console.error('No se pudo preparar el correo de verificación', error);
+  }
+
   const snapshot = await snapshotOrThrow(db, user.id);
-  return ok(c, authPayload(snapshot, session.token, session.expiresAt), 201);
+  return ok(
+    c,
+    authPayload(snapshot, session.token, session.expiresAt, { emailDelivery }),
+    201,
+  );
 });
 
 auth.post('/login', async (c) => {
@@ -126,14 +212,22 @@ auth.post('/login', async (c) => {
   const ipHash = await clientIpHash(c);
   await enforceRateLimit(db, `login:${ipHash}`, 20, 60);
 
-  const body = await readJson(c, credentialsSchema);
-  const usernameKey = normalizeUsername(body.username);
-  await enforceRateLimit(db, `login-user:${usernameKey}`, 10, 15 * 60);
+  const body = await readJson(c, loginSchema);
+  const identifier = (body.identifier ?? body.username ?? '').trim();
+  const isEmail = identifier.includes('@');
+  const key = isEmail ? normalizeEmail(identifier) : normalizeUsername(identifier);
+
+  await enforceRateLimit(
+    db,
+    `login-${isEmail ? 'email' : 'user'}:${key}`,
+    10,
+    15 * 60,
+  );
 
   const rows = await db
     .select()
     .from(users)
-    .where(eq(users.usernameKey, usernameKey))
+    .where(isEmail ? eq(users.emailKey, key) : eq(users.usernameKey, key))
     .limit(1);
   const user = rows[0];
 
@@ -147,6 +241,126 @@ auth.post('/login', async (c) => {
   const session = await issueSession(c, user.id);
   const snapshot = await snapshotOrThrow(db, user.id);
   return ok(c, authPayload(snapshot, session.token, session.expiresAt));
+});
+
+auth.post('/email/verify', requireAuth, async (c) => {
+  const db = c.get('db');
+  const authUser = c.get('user');
+  const body = await readJson(c, verifyCodeSchema);
+
+  if (authUser.emailVerifiedAt) {
+    return ok(c, await snapshotOrThrow(db, authUser.id));
+  }
+  if (!authUser.email) {
+    throw new ApiError(400, 'email_missing', 'La cuenta no tiene un correo pendiente.');
+  }
+
+  const result = await consumeAuthToken(db, {
+    userId: authUser.id,
+    type: 'verify_email',
+    code: body.code,
+    pepper: requirePepper(c.env.AUTH_CODE_PEPPER),
+  });
+  if (!result.ok) throw invalidCode(result.reason);
+
+  await db
+    .update(users)
+    .set({ emailVerifiedAt: new Date(), updatedAt: new Date() })
+    .where(eq(users.id, authUser.id));
+
+  return ok(c, await snapshotOrThrow(db, authUser.id));
+});
+
+auth.post('/email/resend', requireAuth, async (c) => {
+  const db = c.get('db');
+  const authUser = c.get('user');
+  await enforceRateLimit(db, `email-resend:${authUser.id}`, 3, 15 * 60);
+
+  if (!authUser.email) {
+    throw new ApiError(400, 'email_missing', 'La cuenta no tiene un correo configurado.');
+  }
+  if (authUser.emailVerifiedAt) {
+    return ok(c, { sent: false, delivery: 'already_verified' });
+  }
+
+  const delivery = await sendEmailCode(c, db, {
+    userId: authUser.id,
+    to: authUser.email,
+    kind: 'verify_email',
+  });
+
+  return ok(c, { sent: delivery !== 'failed', delivery });
+});
+
+auth.post('/password/forgot', async (c) => {
+  const db = c.get('db');
+  const ipHash = await clientIpHash(c);
+  const body = await readJson(c, forgotSchema);
+  requirePepper(c.env.AUTH_CODE_PEPPER);
+
+  await enforceRateLimit(db, `forgot:${ipHash}`, 10, 15 * 60);
+  await enforceRateLimit(db, `forgot-email:${body.email}`, 3, 15 * 60);
+
+  const rows = await db
+    .select({ id: users.id })
+    .from(users)
+    .where(eq(users.emailKey, body.email))
+    .limit(1);
+  const user = rows[0];
+
+  if (user) {
+    try {
+      const delivery = await sendEmailCode(c, db, {
+        userId: user.id,
+        to: body.email,
+        kind: 'reset_password',
+      });
+      if (delivery === 'failed') {
+        console.error(`No se pudo enviar el correo de reset a ${body.email}`);
+      }
+    } catch (error) {
+      console.error('Error preparando el correo de reset', error);
+    }
+  }
+
+  // Respuesta uniforme para no revelar si el correo existe.
+  return ok(c, { sent: true });
+});
+
+auth.post('/password/reset', async (c) => {
+  const db = c.get('db');
+  const ipHash = await clientIpHash(c);
+  const body = await readJson(c, resetSchema);
+
+  await enforceRateLimit(db, `reset:${ipHash}`, 10, 15 * 60);
+
+  const rows = await db
+    .select()
+    .from(users)
+    .where(eq(users.emailKey, body.email))
+    .limit(1);
+  const user = rows[0];
+  if (!user) throw invalidCode('invalid');
+
+  const result = await consumeAuthToken(db, {
+    userId: user.id,
+    type: 'reset_password',
+    code: body.code,
+    pepper: requirePepper(c.env.AUTH_CODE_PEPPER),
+  });
+  if (!result.ok) throw invalidCode(result.reason);
+
+  const passwordHash = await hashPassword(c, db, body.password);
+
+  await db.transaction(async (tx) => {
+    await tx
+      .update(users)
+      .set({ passwordHash, updatedAt: new Date() })
+      .where(eq(users.id, user.id));
+    await tx.delete(sessions).where(eq(sessions.userId, user.id));
+  });
+
+  return ok(c, { reset: true });
 });
 
 auth.post('/logout', requireAuth, async (c) => {
@@ -163,7 +377,7 @@ auth.post('/logout-all', requireAuth, async (c) => {
 
 /**
  * Migración de una cuenta local de AsyncStorage. Verifica el hash FNV-1a del
- * cliente y crea la cuenta remota con PBKDF2, importando la colección.
+ * cliente y crea la cuenta remota con bcrypt, importando la colección.
  */
 auth.post('/import-local', async (c) => {
   const db = c.get('db');

@@ -8,6 +8,8 @@ const ACCOUNTS_KEY = '@hero-card-game/accounts/v2';
 export interface StoredUser {
   id: string;
   username: string;
+  email: string | null;
+  emailVerified: boolean;
   passwordHash: string;
   passwordSalt: string;
   tokens: number;
@@ -77,6 +79,8 @@ function parseUser(value: unknown): StoredUser | null {
   return {
     id,
     username,
+    email: typeof value.email === 'string' ? value.email : null,
+    emailVerified: value.emailVerified === true,
     passwordHash,
     passwordSalt,
     tokens: Math.max(0, Math.floor(safeNumber(value.tokens, 0))),

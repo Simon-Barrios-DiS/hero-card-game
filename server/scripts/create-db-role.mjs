@@ -89,6 +89,8 @@ try {
       current_user as role,
       (select count(*) from heroes)::int as heroes,
       (select count(*) from users)::int as users,
+      (select count(*) from auth_tokens)::int as auth_tokens,
+      (select count(*) from email_outbox)::int as email_outbox,
       crypt('role-check', gen_salt('bf', 4)) is not null as bcrypt
   `);
   await roleClient.query(
@@ -97,6 +99,23 @@ try {
      on conflict (key) do update set count = rate_limits.count + 1`,
   );
   await roleClient.query(`delete from rate_limits where key = 'role-check'`);
+
+  await roleClient.query('begin');
+  try {
+    await roleClient.query(
+      `insert into email_outbox (to_email, subject, html, text, status, provider)
+       values ('role-check@example.invalid', 'test', '<p>x</p>', 'x', 'stored', 'outbox')`,
+    );
+    await roleClient.query(
+      `insert into auth_tokens (user_id, type, token_hash, expires_at)
+       select id, 'verify_email', 'role-check', now() + interval '1 minute'
+       from users limit 1`,
+    );
+    console.log('Escritura de auth_tokens/email_outbox: OK');
+  } finally {
+    await roleClient.query('rollback');
+  }
+
   console.log('Prueba del rol:', check.rows[0]);
 } finally {
   await roleClient.end();

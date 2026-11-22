@@ -143,14 +143,20 @@ Error:
 | GET | `/v1/catalog` | No | Catálogo completo (cacheable) |
 | GET | `/v1/heroes/:id` | No | Ficha de un héroe |
 | GET | `/v1/shop/offers` | No | Sobres y precios |
-| POST | `/v1/auth/register` | No | Crear cuenta |
-| POST | `/v1/auth/login` | No | Iniciar sesión |
+| POST | `/v1/auth/register` | No | Crear cuenta (usuario, contraseña y email) |
+| POST | `/v1/auth/login` | No | Iniciar sesión por usuario o email |
+| POST | `/v1/auth/email/verify` | Bearer | Verificar el correo con un código |
+| POST | `/v1/auth/email/resend` | Bearer | Reenviar el código de verificación |
+| POST | `/v1/auth/password/forgot` | No | Pedir código de recuperación |
+| POST | `/v1/auth/password/reset` | No | Cambiar contraseña con el código |
 | POST | `/v1/auth/logout` | Bearer | Cerrar la sesión actual |
 | POST | `/v1/auth/logout-all` | Bearer | Cerrar todas las sesiones |
 | POST | `/v1/auth/import-local` | No | Migrar una cuenta local |
 | GET | `/v1/me` | Bearer | Snapshot completo de la cuenta |
 | GET | `/v1/me/collection` | Bearer | Colección y mazo |
 | PUT | `/v1/me/deck` | Bearer | Guardar mazo |
+| POST | `/v1/me/email` | Bearer | Pedir cambio de correo |
+| POST | `/v1/me/email/verify` | Bearer | Confirmar el nuevo correo |
 | GET | `/v1/me/matches` | Bearer | Historial de partidas |
 | GET | `/v1/me/ledger` | Bearer | Historial de tokens |
 | POST | `/v1/shop/purchase` | Bearer | Comprar y abrir sobres |
@@ -168,10 +174,62 @@ Token aleatorio de 32 bytes; en la base solo se guarda su SHA-256. Sesiones de 3
 
 ```json
 POST /v1/auth/register
-{ "username": "mi_usuario", "password": "secreto123" }
+{
+  "username": "mi_usuario",
+  "email": "mi@correo.com",
+  "password": "secreto123"
+}
 ```
 
-Devuelve `{ user, token, expiresAt }`. El usuario incluye tokens, tutorial, récord, colección y mazo.
+Devuelve `{ user, token, expiresAt, emailDelivery }`. El usuario incluye email, estado de verificación, tokens, tutorial, récord, colección y mazo.
+
+El login acepta usuario o correo:
+
+```json
+POST /v1/auth/login
+{ "identifier": "mi@correo.com", "password": "secreto123" }
+```
+
+### Verificación de correo
+
+Al registrarse se envía un código de 6 dígitos (15 minutos). También se puede reenviar:
+
+```json
+POST /v1/auth/email/verify   // Authorization: Bearer <token>
+{ "code": "123456" }
+
+POST /v1/auth/email/resend   // Authorization: Bearer <token>
+```
+
+Los códigos se guardan como HMAC-SHA256 con `AUTH_CODE_PEPPER`, son de un solo uso y admiten 5 intentos.
+
+### Recuperación y cambio de correo
+
+```json
+POST /v1/auth/password/forgot
+{ "email": "mi@correo.com" }
+
+POST /v1/auth/password/reset
+{ "email": "mi@correo.com", "code": "123456", "password": "nuevaClave" }
+
+POST /v1/me/email          // Authorization: Bearer <token>
+{ "email": "nuevo@correo.com" }
+
+POST /v1/me/email/verify   // Authorization: Bearer <token>
+{ "code": "123456" }
+```
+
+`password/reset` revoca todas las sesiones. `forgot` responde siempre `{ "sent": true }` para no revelar si el correo existe.
+
+### Envío de correo
+
+El servidor usa el patrón **outbox**: siempre guarda el correo renderizado en `email_outbox` antes de intentar enviarlo.
+
+- Si `RESEND_API_KEY` y `EMAIL_FROM` están configurados, envía por [Resend](https://resend.com) y marca el registro como `sent`.
+- Si faltan, el correo queda como `stored`. En desarrollo puedes leer el último código con `npm run email:last -- correo@ejemplo.com`.
+- Para configurar el secreto HMAC de los códigos: `npm run email:secrets` (genera `AUTH_CODE_PEPPER` en local y en el Worker).
+
+Sin proveedor configurado la lógica funciona, pero **los usuarios no reciben el correo real**.
 
 ### Compra de sobres
 
@@ -245,6 +303,11 @@ El servidor verifica el hash FNV-1a local y crea la cuenta con bcrypt. Solo acep
 | `ALLOWED_ORIGINS` | `wrangler.jsonc` | Orígenes permitidos, separados por coma o `*` |
 | `AUTH_BCRYPT_COST` | `wrangler.jsonc` | Coste bcrypt (10–14, por defecto 12) |
 | `SESSION_TTL_DAYS` | `wrangler.jsonc` | Duración de la sesión en días |
+| `AUTH_CODE_PEPPER` | secreto del Worker + `.dev.vars` | HMAC de los códigos de correo |
+| `RESEND_API_KEY` | secreto del Worker | API key de Resend (opcional) |
+| `EMAIL_FROM` | secreto/var del Worker | Remitente verificado, ej. `Heroes <no-reply@tudominio.com>` |
+| `EMAIL_REPLY_TO` | secreto/var del Worker | Responder a (opcional) |
+| `PUBLIC_APP_URL` | `wrangler.jsonc` | URL usada en los correos |
 
 ## Scripts
 
@@ -256,8 +319,13 @@ npm run db:generate   # genera migración desde el schema
 npm run db:migrate    # aplica migraciones
 npm run db:seed       # sincroniza el catálogo
 npm run db:stats      # totales reales en Neon
+npm run db:role       # crea/rota hyperdrive_user y actualiza Hyperdrive
+npm run email:secrets # configura AUTH_CODE_PEPPER
+npm run email:last    # lee el último código del outbox (desarrollo)
 npm run test:economy  # invariantes del sorteo
 npm run test:smoke    # prueba end-to-end contra el Worker local
+npm run test:email    # registro, verificación, reset y cambio de email
+npm run test:prod     # login/logout contra producción
 npm run db:studio     # Drizzle Studio
 ```
 
@@ -265,5 +333,6 @@ npm run db:studio     # Drizzle Studio
 
 1. ~~Configurar Hyperdrive y desplegar el Worker.~~ Hecho: `heroes-api.heroes-server.workers.dev`.
 2. ~~Desplegar la web en Cloudflare Pages.~~ Hecho: `hero-card-game.pages.dev`.
-3. Validación de partidas por replay determinista (el motor ya acepta RNG inyectado).
-4. Dominio propio opcional para la web y la API.
+3. Configurar Resend (`RESEND_API_KEY` + `EMAIL_FROM`) para entrega real de correos.
+4. Validación de partidas por replay determinista (el motor ya acepta RNG inyectado).
+5. Dominio propio opcional para la web y la API.

@@ -13,6 +13,8 @@ const REQUEST_TIMEOUT_MS = 25_000;
 export interface RemoteSnapshot {
   id: string;
   username: string;
+  email: string | null;
+  emailVerified: boolean;
   tokens: number;
   ownsAllCards: boolean;
   tutorial: TutorialState;
@@ -26,6 +28,7 @@ export interface RemoteAuth {
   user: RemoteSnapshot;
   token: string;
   expiresAt: string;
+  emailDelivery?: 'sent' | 'stored' | 'failed';
 }
 
 export interface RemotePackCard {
@@ -144,6 +147,8 @@ export function toStoredUser(snapshot: RemoteSnapshot): StoredUser {
   return {
     id: snapshot.id,
     username: snapshot.username,
+    email: snapshot.email ?? null,
+    emailVerified: snapshot.emailVerified === true,
     passwordHash: '',
     passwordSalt: '',
     tokens: snapshot.tokens,
@@ -184,20 +189,21 @@ export async function clearSessionToken(): Promise<void> {
 export function registerRemote(
   username: string,
   password: string,
+  email: string,
 ): Promise<RemoteAuth> {
   return request<RemoteAuth>('/v1/auth/register', {
     method: 'POST',
-    body: { username, password },
+    body: { username, password, email },
   });
 }
 
 export function loginRemote(
-  username: string,
+  identifier: string,
   password: string,
 ): Promise<RemoteAuth> {
   return request<RemoteAuth>('/v1/auth/login', {
     method: 'POST',
-    body: { username, password },
+    body: { identifier, password },
   });
 }
 
@@ -207,6 +213,68 @@ export function logoutRemote(token: string | null): Promise<unknown> {
 
 export function fetchMe(token: string): Promise<RemoteSnapshot> {
   return request<RemoteSnapshot>('/v1/me', { token });
+}
+
+export function verifyEmailRemote(
+  token: string,
+  code: string,
+): Promise<RemoteSnapshot> {
+  return request<RemoteSnapshot>('/v1/auth/email/verify', {
+    method: 'POST',
+    token,
+    body: { code },
+  });
+}
+
+export function resendEmailVerificationRemote(
+  token: string,
+): Promise<{ sent: boolean; delivery: string }> {
+  return request('/v1/auth/email/resend', {
+    method: 'POST',
+    token,
+  });
+}
+
+export function requestPasswordResetRemote(
+  email: string,
+): Promise<{ sent: boolean }> {
+  return request('/v1/auth/password/forgot', {
+    method: 'POST',
+    body: { email },
+  });
+}
+
+export function resetPasswordRemote(
+  email: string,
+  code: string,
+  password: string,
+): Promise<{ reset: boolean }> {
+  return request('/v1/auth/password/reset', {
+    method: 'POST',
+    body: { email, code, password },
+  });
+}
+
+export function requestEmailChangeRemote(
+  token: string,
+  email: string,
+): Promise<{ sent: boolean; delivery: string }> {
+  return request('/v1/me/email', {
+    method: 'POST',
+    token,
+    body: { email },
+  });
+}
+
+export function verifyEmailChangeRemote(
+  token: string,
+  code: string,
+): Promise<RemoteSnapshot> {
+  return request<RemoteSnapshot>('/v1/me/email/verify', {
+    method: 'POST',
+    token,
+    body: { code },
+  });
 }
 
 export async function fetchBackendCatalog(): Promise<{

@@ -7,17 +7,22 @@ async function main() {
     const totals = await pool.query(`
       select
         (select count(*) from users)::int as users,
+        (select count(*) from users where email_verified_at is not null)::int as verified_emails,
         (select count(*) from heroes)::int as heroes,
         (select count(*) from user_heroes)::int as owned_cards,
         (select count(*) from deck_cards)::int as deck_cards,
         (select count(*) from pack_openings)::int as pack_openings,
         (select count(*) from matches)::int as matches,
-        (select count(*) from token_ledger)::int as ledger_entries
+        (select count(*) from token_ledger)::int as ledger_entries,
+        (select count(*) from email_outbox)::int as email_outbox,
+        (select count(*) from auth_tokens)::int as auth_tokens
     `);
 
     const latest = await pool.query(`
       select
         u.username,
+        u.email,
+        (u.email_verified_at is not null) as email_verified,
         u.tokens,
         u.record_wins,
         u.record_losses,

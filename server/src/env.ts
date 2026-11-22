@@ -6,6 +6,13 @@ export interface Env {
   ALLOWED_ORIGINS?: string;
   AUTH_BCRYPT_COST?: string;
   SESSION_TTL_DAYS?: string;
+  /** Secreto HMAC para los códigos de correo. */
+  AUTH_CODE_PEPPER?: string;
+  /** Resend (https://resend.com). Si falta, el correo queda en email_outbox. */
+  RESEND_API_KEY?: string;
+  EMAIL_FROM?: string;
+  EMAIL_REPLY_TO?: string;
+  PUBLIC_APP_URL?: string;
 }
 
 export function intVar(value: string | undefined, fallback: number): number {

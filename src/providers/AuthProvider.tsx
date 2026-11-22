@@ -49,8 +49,12 @@ interface AuthContextValue {
   currentUser: StoredUser | null;
   backendEnabled: boolean;
   sessionToken: string | null;
-  login: (username: string, password: string) => Promise<AuthResult>;
-  register: (username: string, password: string) => Promise<AuthResult>;
+  login: (identifier: string, password: string) => Promise<AuthResult>;
+  register: (
+    username: string,
+    password: string,
+    email: string,
+  ) => Promise<AuthResult>;
   logout: () => Promise<void>;
   updateCurrentUser: (updater: (user: StoredUser) => StoredUser) => void;
   refreshUser: () => Promise<StoredUser | null>;
@@ -65,6 +69,7 @@ function normalizeUsername(username: string): string {
 interface NewUserOptions {
   id: string;
   username: string;
+  email?: string | null;
   password: string;
   tokens?: number;
   ownsAllCards?: boolean;
@@ -76,6 +81,7 @@ interface NewUserOptions {
 function createUser({
   id,
   username,
+  email = null,
   password,
   tokens = GAME.startingTokens,
   ownsAllCards = false,
@@ -87,6 +93,8 @@ function createUser({
   return {
     id,
     username,
+    email,
+    emailVerified: false,
     passwordHash: hashPassword(password, passwordSalt),
     passwordSalt,
     tokens,
@@ -190,31 +198,41 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     void saveAccountStore({ users, currentUserId });
   }, [users, currentUserId, ready]);
 
-  const applyRemoteAuth = useCallback(async (username: string, password: string, mode: 'login' | 'register') => {
-    try {
-      const auth =
-        mode === 'login'
-          ? await loginRemote(username, password)
-          : await registerRemote(username, password);
-      await saveSessionToken(auth.token);
-      const user = toStoredUser(auth.user);
-      setSessionToken(auth.token);
-      setRemoteUser(user);
-      return { ok: true as const, user };
-    } catch (error) {
-      return { ok: false as const, error: errorMessage(error) };
-    }
-  }, []);
+  const applyRemoteAuth = useCallback(
+    async (
+      username: string,
+      password: string,
+      mode: 'login' | 'register',
+      email = '',
+    ) => {
+      try {
+        const auth =
+          mode === 'login'
+            ? await loginRemote(username, password)
+            : await registerRemote(username, password, email);
+        await saveSessionToken(auth.token);
+        const user = toStoredUser(auth.user);
+        setSessionToken(auth.token);
+        setRemoteUser(user);
+        return { ok: true as const, user };
+      } catch (error) {
+        return { ok: false as const, error: errorMessage(error) };
+      }
+    },
+    [],
+  );
 
   const login = useCallback(
-    async (username: string, password: string): Promise<AuthResult> => {
+    async (identifier: string, password: string): Promise<AuthResult> => {
       if (BACKEND_ENABLED) {
-        return applyRemoteAuth(username, password, 'login');
+        return applyRemoteAuth(identifier, password, 'login');
       }
 
-      const key = normalizeUsername(username);
+      const key = normalizeUsername(identifier);
       const user = users.find(
-        (item) => normalizeUsername(item.username) === key,
+        (item) =>
+          normalizeUsername(item.username) === key ||
+          (item.email ? normalizeUsername(item.email) === key : false),
       );
       if (!user) {
         return { ok: false, error: 'Usuario o contraseña incorrectos.' };
@@ -230,24 +248,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   );
 
   const register = useCallback(
-    async (username: string, password: string): Promise<AuthResult> => {
+    async (
+      username: string,
+      password: string,
+      email: string,
+    ): Promise<AuthResult> => {
       const cleanUsername = username.trim();
-
-      if (BACKEND_ENABLED) {
-        if (!USERNAME_PATTERN.test(cleanUsername)) {
-          return {
-            ok: false,
-            error: 'El usuario debe tener 3-16 letras, números o guiones bajos.',
-          };
-        }
-        if (password.length < MIN_PASSWORD_LENGTH) {
-          return {
-            ok: false,
-            error: `La contraseña debe tener al menos ${MIN_PASSWORD_LENGTH} caracteres.`,
-          };
-        }
-        return applyRemoteAuth(cleanUsername, password, 'register');
-      }
+      const cleanEmail = email.trim().toLowerCase();
 
       if (!USERNAME_PATTERN.test(cleanUsername)) {
         return {
@@ -261,14 +268,30 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           error: `La contraseña debe tener al menos ${MIN_PASSWORD_LENGTH} caracteres.`,
         };
       }
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+        return { ok: false, error: 'Escribe un correo válido.' };
+      }
+
+      if (BACKEND_ENABLED) {
+        return applyRemoteAuth(cleanUsername, password, 'register', cleanEmail);
+      }
+
       const key = normalizeUsername(cleanUsername);
       if (users.some((user) => normalizeUsername(user.username) === key)) {
         return { ok: false, error: 'Ese usuario ya existe.' };
+      }
+      if (
+        users.some(
+          (user) => user.email && normalizeUsername(user.email) === cleanEmail,
+        )
+      ) {
+        return { ok: false, error: 'Ese correo ya está en uso.' };
       }
 
       const user = createUser({
         id: createUserId(),
         username: cleanUsername,
+        email: cleanEmail,
         password,
       });
       setUsers((previous) => [...previous, user]);

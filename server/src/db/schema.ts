@@ -45,6 +45,10 @@ export const users = pgTable(
     username: text('username').notNull(),
     /** Nombre normalizado (minúsculas) para búsquedas e índice único. */
     usernameKey: text('username_key').notNull(),
+    /** Correo principal y su versión normalizada para login único. */
+    email: text('email'),
+    emailKey: text('email_key'),
+    emailVerifiedAt: timestamp('email_verified_at', { withTimezone: true }),
     /** Hash bcrypt generado en Postgres con pgcrypto: $2a$12$... */
     passwordHash: text('password_hash').notNull(),
     tokens: integer('tokens').notNull().default(50),
@@ -67,7 +71,10 @@ export const users = pgTable(
       .notNull()
       .defaultNow(),
   },
-  (table) => [uniqueIndex('users_username_key_idx').on(table.usernameKey)],
+  (table) => [
+    uniqueIndex('users_username_key_idx').on(table.usernameKey),
+    uniqueIndex('users_email_key_idx').on(table.emailKey),
+  ],
 );
 
 export const sessions = pgTable(
@@ -258,4 +265,64 @@ export const rateLimits = pgTable(
     count: integer('count').notNull().default(0),
   },
   (table) => [index('rate_limits_window_start_idx').on(table.windowStart)],
+);
+
+export const authTokens = pgTable(
+  'auth_tokens',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    /** verify_email | reset_password | change_email */
+    type: text('type').notNull(),
+    /** HMAC-SHA256 del código; el código real solo viaja por correo. */
+    tokenHash: text('token_hash').notNull(),
+    expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
+    usedAt: timestamp('used_at', { withTimezone: true }),
+    attempts: integer('attempts').notNull().default(0),
+    /** Datos del flujo, por ejemplo { newEmail } en change_email. */
+    metadata: jsonb('metadata')
+      .$type<Record<string, unknown>>()
+      .notNull()
+      .default(sql`'{}'::jsonb`),
+    createdAt: timestamp('created_at', { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (table) => [
+    index('auth_tokens_user_type_idx').on(table.userId, table.type),
+    index('auth_tokens_expires_at_idx').on(table.expiresAt),
+  ],
+);
+
+export const emailOutbox = pgTable(
+  'email_outbox',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    userId: uuid('user_id').references(() => users.id, {
+      onDelete: 'set null',
+    }),
+    toEmail: text('to_email').notNull(),
+    subject: text('subject').notNull(),
+    html: text('html').notNull(),
+    text: text('text').notNull(),
+    /** outbox | resend */
+    provider: text('provider').notNull().default('outbox'),
+    /** pending | stored | sent | failed */
+    status: text('status').notNull().default('pending'),
+    error: text('error'),
+    metadata: jsonb('metadata')
+      .$type<Record<string, unknown>>()
+      .notNull()
+      .default(sql`'{}'::jsonb`),
+    createdAt: timestamp('created_at', { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    sentAt: timestamp('sent_at', { withTimezone: true }),
+  },
+  (table) => [
+    index('email_outbox_to_created_idx').on(table.toEmail, table.createdAt),
+    index('email_outbox_status_idx').on(table.status),
+  ],
 );

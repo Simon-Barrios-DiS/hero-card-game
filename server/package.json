@@ -15,9 +15,12 @@
     "test:economy": "tsx scripts/verify-economy.ts",
     "test:smoke": "tsx scripts/smoke.ts",
     "test:prod": "node scripts/prod-check.mjs",
+    "test:email": "tsx scripts/email-smoke.ts",
+    "email:last": "tsx scripts/last-email.ts",
     "db:stats": "tsx scripts/db-stats.ts",
     "hyperdrive:create": "node scripts/create-hyperdrive.mjs",
     "db:role": "node scripts/create-db-role.mjs",
+    "email:secrets": "node scripts/set-email-secrets.mjs",
     "pages:create": "wrangler pages project create hero-card-game --production-branch main",
     "pages:deploy": "wrangler pages deploy ../dist --project-name hero-card-game --branch main"
   },

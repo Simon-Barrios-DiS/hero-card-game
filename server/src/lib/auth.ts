@@ -116,6 +116,8 @@ export async function buildSnapshot(
   return {
     id: user.id,
     username: user.username,
+    email: user.email,
+    emailVerified: Boolean(user.emailVerifiedAt),
     tokens: user.tokens,
     ownsAllCards: user.ownsAllCards,
     tutorial: {

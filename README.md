@@ -1,6 +1,6 @@
-# Hero Card Game — Beta 1.1
+# Hero Card Game — Beta 1.2
 
-> **Estado: Beta 1.1 · Cuenta en la nube.** Las cuentas, la colección, los mazos, los tokens y el récord viven en **Neon Postgres** y se sirven desde una API propia en **Cloudflare Workers**. La app mantiene caché local para seguir jugando sin conexión. Sin integración de correo.
+> **Estado: Beta 1.2 · Cuenta en la nube con correo.** Las cuentas, la colección, los mazos, los tokens y el récord viven en **Neon Postgres** y se sirven desde una API propia en **Cloudflare Workers**. El registro usa correo con verificación por código, y hay recuperación de contraseña. La app mantiene caché local para seguir jugando sin conexión.
 
 Juego de cartas de superhéroes para móvil, hecho con **Expo / React Native**. Cada partida enfrenta tu mazo contra la CPU en combates de cinco duelos de cualidades.
 
@@ -24,7 +24,8 @@ La cualidad **POD** existe en los datos y en la ficha de cada héroe, pero todav
 - **Compendio**: catálogo completo de consulta con búsqueda por nombre/alias, filtros por editorial y orden por nombre, poder o cada estadística, con dirección conmutable. Los héroes que no tienes aparecen en gris y marcados como “No lo tienes”.
 - **Ficha de héroe**: retrato, cualidades con barras animadas, biografía, aspecto, alias y gestión del mazo. Si hay token de la API oficial, la ficha se refresca contra ella.
 - **Partida**: tablero de 5 duelos, revelado escalonado, resumen de combate y pantalla de resultado con revancha. Cada ronda ganada suma 5 tokens. Si las cinco cartas de una formación comparten editorial y alineación, reciben +5 por duelo.
-- **Cuentas en la nube**: login con usuario y contraseña, registro y sesión persistente contra la API. Las contraseñas se guardan con bcrypt en Postgres. Sin integración con correo.
+- **Cuentas en la nube**: registro con usuario, correo y contraseña; login por usuario o email; verificación por código de 6 dígitos y recuperación de contraseña. Las contraseñas se guardan con bcrypt en Postgres.
+- **Correo**: códigos HMAC de un solo uso, plantillas propias y patrón outbox. Con `RESEND_API_KEY` y `EMAIL_FROM` se envía por Resend; sin ellos queda en `email_outbox` para desarrollo.
 - **Persistencia**: cuentas, colección, mazo, tokens, tutorial y récord se guardan en Neon. La caché del catálogo y el token de sesión se guardan en AsyncStorage.
 - **Sin conexión**: incluye 40 héroes curados; el catálogo remoto se cachea y se refresca cada 24 h.
 
@@ -36,9 +37,10 @@ Si arrancas la app sin `EXPO_PUBLIC_API_URL`, vuelve al modo local de demostraci
 
 ## Estado de la versión
 
-- **Beta 1.1**: cuentas y economía en la nube.
+- **Beta 1.2**: cuentas con correo, verificación y recuperación de contraseña.
 - **Backend**: Cloudflare Worker con Hono + Neon Postgres (Drizzle + Hyperdrive). Economía autoritativa: sobres, tokens y recompensas se calculan en el servidor.
-- **Credenciales**: bcrypt en Postgres y sesiones opacas con expiración.
+- **Credenciales**: bcrypt en Postgres, sesiones opacas con expiración y códigos de correo con HMAC.
+- **Correo**: verificación de cuenta, reset de contraseña y cambio de email. Falta configurar Resend para entrega real.
 - **Offline**: el catálogo y el token de sesión se cachean en el dispositivo; sin red se usan los 40 héroes semilla.
 - **Cloudflare Pages**: web desplegada en https://hero-card-game.pages.dev, conectada al Worker https://heroes-api.heroes-server.workers.dev.
 
@@ -94,6 +96,17 @@ EXPO_PUBLIC_API_URL=http://localhost:8787
 # Opcional, token de la API oficial de Superhero API
 EXPO_PUBLIC_SUPERHERO_API_TOKEN=tu_token
 ```
+
+El Worker usa además:
+
+```env
+AUTH_CODE_PEPPER=...        # secreto HMAC para códigos de correo
+RESEND_API_KEY=...          # opcional; sin esto el correo queda en outbox
+EMAIL_FROM=Heroes <no-reply@tudominio.com>
+PUBLIC_APP_URL=https://hero-card-game.pages.dev
+```
+
+Genera el pepper con `npm --prefix server run email:secrets`. Para entrega real de correos configura `RESEND_API_KEY` y `EMAIL_FROM` como secretos del Worker.
 
 Sin `EXPO_PUBLIC_API_URL`, la app usa el modo local. Sin el token de Superhero API, usa el catálogo público y los retratos del CDN.
 
