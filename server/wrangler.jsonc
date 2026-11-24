@@ -19,7 +19,8 @@
 		"ALLOWED_ORIGINS": "https://hero-card-game.pages.dev,http://localhost:8081",
 		"AUTH_BCRYPT_COST": "12",
 		"SESSION_TTL_DAYS": "30",
-		"PUBLIC_APP_URL": "https://hero-card-game.pages.dev"
+		"PUBLIC_APP_URL": "https://hero-card-game.pages.dev",
+		"GOOGLE_CLIENT_ID": ""
 	},
 	"hyperdrive": [
 		{

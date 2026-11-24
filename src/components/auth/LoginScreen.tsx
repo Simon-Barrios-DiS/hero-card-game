@@ -5,6 +5,7 @@ import { ScrollScreen } from '../ui/Screen';
 import { AppText } from '../ui/AppText';
 import { Button } from '../ui/Button';
 import { useAuth } from '../../providers/AuthProvider';
+import { GoogleSignInButton } from './GoogleSignInButton';
 import { colors, fonts, radii, spacing, withAlpha } from '../../theme';
 
 type AuthMode = 'login' | 'register';
@@ -150,6 +151,8 @@ export function LoginScreen() {
           loading={submitting}
         />
       </View>
+
+      <GoogleSignInButton />
 
       <View style={styles.betaNote}>
         <MaterialCommunityIcons

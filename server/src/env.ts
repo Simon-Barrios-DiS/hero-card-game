@@ -8,6 +8,8 @@ export interface Env {
   SESSION_TTL_DAYS?: string;
   /** Secreto HMAC para los códigos de correo. */
   AUTH_CODE_PEPPER?: string;
+  /** Activa el flujo de Google. El Client ID web es público. */
+  GOOGLE_CLIENT_ID?: string;
   /** Resend (https://resend.com). Si falta, el correo queda en email_outbox. */
   RESEND_API_KEY?: string;
   EMAIL_FROM?: string;

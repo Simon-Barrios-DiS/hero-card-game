@@ -13,10 +13,11 @@ import {
 } from '../db/schema';
 import { buildSnapshot, clientIpHash, issueSession, requireAuth } from '../lib/auth';
 import { consumeAuthToken } from '../lib/authTokens';
-import { verifyLegacyPassword } from '../lib/crypto';
+import { randomToken, verifyLegacyPassword } from '../lib/crypto';
 import { MAX_TOKENS, STARTING_TOKENS } from '../lib/economy';
 import { sendEmailCode } from '../lib/emailFlows';
 import { normalizeEmail, requirePepper } from '../lib/emailCodes';
+import { verifyGoogleIdToken, type GoogleIdentity } from '../lib/google';
 import { ApiError, conflict, ok } from '../lib/errors';
 import { hashPassword, verifyPassword } from '../lib/passwords';
 import { enforceRateLimit } from '../lib/rateLimit';
@@ -73,6 +74,10 @@ const loginSchema = z
 
 const verifyCodeSchema = z.object({ code: codeField });
 
+const googleSchema = z.object({
+  idToken: z.string().min(20).max(5000),
+});
+
 const forgotSchema = z.object({ email: emailField });
 
 const resetSchema = z.object({
@@ -117,6 +122,42 @@ const importSchema = z.object({
 
 function normalizeUsername(username: string): string {
   return username.trim().toLowerCase();
+}
+
+type Queryable = Pick<Database, 'select'>;
+
+function googleUsernameBase(identity: GoogleIdentity): string {
+  const raw = (identity.name ?? identity.email.split('@')[0] ?? 'player')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9_]/g, '');
+  const base = (raw.length >= 3 ? raw : `hero_${raw || 'player'}`).slice(0, 16);
+  return base.length >= 3 ? base : 'hero_player';
+}
+
+async function uniqueUsername(
+  db: Queryable,
+  identity: GoogleIdentity,
+): Promise<string> {
+  const base = googleUsernameBase(identity);
+
+  for (let attempt = 0; attempt < 20; attempt += 1) {
+    const candidate =
+      attempt === 0
+        ? base
+        : `${base.slice(0, 16 - String(attempt).length - 1)}_${attempt}`;
+    const rows = await db
+      .select({ id: users.id })
+      .from(users)
+      .where(eq(users.usernameKey, candidate))
+      .limit(1);
+    if (!rows[0]) return candidate;
+  }
+
+  const suffix =
+    randomToken(4).replace(/[^a-z0-9]/gi, '').toLowerCase().slice(0, 4) || 'x1';
+  return `${base.slice(0, Math.max(3, 16 - suffix.length - 1))}_${suffix}`;
 }
 
 function authPayload(
@@ -210,6 +251,100 @@ auth.post('/register', async (c) => {
     authPayload(snapshot, session.token, session.expiresAt, { emailDelivery }),
     201,
   );
+});
+
+auth.post('/google', async (c) => {
+  const db = c.get('db');
+  const clientId = c.env.GOOGLE_CLIENT_ID?.trim();
+  if (!clientId) {
+    throw new ApiError(
+      503,
+      'google_not_configured',
+      'El acceso con Google todavía no está configurado.',
+    );
+  }
+
+  const ipHash = await clientIpHash(c);
+  await enforceRateLimit(db, `google:${ipHash}`, 20, 60);
+
+  const body = await readJson(c, googleSchema);
+  const identity = await verifyGoogleIdToken(body.idToken, clientId);
+
+  const user = await db.transaction(async (tx) => {
+    const bySub = await tx
+      .select()
+      .from(users)
+      .where(eq(users.googleSub, identity.sub))
+      .limit(1);
+
+    if (bySub[0]) {
+      const updated = await tx
+        .update(users)
+        .set({
+          lastSeenAt: new Date(),
+          emailVerifiedAt: bySub[0].emailVerifiedAt ?? new Date(),
+          updatedAt: new Date(),
+        })
+        .where(eq(users.id, bySub[0].id))
+        .returning();
+      return updated[0]!;
+    }
+
+    // Si ya existe una cuenta con ese correo (por ejemplo, una cuenta antigua
+    // con email verificado), se vincula en vez de duplicarla.
+    const byEmail = await tx
+      .select()
+      .from(users)
+      .where(eq(users.emailKey, identity.email))
+      .limit(1);
+
+    if (byEmail[0]) {
+      if (byEmail[0].googleSub && byEmail[0].googleSub !== identity.sub) {
+        throw conflict(
+          'Ese correo ya está vinculado a otra cuenta de Google.',
+          'email_taken',
+        );
+      }
+      const updated = await tx
+        .update(users)
+        .set({
+          googleSub: identity.sub,
+          emailVerifiedAt: byEmail[0].emailVerifiedAt ?? new Date(),
+          lastSeenAt: new Date(),
+          updatedAt: new Date(),
+        })
+        .where(eq(users.id, byEmail[0].id))
+        .returning();
+      return updated[0]!;
+    }
+
+    const username = await uniqueUsername(tx, identity);
+    const inserted = await tx
+      .insert(users)
+      .values({
+        username,
+        usernameKey: username.toLowerCase(),
+        email: identity.email,
+        emailKey: identity.email,
+        emailVerifiedAt: new Date(),
+        googleSub: identity.sub,
+        // Hash Centinela: esta cuenta no tiene contraseña local.
+        passwordHash: `google_oauth_${randomToken(24)}`,
+        tokens: STARTING_TOKENS,
+        lastSeenAt: new Date(),
+      })
+      .returning();
+
+    const created = inserted[0];
+    if (!created) {
+      throw new ApiError(500, 'user_create_failed', 'No se pudo crear la cuenta.');
+    }
+    return created;
+  });
+
+  const session = await issueSession(c, user.id);
+  const snapshot = await snapshotOrThrow(db, user.id);
+  return ok(c, authPayload(snapshot, session.token, session.expiresAt));
 });
 
 auth.post('/login', async (c) => {

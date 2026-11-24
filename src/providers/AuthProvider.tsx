@@ -27,6 +27,7 @@ import {
   clearSessionToken,
   errorMessage,
   fetchMe,
+  googleLoginRemote,
   loadSessionToken,
   loginRemote,
   logoutRemote,
@@ -51,6 +52,7 @@ interface AuthContextValue {
   sessionToken: string | null;
   login: (identifier: string, password: string) => Promise<AuthResult>;
   register: (username: string, password: string) => Promise<AuthResult>;
+  loginWithGoogle: (idToken: string) => Promise<AuthResult>;
   logout: () => Promise<void>;
   updateCurrentUser: (updater: (user: StoredUser) => StoredUser) => void;
   refreshUser: () => Promise<StoredUser | null>;
@@ -242,6 +244,25 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     [applyRemoteAuth, users],
   );
 
+  const loginWithGoogle = useCallback(
+    async (idToken: string): Promise<AuthResult> => {
+      if (!BACKEND_ENABLED) {
+        return { ok: false, error: 'El acceso con Google requiere el backend.' };
+      }
+      try {
+        const auth = await googleLoginRemote(idToken);
+        await saveSessionToken(auth.token);
+        const user = toStoredUser(auth.user);
+        setSessionToken(auth.token);
+        setRemoteUser(user);
+        return { ok: true, user };
+      } catch (error) {
+        return { ok: false, error: errorMessage(error) };
+      }
+    },
+    [],
+  );
+
   const register = useCallback(
     async (username: string, password: string): Promise<AuthResult> => {
       const cleanUsername = username.trim();
@@ -344,6 +365,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       sessionToken,
       login,
       register,
+      loginWithGoogle,
       logout,
       updateCurrentUser,
       refreshUser,
@@ -354,6 +376,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       sessionToken,
       login,
       register,
+      loginWithGoogle,
       logout,
       updateCurrentUser,
       refreshUser,

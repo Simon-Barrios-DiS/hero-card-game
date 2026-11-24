@@ -49,6 +49,8 @@ export const users = pgTable(
     email: text('email'),
     emailKey: text('email_key'),
     emailVerifiedAt: timestamp('email_verified_at', { withTimezone: true }),
+    /** Identificador estable de Google (sub). Null si no usa Google. */
+    googleSub: text('google_sub'),
     /** Hash bcrypt generado en Postgres con pgcrypto: $2a$12$... */
     passwordHash: text('password_hash').notNull(),
     tokens: integer('tokens').notNull().default(50),
@@ -78,6 +80,7 @@ export const users = pgTable(
   (table) => [
     uniqueIndex('users_username_key_idx').on(table.usernameKey),
     uniqueIndex('users_email_key_idx').on(table.emailKey),
+    uniqueIndex('users_google_sub_idx').on(table.googleSub),
     index('users_last_seen_at_idx').on(table.lastSeenAt),
   ],
 );

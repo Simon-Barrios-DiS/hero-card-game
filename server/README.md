@@ -147,6 +147,7 @@ Error:
 | GET | `/v1/shop/offers` | No | Sobres y precios |
 | POST | `/v1/auth/register` | No | Crear cuenta (usuario, contraseña y email) |
 | POST | `/v1/auth/login` | No | Iniciar sesión por usuario o email |
+| POST | `/v1/auth/google` | No | Acceso con ID token de Google |
 | POST | `/v1/auth/email/verify` | Bearer | Verificar el correo con un código |
 | POST | `/v1/auth/email/resend` | Bearer | Reenviar el código de verificación |
 | POST | `/v1/auth/password/forgot` | No | Pedir código de recuperación |
@@ -192,6 +193,22 @@ El login acepta usuario o correo:
 POST /v1/auth/login
 { "identifier": "mi_usuario", "password": "secreto123" }
 ```
+
+### Acceso con Google (web)
+
+```json
+POST /v1/auth/google
+{ "idToken": "eyJhbGciOiJSUzI1NiIs..." }
+```
+
+El Worker valida la firma con el JWKS de Google, además de `iss`, `aud`, `exp` y `email_verified`. Si el `sub` ya existe, inicia sesión; si el correo coincide con una cuenta existente, la vincula; si no, crea una cuenta con email verificado (y por tanto permanente) y username autogenerado.
+
+Configuración:
+
+- `GOOGLE_CLIENT_ID` en `wrangler.jsonc` con el Client ID **Web**.
+- `EXPO_PUBLIC_GOOGLE_CLIENT_ID` en `.env.local` con el mismo valor.
+- Orígenes autorizados en Google Cloud: `https://hero-card-game.pages.dev` y `http://localhost:8081`.
+- El botón solo aparece en web y si `EXPO_PUBLIC_GOOGLE_CLIENT_ID` no está vacío.
 
 ### Cuentas beta y purga
 
@@ -324,6 +341,7 @@ El servidor verifica el hash FNV-1a local y crea la cuenta con bcrypt. Solo acep
 | `EMAIL_FROM` | secreto/var del Worker | Remitente verificado, ej. `Heroes <no-reply@tudominio.com>` |
 | `EMAIL_REPLY_TO` | secreto/var del Worker | Responder a (opcional) |
 | `PUBLIC_APP_URL` | `wrangler.jsonc` | URL usada en los correos |
+| `GOOGLE_CLIENT_ID` | `wrangler.jsonc` | Client ID web de Google (público) |
 
 ## Scripts
 
@@ -341,6 +359,8 @@ npm run email:last    # lee el último código del outbox (desarrollo)
 npm run test:economy  # invariantes del sorteo
 npm run test:smoke    # prueba end-to-end contra el Worker local
 npm run test:email    # registro, verificación, reset y cambio de email
+npm run test:beta     # comprueba la cuenta beta sin correo
+npm run test:google   # comprueba que el endpoint de Google está cableado
 npm run test:purge    # comprueba la purga de cuentas beta inactivas
 npm run test:prod     # login/logout contra producción
 npm run db:studio     # Drizzle Studio

@@ -207,6 +207,13 @@ export function loginRemote(
   });
 }
 
+export function googleLoginRemote(idToken: string): Promise<RemoteAuth> {
+  return request<RemoteAuth>('/v1/auth/google', {
+    method: 'POST',
+    body: { idToken },
+  });
+}
+
 export function logoutRemote(token: string | null): Promise<unknown> {
   return request('/v1/auth/logout', { method: 'POST', token });
 }
