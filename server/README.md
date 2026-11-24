@@ -148,6 +148,7 @@ Error:
 | POST | `/v1/auth/register` | No | Crear cuenta (usuario, contraseña y email) |
 | POST | `/v1/auth/login` | No | Iniciar sesión por usuario o email |
 | POST | `/v1/auth/google` | No | Acceso con ID token de Google |
+| POST | `/v1/auth/discord` | No | Acceso con código OAuth2 de Discord |
 | POST | `/v1/auth/email/verify` | Bearer | Verificar el correo con un código |
 | POST | `/v1/auth/email/resend` | Bearer | Reenviar el código de verificación |
 | POST | `/v1/auth/password/forgot` | No | Pedir código de recuperación |
@@ -209,6 +210,27 @@ Configuración:
 - `EXPO_PUBLIC_GOOGLE_CLIENT_ID` en `.env.local` con el mismo valor.
 - Orígenes autorizados en Google Cloud: `https://hero-card-game.pages.dev` y `http://localhost:8081`.
 - El botón solo aparece en web y si `EXPO_PUBLIC_GOOGLE_CLIENT_ID` no está vacío.
+
+### Acceso con Discord (web)
+
+```json
+POST /v1/auth/discord
+{
+  "code": "código de Discord",
+  "redirectUri": "https://hero-card-game.pages.dev/auth/discord"
+}
+```
+
+El Worker intercambia el código usando `DISCORD_CLIENT_ID` + `DISCORD_CLIENT_SECRET`, consulta `/users/@me` y exige `verified: true`. Si el `discord_id` ya existe, inicia sesión; si el correo coincide con otra cuenta, la vincula; si no, crea una cuenta con email verificado. La `redirectUri` debe estar en la lista permitida (`PUBLIC_APP_URL/auth/discord` o `http://localhost:8081/auth/discord`).
+
+Configuración:
+
+- Crear una aplicación en https://discord.com/developers/applications.
+- OAuth2 → Redirects: añadir `https://hero-card-game.pages.dev/auth/discord` y `http://localhost:8081/auth/discord`.
+- Copiar Client ID y Client Secret.
+- `DISCORD_CLIENT_ID` en `wrangler.jsonc` y `EXPO_PUBLIC_DISCORD_CLIENT_ID` en `.env.local`.
+- `wrangler secret put DISCORD_CLIENT_SECRET`.
+- El botón solo aparece en web si el Client ID público no está vacío.
 
 ### Cuentas beta y purga
 
@@ -342,6 +364,8 @@ El servidor verifica el hash FNV-1a local y crea la cuenta con bcrypt. Solo acep
 | `EMAIL_REPLY_TO` | secreto/var del Worker | Responder a (opcional) |
 | `PUBLIC_APP_URL` | `wrangler.jsonc` | URL usada en los correos |
 | `GOOGLE_CLIENT_ID` | `wrangler.jsonc` | Client ID web de Google (público) |
+| `DISCORD_CLIENT_ID` | `wrangler.jsonc` | Client ID de la app de Discord |
+| `DISCORD_CLIENT_SECRET` | secreto del Worker | Client Secret de Discord |
 
 ## Scripts
 
@@ -361,6 +385,7 @@ npm run test:smoke    # prueba end-to-end contra el Worker local
 npm run test:email    # registro, verificación, reset y cambio de email
 npm run test:beta     # comprueba la cuenta beta sin correo
 npm run test:google   # comprueba que el endpoint de Google está cableado
+npm run test:discord  # comprueba que el endpoint de Discord está cableado
 npm run test:purge    # comprueba la purga de cuentas beta inactivas
 npm run test:prod     # login/logout contra producción
 npm run db:studio     # Drizzle Studio

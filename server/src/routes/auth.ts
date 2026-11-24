@@ -14,6 +14,7 @@ import {
 import { buildSnapshot, clientIpHash, issueSession, requireAuth } from '../lib/auth';
 import { consumeAuthToken } from '../lib/authTokens';
 import { randomToken, verifyLegacyPassword } from '../lib/crypto';
+import { exchangeDiscordCode } from '../lib/discord';
 import { MAX_TOKENS, STARTING_TOKENS } from '../lib/economy';
 import { sendEmailCode } from '../lib/emailFlows';
 import { normalizeEmail, requirePepper } from '../lib/emailCodes';
@@ -78,6 +79,11 @@ const googleSchema = z.object({
   idToken: z.string().min(20).max(5000),
 });
 
+const discordSchema = z.object({
+  code: z.string().min(1).max(500),
+  redirectUri: z.string().url().max(500),
+});
+
 const forgotSchema = z.object({ email: emailField });
 
 const resetSchema = z.object({
@@ -126,7 +132,12 @@ function normalizeUsername(username: string): string {
 
 type Queryable = Pick<Database, 'select'>;
 
-function googleUsernameBase(identity: GoogleIdentity): string {
+interface OAuthIdentity {
+  name?: string;
+  email: string;
+}
+
+function oauthUsernameBase(identity: OAuthIdentity): string {
   const raw = (identity.name ?? identity.email.split('@')[0] ?? 'player')
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
@@ -138,9 +149,9 @@ function googleUsernameBase(identity: GoogleIdentity): string {
 
 async function uniqueUsername(
   db: Queryable,
-  identity: GoogleIdentity,
+  identity: OAuthIdentity,
 ): Promise<string> {
-  const base = googleUsernameBase(identity);
+  const base = oauthUsernameBase(identity);
 
   for (let attempt = 0; attempt < 20; attempt += 1) {
     const candidate =
@@ -330,6 +341,131 @@ auth.post('/google', async (c) => {
         googleSub: identity.sub,
         // Hash Centinela: esta cuenta no tiene contraseña local.
         passwordHash: `google_oauth_${randomToken(24)}`,
+        tokens: STARTING_TOKENS,
+        lastSeenAt: new Date(),
+      })
+      .returning();
+
+    const created = inserted[0];
+    if (!created) {
+      throw new ApiError(500, 'user_create_failed', 'No se pudo crear la cuenta.');
+    }
+    return created;
+  });
+
+  const session = await issueSession(c, user.id);
+  const snapshot = await snapshotOrThrow(db, user.id);
+  return ok(c, authPayload(snapshot, session.token, session.expiresAt));
+});
+
+auth.post('/discord', async (c) => {
+  const db = c.get('db');
+  const clientId = c.env.DISCORD_CLIENT_ID?.trim();
+  const clientSecret = c.env.DISCORD_CLIENT_SECRET?.trim();
+  if (!clientId || !clientSecret) {
+    throw new ApiError(
+      503,
+      'discord_not_configured',
+      'El acceso con Discord todavía no está configurado.',
+    );
+  }
+
+  const ipHash = await clientIpHash(c);
+  await enforceRateLimit(db, `discord:${ipHash}`, 20, 60);
+
+  const body = await readJson(c, discordSchema);
+  const appUrl = (c.env.PUBLIC_APP_URL ?? 'https://hero-card-game.pages.dev').replace(
+    /\/+$/,
+    '',
+  );
+  const allowedRedirects = [
+    `${appUrl}/auth/discord`,
+    'http://localhost:8081/auth/discord',
+  ];
+  if (!allowedRedirects.includes(body.redirectUri)) {
+    throw new ApiError(
+      400,
+      'invalid_redirect',
+      'La URL de retorno de Discord no está permitida.',
+    );
+  }
+
+  const profile = await exchangeDiscordCode({
+    code: body.code,
+    redirectUri: body.redirectUri,
+    clientId,
+    clientSecret,
+  });
+
+  if (!profile.verified) {
+    throw new ApiError(
+      401,
+      'discord_email_unverified',
+      'Verifica tu correo en Discord antes de entrar.',
+    );
+  }
+
+  const user = await db.transaction(async (tx) => {
+    const byDiscord = await tx
+      .select()
+      .from(users)
+      .where(eq(users.discordId, profile.id))
+      .limit(1);
+
+    if (byDiscord[0]) {
+      const updated = await tx
+        .update(users)
+        .set({
+          lastSeenAt: new Date(),
+          emailVerifiedAt: byDiscord[0].emailVerifiedAt ?? new Date(),
+          updatedAt: new Date(),
+        })
+        .where(eq(users.id, byDiscord[0].id))
+        .returning();
+      return updated[0]!;
+    }
+
+    const byEmail = await tx
+      .select()
+      .from(users)
+      .where(eq(users.emailKey, profile.email))
+      .limit(1);
+
+    if (byEmail[0]) {
+      if (byEmail[0].discordId && byEmail[0].discordId !== profile.id) {
+        throw conflict(
+          'Ese correo ya está vinculado a otra cuenta de Discord.',
+          'email_taken',
+        );
+      }
+      const updated = await tx
+        .update(users)
+        .set({
+          discordId: profile.id,
+          emailVerifiedAt: byEmail[0].emailVerifiedAt ?? new Date(),
+          lastSeenAt: new Date(),
+          updatedAt: new Date(),
+        })
+        .where(eq(users.id, byEmail[0].id))
+        .returning();
+      return updated[0]!;
+    }
+
+    const username = await uniqueUsername(tx, {
+      name: profile.globalName ?? profile.username,
+      email: profile.email,
+    });
+    const inserted = await tx
+      .insert(users)
+      .values({
+        username,
+        usernameKey: username.toLowerCase(),
+        email: profile.email,
+        emailKey: profile.email,
+        emailVerifiedAt: new Date(),
+        discordId: profile.id,
+        // Hash Centinela: esta cuenta no tiene contraseña local.
+        passwordHash: `discord_oauth_${randomToken(24)}`,
         tokens: STARTING_TOKENS,
         lastSeenAt: new Date(),
       })

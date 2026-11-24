@@ -10,6 +10,9 @@ export interface Env {
   AUTH_CODE_PEPPER?: string;
   /** Activa el flujo de Google. El Client ID web es público. */
   GOOGLE_CLIENT_ID?: string;
+  /** Discord OAuth2. El Client ID es público; el secret va como secreto. */
+  DISCORD_CLIENT_ID?: string;
+  DISCORD_CLIENT_SECRET?: string;
   /** Resend (https://resend.com). Si falta, el correo queda en email_outbox. */
   RESEND_API_KEY?: string;
   EMAIL_FROM?: string;

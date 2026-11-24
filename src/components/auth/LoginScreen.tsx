@@ -5,6 +5,7 @@ import { ScrollScreen } from '../ui/Screen';
 import { AppText } from '../ui/AppText';
 import { Button } from '../ui/Button';
 import { useAuth } from '../../providers/AuthProvider';
+import { DiscordSignInButton } from './DiscordSignInButton';
 import { GoogleSignInButton } from './GoogleSignInButton';
 import { colors, fonts, radii, spacing, withAlpha } from '../../theme';
 
@@ -152,6 +153,7 @@ export function LoginScreen() {
         />
       </View>
 
+      <DiscordSignInButton />
       <GoogleSignInButton />
 
       <View style={styles.betaNote}>

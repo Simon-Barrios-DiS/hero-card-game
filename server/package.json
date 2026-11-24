@@ -19,6 +19,7 @@
     "test:purge": "tsx scripts/purge-test.ts",
     "test:beta": "tsx scripts/beta-check.ts",
     "test:google": "node scripts/google-check.mjs",
+    "test:discord": "node scripts/discord-check.mjs",
     "email:last": "tsx scripts/last-email.ts",
     "db:stats": "tsx scripts/db-stats.ts",
     "hyperdrive:create": "node scripts/create-hyperdrive.mjs",

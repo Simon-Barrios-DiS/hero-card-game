@@ -1,6 +1,6 @@
 import React from 'react';
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
-import { Stack } from 'expo-router';
+import { Stack, usePathname } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useFonts } from 'expo-font';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
@@ -14,6 +14,7 @@ import {
 import { AuthProvider, useAuth } from '../providers/AuthProvider';
 import { CollectionProvider } from '../providers/CollectionProvider';
 import { LoginScreen } from '../components/auth/LoginScreen';
+import { DiscordCallbackScreen } from '../components/auth/DiscordCallbackScreen';
 import { colors } from '../theme';
 
 function BootScreen() {
@@ -30,8 +31,10 @@ function BootScreen() {
 
 function AppGate() {
   const { ready, currentUser } = useAuth();
+  const pathname = usePathname();
 
   if (!ready) return <BootScreen />;
+  if (pathname === '/auth/discord') return <DiscordCallbackScreen />;
   if (!currentUser) return <LoginScreen />;
 
   return (
@@ -44,6 +47,10 @@ function AppGate() {
         }}
       >
         <Stack.Screen name="(tabs)" />
+        <Stack.Screen
+          name="auth/discord"
+          options={{ headerShown: false, animation: 'fade' }}
+        />
         <Stack.Screen
           name="battle"
           options={{ animation: 'slide_from_right', gestureEnabled: false }}

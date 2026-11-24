@@ -214,6 +214,16 @@ export function googleLoginRemote(idToken: string): Promise<RemoteAuth> {
   });
 }
 
+export function discordLoginRemote(
+  code: string,
+  redirectUri: string,
+): Promise<RemoteAuth> {
+  return request<RemoteAuth>('/v1/auth/discord', {
+    method: 'POST',
+    body: { code, redirectUri },
+  });
+}
+
 export function logoutRemote(token: string | null): Promise<unknown> {
   return request('/v1/auth/logout', { method: 'POST', token });
 }

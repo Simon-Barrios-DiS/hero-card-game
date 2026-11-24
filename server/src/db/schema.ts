@@ -51,6 +51,8 @@ export const users = pgTable(
     emailVerifiedAt: timestamp('email_verified_at', { withTimezone: true }),
     /** Identificador estable de Google (sub). Null si no usa Google. */
     googleSub: text('google_sub'),
+    /** Identificador estable de Discord. Null si no usa Discord. */
+    discordId: text('discord_id'),
     /** Hash bcrypt generado en Postgres con pgcrypto: $2a$12$... */
     passwordHash: text('password_hash').notNull(),
     tokens: integer('tokens').notNull().default(50),
@@ -81,6 +83,7 @@ export const users = pgTable(
     uniqueIndex('users_username_key_idx').on(table.usernameKey),
     uniqueIndex('users_email_key_idx').on(table.emailKey),
     uniqueIndex('users_google_sub_idx').on(table.googleSub),
+    uniqueIndex('users_discord_id_idx').on(table.discordId),
     index('users_last_seen_at_idx').on(table.lastSeenAt),
   ],
 );

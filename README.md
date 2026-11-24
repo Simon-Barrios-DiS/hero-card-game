@@ -26,6 +26,7 @@ La cualidad **POD** existe en los datos y en la ficha de cada héroe, pero todav
 - **Partida**: tablero de 5 duelos, revelado escalonado, resumen de combate y pantalla de resultado con revancha. Cada ronda ganada suma 5 tokens. Si las cinco cartas de una formación comparten editorial y alineación, reciben +5 por duelo.
 - **Cuentas beta temporales**: registro y login con usuario y contraseña, sin correo. La cuenta se elimina automáticamente tras 7 días sin actividad. La verificación por correo queda en pausa y fuera de la interfaz.
 - **Acceso con Google (web)**: backend y botón listos, ocultos hasta configurar el Client ID de Google.
+- **Acceso con Discord (web)**: OAuth2 listo, oculto hasta configurar la aplicación de Discord.
 - **Persistencia**: cuentas, colección, mazo, tokens, tutorial y récord se guardan en Neon. La caché del catálogo y el token de sesión se guardan en AsyncStorage.
 - **Sin conexión**: incluye 40 héroes curados; el catálogo remoto se cachea y se refresca cada 24 h.
 
@@ -95,6 +96,7 @@ DATABASE_URL=postgresql://...
 DATABASE_URL_UNPOOLED=postgresql://...
 EXPO_PUBLIC_API_URL=http://localhost:8787
 EXPO_PUBLIC_GOOGLE_CLIENT_ID=
+EXPO_PUBLIC_DISCORD_CLIENT_ID=
 
 # Opcional, token de la API oficial de Superhero API
 EXPO_PUBLIC_SUPERHERO_API_TOKEN=tu_token
