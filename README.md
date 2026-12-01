@@ -122,6 +122,7 @@ npm run typecheck      # TypeScript en modo estricto
 npm run lint           # ESLint de Expo
 npm run build          # export web a dist/
 npm run simulate       # 250 partidas automáticas del motor y la IA
+npm run balance:export # libro de balance de cartas (xlsx + csv)
 npm run server:dev     # Worker local
 npm run server:deploy  # Worker a Cloudflare
 npm run db:migrate     # migraciones
@@ -131,6 +132,15 @@ npm run deploy:all     # Worker + Pages
 ```
 
 El script de simulación comprueba invariantes del motor (manos, colocaciones, revelados, marcadores y objetivo) e imprime el balance actual. Sirve como red de seguridad al tocar el motor o la IA.
+
+## Balance de cartas
+
+`npm run balance:export` lee el catálogo real del Worker y genera:
+
+- `balance/heroes-balance.xlsx`: 8 hojas con las 563 cartas, percentiles, outliers, dashboard del catálogo, análisis de formaciones, laboratorio de mazos, registro de simulaciones y changelog.
+- `balance/cartas.csv`: la misma tabla para Excel, Sheets o scripts.
+
+Las columnas amarillas del libro son editables (evaluación, decisión, prioridad, notas y valores propuestos). Regenerar conserva esos datos y los registros. La metodología, el diagnóstico inicial y las fases están en [`balance/README.md`](balance/README.md).
 
 ## Despliegue
 
@@ -170,6 +180,7 @@ server/                API autoritativa (Cloudflare Worker + Drizzle)
 neon.ts                Servicios y política de ramas de Neon
 .agents/skills/        Skills de Neon instalados
 scripts/               Simulación y generación del catálogo semilla
+balance/               Libro de balance (xlsx/csv) y metodología
 ```
 
 El motor (`src/game`) no depende de React: recibe estado y devuelve estado nuevo, lo que permite simular partidas, testear y añadir más adelante un modo local para dos jugadores.
@@ -182,7 +193,7 @@ El motor (`src/game`) no depende de React: recibe estado y devuelve estado nuevo
 
 ## Balance y siguientes pasos
 
-La prioridad de esta versión fue completar la funcionalidad. El balance se ajustará después con datos de simulación. En la última ejecución de 250 partidas la IA ganó 158 frente a 92 del jugador.
+La prioridad de esta versión fue completar la funcionalidad. El balance se ajustará después con datos de simulación. En la última ejecución de 250 partidas la IA ganó 158 frente a 92 del jugador. El trabajo se lleva en `balance/heroes-balance.xlsx` (ver [`balance/README.md`](balance/README.md)).
 
 Ideas previstas:
 

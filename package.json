@@ -13,6 +13,7 @@
     "lint": "expo lint",
     "typecheck": "tsc --noEmit",
     "simulate": "tsx scripts/simulate.ts",
+    "balance:export": "tsx scripts/balance-export.ts",
     "server:dev": "npm --prefix server run dev",
     "server:deploy": "npm --prefix server run deploy",
     "db:generate": "npm --prefix server run db:generate",
@@ -54,6 +55,7 @@
     "cross-env": "^10.1.0",
     "eslint": "^9.0.0",
     "eslint-config-expo": "~58.0.4",
+    "exceljs": "^4.4.0",
     "tsx": "^4.23.15",
     "typescript": "~6.0.3"
   }
