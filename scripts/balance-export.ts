@@ -4,8 +4,9 @@
  * Uso: npm run balance:export
  *
  * Salidas:
- *  - balance/heroes-balance.xlsx  (libro de trabajo con 8 hojas)
- *  - balance/cartas.csv           (misma tabla de cartas, para Excel/Sheets)
+ *  - balance/heroes-balance.xlsx   (libro de trabajo con 9 hojas)
+ *  - balance/cartas.csv            (misma tabla de cartas, para Excel/Sheets)
+ *  - balance/valores-preview.csv   (laboratorio de valores: actual vs propuesto)
  *
  * El catálogo se lee del Worker desplegado (GET /v1/catalog). Para usar otro
  * entorno: API_URL=http://localhost:8787 npm run balance:export
@@ -15,6 +16,24 @@ import { join } from 'node:path';
 import { Workbook } from 'exceljs';
 import type { Cell, CellValue, DataValidation, Row, Worksheet } from 'exceljs';
 import { applyBalanceOverride } from '../src/data/balanceOverrides';
+import {
+  COVERAGE_THRESHOLD,
+  LEVEL_HIGH,
+  LEVEL_LOW,
+  ROLE_DESCRIPTIONS,
+  ROLE_ORDER,
+  TARGET_MEAN,
+  TARGET_SD,
+  actionOf,
+  classifyRole,
+  describeScales,
+  flagsOf,
+  measureScales,
+  normalizeStats,
+  profileOf,
+  summarize,
+} from './balance-values';
+import type { ActiveStatKey, ActiveStats, RoleId, ValueProfile } from './balance-values';
 
 type StatKey = 'intelligence' | 'strength' | 'speed' | 'durability' | 'combat';
 type NumericStats = Record<StatKey, number>;
@@ -59,6 +78,7 @@ const API_URL = (process.env.API_URL ?? 'https://heroes-api.heroes-server.worker
 const BALANCE_DIR = join(process.cwd(), 'balance');
 const XLSX_PATH = join(BALANCE_DIR, 'heroes-balance.xlsx');
 const CSV_PATH = join(BALANCE_DIR, 'cartas.csv');
+const VALUES_CSV_PATH = join(BALANCE_DIR, 'valores-preview.csv');
 
 /** Las cinco cualidades que puntúan hoy en el motor. */
 const ACTIVE_STATS: { key: StatKey; label: string; short: string }[] = [
@@ -69,6 +89,14 @@ const ACTIVE_STATS: { key: StatKey; label: string; short: string }[] = [
   { key: 'combat', label: 'Combate', short: 'CBT' },
 ];
 
+const SHORT_STAT: Record<ActiveStatKey, string> = {
+  intelligence: 'INT',
+  strength: 'FUE',
+  speed: 'VEL',
+  durability: 'RES',
+  combat: 'CBT',
+};
+
 /** Umbrales actuales de rareza sobre la media puntuada. */
 const RARITY_SSR = 96;
 const RARITY_SR = 80;
@@ -76,6 +104,9 @@ const RARITY_SR = 80;
 const DECK_SIZE = 30;
 const HAND_SIZE = 5;
 const DECK_LIMITS = { SSR: 1, SR: 9, Común: 20 } as const;
+
+/** Fila del encabezado de la tabla en la hoja Valores. */
+const VALUES_HEADER_ROW = 9;
 
 const COLORS = {
   ink: 'FF0B1222',
@@ -287,6 +318,76 @@ function buildCards(heroes: readonly ApiHero[]): Card[] {
   );
 }
 
+// ---------------------------------------------------------------------------
+// Laboratorio de valores (propuesta, no aplicada)
+// ---------------------------------------------------------------------------
+
+interface ValueRow {
+  card: Card;
+  current: ValueProfile;
+  proposedStats: ActiveStats;
+  proposed: ValueProfile;
+  roleBefore: RoleId;
+  roleAfter: RoleId;
+  flags: string[];
+  action: string;
+  delta: number;
+}
+
+interface ValueLab {
+  scales: ReturnType<typeof measureScales>;
+  rows: ValueRow[];
+  summary: ReturnType<typeof summarize>;
+}
+
+function buildValueLab(cards: readonly Card[]): ValueLab {
+  const stats = cards.map((card) => card.stats as ActiveStats);
+  const scales = measureScales(stats);
+  const proposed = stats.map((stat) => normalizeStats(stat, scales));
+
+  const rows: ValueRow[] = cards.map((card, index) => {
+    const candidate = proposed[index]!;
+    const current = profileOf(stats[index]!);
+    const next = profileOf(candidate);
+    return {
+      card,
+      current,
+      proposedStats: candidate,
+      proposed: next,
+      roleBefore: classifyRole(stats[index]!),
+      roleAfter: classifyRole(candidate),
+      flags: flagsOf(candidate),
+      action: actionOf(candidate),
+      delta: next.total - current.total,
+    };
+  });
+
+  rows.sort(
+    (a, b) =>
+      b.proposed.total - a.proposed.total ||
+      a.card.name.localeCompare(b.card.name, 'es'),
+  );
+
+  return {
+    scales,
+    rows,
+    summary: summarize(stats, proposed, scales),
+  };
+}
+
+function roleCountText(summary: ReturnType<typeof summarize>): string {
+  return ROLE_ORDER.map(
+    (role) => `${role} ${summary.rolesBefore[role]}→${summary.rolesAfter[role]}`,
+  ).join('  ·  ');
+}
+
+function countText(counts: Record<string, number>): string {
+  return Object.entries(counts)
+    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'es'))
+    .map(([label, count]) => `${label} ${count}`)
+    .join('  ·  ');
+}
+
 function combinations(n: number, k: number): number {
   if (k < 0 || n < k) return 0;
   let result = 1;
@@ -406,8 +507,14 @@ interface CardEdit {
 
 interface PreviousWorkbook {
   edits: Map<number, CardEdit>;
+  valueEdits: Map<number, ValueEdit>;
   simulations: Record<string, Primitive>[];
   changes: Record<string, Primitive>[];
+}
+
+interface ValueEdit {
+  decision: string;
+  notes: string;
 }
 
 function primitive(value: CellValue): Primitive {
@@ -563,8 +670,36 @@ async function readPreviousWorkbook(): Promise<PreviousWorkbook | null> {
       }
     }
 
+    const valueEdits = new Map<number, ValueEdit>();
+    const valuesSheet = wb.getWorksheet('Valores');
+    if (valuesSheet) {
+      const columns = headerColumns(valuesSheet, VALUES_HEADER_ROW);
+      const idColumn = findColumn(columns, 'ID');
+      const decisionColumn = findColumn(columns, 'Decisión');
+      const notesColumn = findColumn(columns, 'Notas');
+      if (idColumn) {
+        for (
+          let rowNumber = VALUES_HEADER_ROW + 1;
+          rowNumber <= valuesSheet.rowCount;
+          rowNumber += 1
+        ) {
+          const row = valuesSheet.getRow(rowNumber);
+          const id = numberOrNull(primitive(row.getCell(idColumn).value));
+          if (id === null || !Number.isInteger(id)) continue;
+          const edit: ValueEdit = {
+            decision: textOf(
+              decisionColumn ? primitive(row.getCell(decisionColumn).value) : null,
+            ),
+            notes: textOf(notesColumn ? primitive(row.getCell(notesColumn).value) : null),
+          };
+          if (edit.decision || edit.notes) valueEdits.set(id, edit);
+        }
+      }
+    }
+
     return {
       edits,
+      valueEdits,
       simulations: readSheetRows(wb.getWorksheet('Simulaciones'), 4),
       changes: readSheetRows(wb.getWorksheet('Cambios'), 4),
     };
@@ -617,7 +752,7 @@ function buildInstructions(wb: Workbook): void {
   paragraph(
     ws,
     row,
-    'Es el taller de balance: una foto del catálogo, un laboratorio para probar mazos y un registro para cambiar cartas poco a poco sin perder el hilo. Las hojas Cartas, Resumen y Formaciones se regeneran desde el catálogo; las columnas amarillas de Cartas, la hoja Mazos, Simulaciones y Cambios son tuyas.',
+    'Es el taller de balance: una foto del catálogo, un laboratorio para probar mazos y un registro para cambiar cartas poco a poco sin perder el hilo. Las hojas Cartas, Valores, Resumen y Formaciones se regeneran desde el catálogo; las columnas amarillas de Cartas y Valores, la hoja Mazos, Simulaciones y Cambios son tuyas.',
     8,
     58,
   );
@@ -638,10 +773,10 @@ function buildInstructions(wb: Workbook): void {
   row += 1;
   const steps = [
     '1) Mira el Resumen: medias, percentiles, outliers y grupos de formación. Detecta los problemas estructurales antes de tocar cartas.',
-    '2) Elige un lote pequeño (5-10 cartas) y anótalo en Cambios. Un cambio masivo hace imposible saber qué movió la aguja.',
-    '3) En Cartas, marca Evaluación (S/A/B/C/D), Decisión (Subir/Bajar/Mantener) y Prioridad. Usa Notas para el motivo.',
+    '2) Abre Valores: compara actual vs propuesto (normalización), revisa el rol y la acción sugerida. Marca Decisión y Notas en las cartas del lote.',
+    '3) Elige un lote pequeño (5-10 cartas) y anótalo en Cambios. Un cambio masivo hace imposible saber qué movió la aguja.',
     '4) Simula antes y después con el mismo escenario. Anota la corrida en Simulaciones (winrate, combates, duelos).',
-    '5) Si el cambio convence, aplícalo en los datos del juego y anota la fila en Cambios como Aplicado.',
+    '5) Si el cambio convence, aplícalo en src/data/balanceOverrides.ts, vuelve a sembrar y anota la fila en Cambios como Aplicado.',
     '6) Repite: un lote por iteración. Si el winrate se sale de la banda objetivo, revierte ese lote, no el balance entero.',
   ];
   for (const step of steps) {
@@ -654,6 +789,7 @@ function buildInstructions(wb: Workbook): void {
   row += 1;
   const sheets: [string, string][] = [
     ['Cartas', 'Las 563 cartas con sus 5 cualidades, media, percentil, z-score y estado. Columnas amarillas editables: evaluación, decisión, prioridad, notas y valores propuestos (con su media y Δ).'],
+    ['Valores', 'Laboratorio de la propuesta base: cada cualidad normalizada a media 52 / desviación 18, rol antes y después, total, pico, suelo, rango, cobertura, banderas y acción sugerida. Decisión y Notas son editables y se conservan.'],
     ['Resumen', 'Dashboard del catálogo: distribución por cualidad, rareza, editorial/alineación, correlaciones, top/bottom y alertas.'],
     ['Formaciones', 'Cuántas cartas hay por grupo (editorial + alineación) y la probabilidad de robar una mano de 5 del mismo grupo.'],
     ['Mazos', 'Laboratorio: escribe 30 nombres y calcula media, suma, cuotas de rareza, formación y si el mazo cumple las reglas.'],
@@ -738,6 +874,35 @@ function buildInstructions(wb: Workbook): void {
   }
 
   row += 1;
+  section(ws, row, '6b. LEYENDA DE LA HOJA VALORES', 8);
+  row += 1;
+  const valueLegend: [string, string][] = [
+    ...ROLE_ORDER.map(
+      (role) => [`Rol · ${role}`, ROLE_DESCRIPTIONS[role]] as [string, string],
+    ),
+    ['Nivel', `Bajo si la suma es < ${LEVEL_LOW}; alto si es ≥ ${LEVEL_HIGH}; medio en el resto. No es una rareza: la rareza está congelada durante el pase.`],
+    ['Cobertura', `Cuántas de las cinco cualidades llegan a ${COVERAGE_THRESHOLD}. Mide si la carta cubre huecos del mazo, no si gana su duelo.`],
+    ['Banderas', 'Cubretodo (suelo ≥ 70), Dominante (suelo ≥ 75), Sin debilidad (suelo 60-69), Pico bajo (pico < 55), Techo 100, Suelo 0, Cobertura total, Plano (rango ≤ 15).'],
+    ['Acción', 'Qué hacer con la carta en el primer lote: recortar suelo, subir pico, dar identidad, convertir en soporte o ajuste fino.'],
+    ['Decisión', 'Aplicar / Ajustar / Descartar. Es tu visto bueno; no cambia stats por sí sola.'],
+  ];
+  for (const [label, description] of valueLegend) {
+    const labelCell = ws.getCell(row, 1);
+    labelCell.value = label;
+    labelCell.font = { bold: true, size: 10, color: { argb: COLORS.ink } };
+    labelCell.alignment = { vertical: 'middle', indent: 1 };
+    fill(labelCell, COLORS.paper);
+    ws.mergeCells(row, 2, row, 8);
+    const descriptionCell = ws.getCell(row, 2);
+    descriptionCell.value = description;
+    descriptionCell.font = { size: 10, color: { argb: 'FF24314D' } };
+    descriptionCell.alignment = { vertical: 'middle', wrapText: true, indent: 1 };
+    fill(descriptionCell, COLORS.paper);
+    ws.getRow(row).height = 26;
+    row += 1;
+  }
+
+  row += 1;
   section(ws, row, '7. BUENAS PRÁCTICAS', 8);
   row += 1;
   const advice = [
@@ -758,10 +923,11 @@ function buildInstructions(wb: Workbook): void {
   row += 1;
   const phases: [string, string][] = [
     ['Fase 0 · Instrumentar', 'Este libro + línea base de simulación. Sin cambios de datos todavía.'],
-    ['Fase 1 · Outliers', 'Revisar cartas con |z| >= 2, techos en 100 y suelos en 0-10. Ajustes pequeños (±3 a ±8).'],
-    ['Fase 2 · Arquetipos', 'Dar identidad a especialistas (velocidad, fuerza, técnica) y evitar cartas planas que sean siempre mejores.'],
-    ['Fase 3 · Formaciones', 'Decidir si el +5 debe escalar o si los grupos minoritarios necesitan más cartas.'],
-    ['Fase 4 · Economía', 'Sobres, duplicados y recompensas. Solo cuando el combate ya esté estable.'],
+    ['Fase 1 · Escala común', 'Normalizar las cinco cualidades a media 52 / desviación 18 en la hoja Valores. Rareza congelada para no romper las cuotas del mazo.'],
+    ['Fase 2 · Lote 1', 'Cubretodos (suelo alto) y especialistas extremos (suelo ≤ 20). Ajustes de forma, no de escala.'],
+    ['Fase 3 · Habilidades', '5 habilidades en 12-20 cartas: Sabotaje, Muro, Ráfaga, Líder y Ancla. Cada habilidad se paga con stats.'],
+    ['Fase 4 · Rareza', 'Recalcular o desacoplar la rareza cuando los valores ya estén estables.'],
+    ['Fase 5 · Formaciones y economía', 'Decidir si el +5 escala y ajustar sobres, duplicados y recompensas.'],
   ];
   for (const [label, description] of phases) {
     const labelCell = ws.getCell(row, 1);
@@ -1126,6 +1292,261 @@ function buildCardsSheet(
     'Media redondeada de INT, FUE, VEL, RES y CBT. Define la rareza.';
   header.getCell('status').note =
     'Outlier alto/bajo si |z| >= 2. Techo si alguna cualidad está en 100.';
+}
+
+// ---------------------------------------------------------------------------
+// Hoja: Valores (laboratorio de propuesta)
+// ---------------------------------------------------------------------------
+
+function buildValuesSheet(
+  wb: Workbook,
+  lab: ValueLab,
+  edits?: Map<number, ValueEdit>,
+): void {
+  const ws = wb.addWorksheet('Valores', {
+    properties: { tabColor: { argb: COLORS.red } },
+    views: [{ state: 'frozen', xSplit: 3, ySplit: VALUES_HEADER_ROW }],
+  });
+
+  const columnDefs: { key: string; label: string; width: number }[] = [
+    { key: 'rank', label: 'Rank', width: 6 },
+    { key: 'id', label: 'ID', width: 6 },
+    { key: 'name', label: 'Nombre', width: 24 },
+    { key: 'rarity', label: 'Rareza\n(congelada)', width: 10 },
+    { key: 'roleBefore', label: 'Rol actual', width: 13 },
+    { key: 'roleAfter', label: 'Rol propuesto', width: 13 },
+    { key: 'level', label: 'Nivel', width: 8 },
+    { key: 'curInt', label: 'INT', width: 6 },
+    { key: 'curStr', label: 'FUE', width: 6 },
+    { key: 'curSpd', label: 'VEL', width: 6 },
+    { key: 'curDur', label: 'RES', width: 6 },
+    { key: 'curCbt', label: 'CBT', width: 6 },
+    { key: 'curTotal', label: 'Total', width: 7 },
+    { key: 'curPeak', label: 'Pico', width: 6 },
+    { key: 'curFloor', label: 'Suelo', width: 6 },
+    { key: 'curSpread', label: 'Rango', width: 6 },
+    { key: 'curCoverage', label: 'Cob.', width: 6 },
+    { key: 'propInt', label: 'INT', width: 6 },
+    { key: 'propStr', label: 'FUE', width: 6 },
+    { key: 'propSpd', label: 'VEL', width: 6 },
+    { key: 'propDur', label: 'RES', width: 6 },
+    { key: 'propCbt', label: 'CBT', width: 6 },
+    { key: 'propTotal', label: 'Total', width: 7 },
+    { key: 'propPeak', label: 'Pico', width: 6 },
+    { key: 'propFloor', label: 'Suelo', width: 6 },
+    { key: 'propSpread', label: 'Rango', width: 6 },
+    { key: 'propCoverage', label: 'Cob.', width: 6 },
+    { key: 'delta', label: 'Δ Total', width: 8 },
+    { key: 'flags', label: 'Banderas', width: 24 },
+    { key: 'action', label: 'Acción', width: 34 },
+    { key: 'decision', label: 'Decisión\n(Aplicar/Ajustar/Descartar)', width: 16 },
+    { key: 'notes', label: 'Notas', width: 36 },
+  ];
+  ws.columns = columnDefs.map(({ key, width }) => ({ key, width }));
+
+  const lastColumn = ws.getColumn(columnDefs.length).letter;
+  const merged = (row: number, text: string, height: number, style: 'title' | 'note' | 'info') => {
+    ws.mergeCells(`A${row}:${lastColumn}${row}`);
+    const cell = ws.getCell(`A${row}`);
+    cell.value = text;
+    if (style === 'title') {
+      fill(cell, COLORS.ink);
+      cell.font = { bold: true, size: 16, color: { argb: COLORS.white } };
+      cell.alignment = { vertical: 'middle', indent: 1 };
+    } else if (style === 'info') {
+      fill(cell, COLORS.paper);
+      cell.font = { size: 9, color: { argb: 'FF24314D' } };
+      cell.alignment = { vertical: 'middle', wrapText: true, indent: 1 };
+    } else {
+      cell.font = { size: 9, color: { argb: COLORS.muted } };
+      cell.alignment = { vertical: 'middle', wrapText: true, indent: 1 };
+    }
+    ws.getRow(row).height = height;
+  };
+
+  merged(1, 'LABORATORIO DE VALORES · PROPUESTA BASE, SIN APLICAR', 34, 'title');
+  merged(
+    2,
+    `Normalización por cualidad a media ${TARGET_MEAN} y desviación ${TARGET_SD}: cada valor se mide en desviaciones respecto a la media de su propia cualidad y se recoloca en la escala común. No cambia ninguna carta todavía; sirve para decidir el primer lote.`,
+    34,
+    'note',
+  );
+  merged(4, `ESCALA  ·  ${describeScales(lab.scales, SHORT_STAT)}`, 20, 'info');
+  merged(5, `ROLES (antes → después)  ·  ${roleCountText(lab.summary)}`, 20, 'info');
+  merged(6, `BANDERAS (propuesta)  ·  ${countText(lab.summary.flags)}`, 20, 'info');
+  merged(7, `ACCIONES SUGERIDAS  ·  ${countText(lab.summary.actions)}`, 20, 'info');
+  merged(
+    8,
+    `Totales: p10/p50/p90 ${Math.round(lab.summary.totalBefore.p10)}/${Math.round(lab.summary.totalBefore.p50)}/${Math.round(lab.summary.totalBefore.p90)} → ${Math.round(lab.summary.totalAfter.p10)}/${Math.round(lab.summary.totalAfter.p50)}/${Math.round(lab.summary.totalAfter.p90)}. Cobertura = cualidades ≥ ${COVERAGE_THRESHOLD}. Nivel: bajo < ${LEVEL_LOW}, alto ≥ ${LEVEL_HIGH}. Ordenado por total propuesto; Decisión y Notas se conservan al regenerar.`,
+    28,
+    'note',
+  );
+
+  const header = ws.getRow(VALUES_HEADER_ROW);
+  columnDefs.forEach(({ key, label }) => {
+    header.getCell(key).value = label;
+  });
+  styleHeaderRow(header);
+  for (const key of ['decision', 'notes']) {
+    const cell = header.getCell(key);
+    fill(cell, COLORS.editableHeader);
+    cell.note = 'Columna editable: se conserva al regenerar el libro.';
+  }
+  header.getCell('delta').note =
+    'Total propuesto menos total actual. Negativo = la normalización baja la suma de la carta.';
+  header.getCell('propTotal').note =
+    'Suma de las cinco cualidades después de la normalización. No define la rareza: la rareza está congelada.';
+
+  lab.rows.forEach((row, index) => {
+    const edit = edits?.get(row.card.id);
+    const sheetRow = ws.addRow({
+      rank: index + 1,
+      id: row.card.id,
+      name: row.card.name,
+      rarity: row.card.rarity,
+      roleBefore: row.roleBefore,
+      roleAfter: row.roleAfter,
+      level: row.proposed.level,
+      curInt: row.card.stats.intelligence,
+      curStr: row.card.stats.strength,
+      curSpd: row.card.stats.speed,
+      curDur: row.card.stats.durability,
+      curCbt: row.card.stats.combat,
+      curTotal: row.current.total,
+      curPeak: row.current.peak,
+      curFloor: row.current.floor,
+      curSpread: row.current.spread,
+      curCoverage: row.current.coverage,
+      propInt: row.proposedStats.intelligence,
+      propStr: row.proposedStats.strength,
+      propSpd: row.proposedStats.speed,
+      propDur: row.proposedStats.durability,
+      propCbt: row.proposedStats.combat,
+      propTotal: row.proposed.total,
+      propPeak: row.proposed.peak,
+      propFloor: row.proposed.floor,
+      propSpread: row.proposed.spread,
+      propCoverage: row.proposed.coverage,
+      delta: row.delta,
+      flags: row.flags.join(', '),
+      action: row.action,
+      decision: edit?.decision ?? '',
+      notes: edit?.notes ?? '',
+    });
+
+    sheetRow.height = 18;
+    sheetRow.eachCell({ includeEmpty: true }, (cell) => {
+      cell.border = thinBorder;
+      cell.alignment = { vertical: 'middle', horizontal: 'center' };
+      cell.font = { size: 9, color: { argb: 'FF24314D' } };
+      if (index % 2 === 1) fill(cell, COLORS.stripe);
+    });
+
+    sheetRow.getCell('name').alignment = { vertical: 'middle', horizontal: 'left' };
+    sheetRow.getCell('name').font = { size: 9, bold: true, color: { argb: COLORS.ink } };
+    sheetRow.getCell('flags').alignment = {
+      vertical: 'middle',
+      horizontal: 'left',
+      wrapText: true,
+    };
+    sheetRow.getCell('action').alignment = {
+      vertical: 'middle',
+      horizontal: 'left',
+      wrapText: true,
+    };
+    sheetRow.getCell('decision').alignment = {
+      vertical: 'middle',
+      horizontal: 'left',
+      wrapText: true,
+    };
+    sheetRow.getCell('notes').alignment = {
+      vertical: 'middle',
+      horizontal: 'left',
+      wrapText: true,
+    };
+
+    sheetRow.getCell('delta').numFmt = '+0;-0;0';
+    sheetRow.getCell('delta').font = { size: 9, bold: true, color: { argb: COLORS.ink } };
+
+    const rarityCell = sheetRow.getCell('rarity');
+    if (row.card.rarity === 'SSR') {
+      fill(rarityCell, COLORS.goldSoft);
+      rarityCell.font = { size: 9, bold: true, color: { argb: 'FF7A4A00' } };
+    } else if (row.card.rarity === 'SR') {
+      fill(rarityCell, COLORS.accentSoft);
+      rarityCell.font = { size: 9, bold: true, color: { argb: 'FF00506B' } };
+    }
+
+    const roleCell = sheetRow.getCell('roleAfter');
+    if (row.roleAfter === 'Cubretodo') {
+      fill(roleCell, COLORS.redSoft);
+      roleCell.font = { size: 9, bold: true, color: { argb: 'FF9B1C22' } };
+    } else if (row.roleAfter === 'Cristal') {
+      fill(roleCell, COLORS.goldSoft);
+      roleCell.font = { size: 9, bold: true, color: { argb: 'FF7A4A00' } };
+    }
+
+    for (const key of ['decision', 'notes']) {
+      const cell = sheetRow.getCell(key);
+      fill(cell, COLORS.editable);
+      cell.font = { size: 9, color: { argb: 'FF24314D' } };
+    }
+  });
+
+  const lastRow = VALUES_HEADER_ROW + lab.rows.length;
+  ws.autoFilter = {
+    from: { row: VALUES_HEADER_ROW, column: 1 },
+    to: { row: lastRow, column: ws.columns.length },
+  };
+
+  ws.addConditionalFormatting({
+    ref: `${ws.getColumn('delta').letter}${VALUES_HEADER_ROW + 1}:${ws.getColumn('delta').letter}${lastRow}`,
+    rules: [
+      {
+        type: 'colorScale',
+        priority: 1,
+        cfvo: [{ type: 'min' }, { type: 'num', value: 0 }, { type: 'max' }],
+        color: [
+          { argb: 'FFFF8A8F' },
+          { argb: 'FFFFFFFF' },
+          { argb: 'FF7FE7C0' },
+        ],
+      },
+    ],
+  });
+
+  ws.addConditionalFormatting({
+    ref: `${ws.getColumn('propTotal').letter}${VALUES_HEADER_ROW + 1}:${ws.getColumn('propTotal').letter}${lastRow}`,
+    rules: [
+      {
+        type: 'colorScale',
+        priority: 2,
+        cfvo: [
+          { type: 'min' },
+          { type: 'percentile', value: 50 },
+          { type: 'max' },
+        ],
+        color: [
+          { argb: 'FFFF8A8F' },
+          { argb: 'FFFFE7A3' },
+          { argb: 'FF7FE7C0' },
+        ],
+      },
+    ],
+  });
+
+  validations(ws).add(
+    `${ws.getColumn('decision').letter}${VALUES_HEADER_ROW + 1}:${ws.getColumn('decision').letter}${lastRow}`,
+    {
+      type: 'list',
+      allowBlank: true,
+      formulae: ['"Aplicar,Ajustar,Descartar"'],
+      showErrorMessage: true,
+      errorStyle: 'warning',
+      errorTitle: 'Decisión',
+      error: 'Usa Aplicar, Ajustar o Descartar.',
+    },
+  );
 }
 
 // ---------------------------------------------------------------------------
@@ -2287,6 +2708,78 @@ function buildCsv(cards: readonly Card[]): string {
   return `\uFEFF${lines.join('\r\n')}\r\n`;
 }
 
+function buildValuesCsv(lab: ValueLab): string {
+  const header = [
+    'Rank',
+    'ID',
+    'Nombre',
+    'Rareza',
+    'Rol actual',
+    'Rol propuesto',
+    'Nivel',
+    'Actual INT',
+    'Actual FUE',
+    'Actual VEL',
+    'Actual RES',
+    'Actual CBT',
+    'Actual Total',
+    'Actual Pico',
+    'Actual Suelo',
+    'Actual Rango',
+    'Actual Cobertura',
+    'Prop INT',
+    'Prop FUE',
+    'Prop VEL',
+    'Prop RES',
+    'Prop CBT',
+    'Prop Total',
+    'Prop Pico',
+    'Prop Suelo',
+    'Prop Rango',
+    'Prop Cobertura',
+    'Delta Total',
+    'Banderas',
+    'Accion',
+  ];
+  const lines = [header.map(csvCell).join(';')];
+  lab.rows.forEach((row, index) => {
+    const values = [
+      index + 1,
+      row.card.id,
+      row.card.name,
+      row.card.rarity,
+      row.roleBefore,
+      row.roleAfter,
+      row.proposed.level,
+      row.card.stats.intelligence,
+      row.card.stats.strength,
+      row.card.stats.speed,
+      row.card.stats.durability,
+      row.card.stats.combat,
+      row.current.total,
+      row.current.peak,
+      row.current.floor,
+      row.current.spread,
+      row.current.coverage,
+      row.proposedStats.intelligence,
+      row.proposedStats.strength,
+      row.proposedStats.speed,
+      row.proposedStats.durability,
+      row.proposedStats.combat,
+      row.proposed.total,
+      row.proposed.peak,
+      row.proposed.floor,
+      row.proposed.spread,
+      row.proposed.coverage,
+      row.delta,
+      row.flags.join(', '),
+      row.action,
+    ];
+    lines.push(values.map(csvCell).join(';'));
+  });
+  return `\uFEFF${lines.join('\r\n')}\r\n`;
+}
+
 // ---------------------------------------------------------------------------
 // Main
 // ---------------------------------------------------------------------------
@@ -2294,6 +2787,7 @@ function buildCsv(cards: readonly Card[]): string {
 async function main(): Promise<void> {
   const heroes = await fetchCatalog();
   const cards = buildCards(heroes);
+  const valueLab = buildValueLab(cards);
   const previous = await readPreviousWorkbook();
 
   await mkdir(BALANCE_DIR, { recursive: true });
@@ -2307,6 +2801,7 @@ async function main(): Promise<void> {
   buildInstructions(workbook);
   const dataLastRow = buildDataSheet(workbook, cards);
   buildCardsSheet(workbook, cards, previous?.edits);
+  buildValuesSheet(workbook, valueLab, previous?.valueEdits);
   buildSummarySheet(workbook, cards);
   buildFormationsSheet(workbook, cards);
   buildDecksSheet(workbook, cards, dataLastRow);
@@ -2315,6 +2810,7 @@ async function main(): Promise<void> {
 
   await workbook.xlsx.writeFile(XLSX_PATH);
   await writeFile(CSV_PATH, buildCsv(cards), 'utf8');
+  await writeFile(VALUES_CSV_PATH, buildValuesCsv(valueLab), 'utf8');
 
   const groups = new Set(cards.map((card) => card.group));
   console.log(`Cartas analizadas: ${cards.length}`);
@@ -2322,8 +2818,18 @@ async function main(): Promise<void> {
   console.log(`Media del catálogo: ${mean(cards.map((card) => card.rating)).toFixed(2)}`);
   console.log(`SSR: ${cards.filter((card) => card.rarity === 'SSR').length}`);
   console.log(`Outliers |z| >= 2: ${cards.filter((card) => Math.abs(card.z) >= 2).length}`);
+  console.log('');
+  console.log('Laboratorio de valores (propuesta, sin aplicar):');
+  console.log(`  ${describeScales(valueLab.scales, SHORT_STAT)}`);
+  console.log(`  Roles: ${roleCountText(valueLab.summary)}`);
+  console.log(`  Cambiarían: ${valueLab.summary.changedCards} cartas`);
+  console.log(
+    `  Totales p10/p50/p90: ${Math.round(valueLab.summary.totalBefore.p10)}/${Math.round(valueLab.summary.totalBefore.p50)}/${Math.round(valueLab.summary.totalBefore.p90)} → ${Math.round(valueLab.summary.totalAfter.p10)}/${Math.round(valueLab.summary.totalAfter.p50)}/${Math.round(valueLab.summary.totalAfter.p90)}`,
+  );
+  console.log('');
   console.log(`Libro: ${XLSX_PATH}`);
   console.log(`CSV:   ${CSV_PATH}`);
+  console.log(`Valores: ${VALUES_CSV_PATH}`);
 }
 
 main().catch((error) => {

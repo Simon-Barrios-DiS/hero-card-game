@@ -6,9 +6,11 @@ Herramientas para evaluar y ajustar las 563 cartas sin perder el hilo. El libro 
 
 | Archivo | Qué es |
 |---|---|
-| `heroes-balance.xlsx` | Libro de trabajo con 8 hojas: Instrucciones, Cartas, Resumen, Formaciones, Mazos, Simulaciones, Cambios y una hoja oculta de datos. |
+| `heroes-balance.xlsx` | Libro de trabajo con 9 hojas: Instrucciones, Cartas, Valores, Resumen, Formaciones, Mazos, Simulaciones, Cambios y una hoja oculta de datos. |
 | `cartas.csv` | La misma tabla de cartas en CSV (`;`, UTF-8 con BOM) para abrir en Excel, Sheets o analizarla con scripts. |
-| `../scripts/balance-export.ts` | Generador. Lee el catálogo del Worker y reescribe ambos archivos. |
+| `valores-preview.csv` | Laboratorio de valores: stats actuales vs. propuestos, rol, cobertura, banderas y acción sugerida por carta. |
+| `../scripts/balance-export.ts` | Generador. Lee el catálogo del Worker y reescribe los tres archivos. |
+| `../scripts/balance-values.ts` | Lógica pura de normalización, roles y banderas (sin efectos sobre el juego). |
 
 ```bash
 npm run balance:export
@@ -22,6 +24,7 @@ Regenerar **conserva** las evaluaciones, propuestas, notas, simulaciones y cambi
 
 - **Instrucciones**: metodología, reglas del juego que afectan al balance y plan por fases.
 - **Cartas**: las 563 cartas ordenadas por media. Incluye percentil, z-score, estado y columnas editables (evaluación, decisión, prioridad, notas y valores propuestos).
+- **Valores**: propuesta base sin aplicar. Normaliza cada cualidad a media 52 / desviación 18, compara actual vs. propuesto y añade rol, total, pico, suelo, rango, cobertura, banderas y acción sugerida. Decisión y Notas son editables.
 - **Resumen**: indicadores, distribución por cualidad y rareza, grupos de formación, correlaciones, top/bottom y alertas.
 - **Formaciones**: cartas por grupo (editorial + alineación) y probabilidad de robar una mano de 5 del mismo grupo.
 - **Mazos**: laboratorio para pegar 30 nombres y validar medias, cuotas de rareza y formación.
@@ -82,20 +85,72 @@ Consecuencia: un duelo de INT o CBT lo gana casi cualquiera con una carta normal
 
 Los grupos de héroes y villanos permiten planificar la formación. Los neutrales (6-12 cartas) no: con 12 cartas en un mazo de 30, la probabilidad de una mano de 5 del grupo es ~0,03% por combate. En la práctica, el +5 neutral casi nunca existe.
 
-## Primer lote recomendado
+## Pase de valores (propuesta, sin aplicar)
 
-No toques 563 cartas. Empieza por estos cinco frentes, en este orden:
+Las cinco cualidades no están en la misma escala: INT media 64,5 y FUE media 41,9. Un 80 en INT y un 80 en FUE no valen lo mismo. Eso hace que las habilidades planas (`-6`, `+10`) sean más fuertes en unas cualidades que en otras y que la IA compare peras con manzanas.
 
-1. **Entidades cósmicas**: decidir si *Man of Miracles* y *One-Above-All* son cartas especiales (no jugables en mazo normal) o si se normalizan a 92-96. Tener dos cartas perfectas distorsiona el SSR y el mercado.
-2. **Tamaño del pool SSR**: 6 cartas para 1 hueco de mazo hace que casi todos los mazos repitan. Bajar el umbral a 94 daría 11; a 92, 18. Alternativa: lista curada de “legendarias”.
-3. **Asimetría de cualidades**: decidir si se acepta (FUE/VEL son “stats de especialista”) o se normaliza por percentil. Si se acepta, hay que calibrar la IA por cualidad.
-4. **Formaciones neutrales**: o se añaden cartas neutrales, o se acepta que neutral es sabor y no arquetipo.
-5. **Cartas injugables**: las 10 con alguna cualidad ≤ 5. O se les da un nicho (por ejemplo, velocidad extrema) o se quedan como relleno común.
+La propuesta es un **z-score por cualidad**: cada valor se mide en desviaciones respecto a la media de su propia cualidad y se recoloca en una escala común de **media 52 y desviación 18**. Es un pase mecánico y reversible, no un juicio carta por carta.
+
+| Cualidad | Media actual | Desv. actual | Media propuesta | Desv. propuesta |
+|---|---:|---:|---:|---:|
+| Inteligencia | 64,5 | 20,0 | 52 | 18 |
+| Fuerza | 41,9 | 33,2 | 52 | 18 |
+| Velocidad | 40,2 | 24,5 | 52 | 18 |
+| Resistencia | 59,0 | 30,1 | 52 | 18 |
+| Combate | 61,6 | 23,4 | 52 | 18 |
+
+La **rareza queda congelada** durante el pase: cada carta conserva su tier actual para no romper las cuotas 1 SSR / 9 SR / 20 comunes. La rareza se revisa después, con los valores ya estables.
+
+### Qué cambia
+
+| Métrica | Antes | Después |
+|---|---:|---:|
+| Total p10 / p50 / p90 | 156 / 260 / 389 | 189 / 259 / 340 |
+| Cartas con las 5 cualidades ≥ 75 | 25 | 4 |
+| Cartas con rango ≥ 50 | 354 | 57 |
+| Cartas que cambian | — | 563 |
+
+La normalización **comprime la cola alta** (el p90 baja de 389 a 340) y **sube el suelo** de las cartas flojas. No crea especialistas por sí sola: revela que muchos "especialistas" actuales lo eran solo porque su pico estaba en una cualidad inflada (RES/INT).
+
+### Roles
+
+Forma de la carta en la escala común:
+
+| Rol | Regla | Antes | Después |
+|---|---|---:|---:|
+| Cubretodo | suelo ≥ 70 | 30 | 14 |
+| Cristal | pico ≥ 90 y suelo ≤ 20 | 74 | 5 |
+| Especialista | rango ≥ 40, pico ≥ 65 y cobertura ≤ 2 | 229 | 128 |
+| Dual | cobertura ≥ 2 | 108 | 101 |
+| Equilibrado | rango ≤ 20 y suelo ≥ 40 | 3 | 29 |
+| Híbrido | resto (forma intermedia) | 119 | 286 |
+
+Cobertura = cuántas cualidades llegan a 70. Nivel (bajo/medio/alto) se calcula por suma: < 220, 220-339, ≥ 340.
+
+La normalización **no arregla los cubretodos**: Man of Miracles y One-Above-All siguen con suelo 77. Para eso hace falta el lote manual.
+
+### Banderas y acciones
+
+- **Cubretodo** (suelo ≥ 70), **Dominante** (suelo ≥ 75), **Sin debilidad** (suelo 60-69), **Pico bajo** (pico < 55), **Techo 100**, **Suelo 0**, **Cobertura total**, **Plano** (rango ≤ 15).
+- **Acción**: recortar suelo, subir suelo, dar identidad, subir pico, convertir en soporte o mantener.
+
+Con la propuesta actual: 14 cubretodos, 61 especialistas con suelo < 30, 84 cartas con pico < 55 y 89 con total < 200. Ese es el primer lote real.
+
+## Plan de aplicación
+
+Decisiones tomadas: normalizar las cinco cualidades, congelar la rareza durante el pase y empezar las habilidades con 5 en 12-20 cartas.
+
+1. **Aplicar la escala común** (563 cartas) en `src/data/balanceOverrides.ts`. Es un cambio mecánico, no un juicio. Antes de aplicarlo, revisa la hoja **Valores** y marca las cartas que quieras ajustar a mano.
+2. **Lote 1 · cubretodos**: los 14 con suelo ≥ 70. Objetivo: 1-2 picos de 90-100 y una debilidad real de 40-50; nunca las cinco ≥ 75.
+3. **Lote 2 · especialistas**: los 61 con rango ≥ 40 y suelo < 30. Subir el suelo a 25-30 sin tocar el pico: siguen ganando su duelo, pero dejan de ser cartas muertas fuera de sitio.
+4. **Lote 3 · pico bajo**: las 84 con pico < 55. O se les da un pico de 80-90, o se convierten en soportes con habilidad y stats bajos a propósito.
+5. **Habilidades**: Sabotaje, Muro, Ráfaga, Líder y Ancla en 12-20 cartas. Cada habilidad se paga con stats (tier 1: 10-15 de total; tier 2: 20-30; tier 3: 35-45).
+6. **Rareza**: recalcular o desacoplar cuando los valores estén estables. La rareza no debe ser una consecuencia automática de la media.
 
 ## Flujo de trabajo
 
-1. Mira el **Resumen** y elige un lote de 5-10 cartas.
-2. En **Cartas**, marca evaluación, decisión, prioridad y escribe el motivo. Rellena los valores propuestos.
+1. Mira la hoja **Valores** y elige un lote de 5-10 cartas; revisa actual vs. propuesto, rol y acción.
+2. En **Valores** y **Cartas**, marca decisión y escribe el motivo. Ajusta los valores propuestos si el pase automático no basta.
 3. Anota el cambio en **Cambios** (antes/después y simulación previa).
 4. Simula con el mismo escenario antes y después. Registra la corrida en **Simulaciones**.
 5. Aplica el lote en `src/data/balanceOverrides.ts`, vuelve a sembrar y despliega.
@@ -106,10 +161,11 @@ Banda sana IA vs IA: **45-55%** de victorias. Fuera de **40-60%** hay un problem
 ### Fases
 
 - **Fase 0 · Instrumentar**: libro + línea base. Sin cambios.
-- **Fase 1 · Outliers**: techos en 100, |z| ≥ 2 y suelos ≤ 5. Ajustes de ±3 a ±8.
-- **Fase 2 · Arquetipos**: especialistas con identidad y cartas planas que no sean siempre mejores.
-- **Fase 3 · Formaciones**: decidir si el +5 escala y si los grupos minoritarios necesitan cartas.
-- **Fase 4 · Economía**: sobres, duplicados y recompensas, solo con el combate ya estable.
+- **Fase 1 · Escala común**: normalizar las cinco cualidades a media 52 / desviación 18. Rareza congelada.
+- **Fase 2 · Lote 1**: cubretodos y especialistas extremos. Ajustes de forma.
+- **Fase 3 · Habilidades**: 5 habilidades en 12-20 cartas, pagadas con stats.
+- **Fase 4 · Rareza**: recalcular o desacoplar con valores estables.
+- **Fase 5 · Formaciones y economía**: decidir si el +5 escala y ajustar sobres y duplicados.
 
 ## Sugerencias técnicas
 
