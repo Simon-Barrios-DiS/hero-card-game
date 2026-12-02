@@ -14,6 +14,7 @@ import { access, mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { Workbook } from 'exceljs';
 import type { Cell, CellValue, DataValidation, Row, Worksheet } from 'exceljs';
+import { applyBalanceOverride } from '../src/data/balanceOverrides';
 
 type StatKey = 'intelligence' | 'strength' | 'speed' | 'durability' | 'combat';
 type NumericStats = Record<StatKey, number>;
@@ -132,12 +133,23 @@ const clampStat = (value: unknown): number => {
 };
 
 function statsOf(hero: ApiHero): NumericStats {
+  const { stats } = applyBalanceOverride({
+    id: hero.id,
+    stats: {
+      intelligence: clampStat(hero.stats.intelligence),
+      strength: clampStat(hero.stats.strength),
+      speed: clampStat(hero.stats.speed),
+      durability: clampStat(hero.stats.durability),
+      power: clampStat(hero.stats.power),
+      combat: clampStat(hero.stats.combat),
+    },
+  });
   return {
-    intelligence: clampStat(hero.stats.intelligence),
-    strength: clampStat(hero.stats.strength),
-    speed: clampStat(hero.stats.speed),
-    durability: clampStat(hero.stats.durability),
-    combat: clampStat(hero.stats.combat),
+    intelligence: stats.intelligence,
+    strength: stats.strength,
+    speed: stats.speed,
+    durability: stats.durability,
+    combat: stats.combat,
   };
 }
 

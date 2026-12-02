@@ -1,4 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { applyBalanceOverride } from './balanceOverrides';
 import type { Hero, MatchRecord } from '../game/types';
 import type { PackOfferId, TutorialState } from '../game/shop';
 import type { StoredUser } from './authStorage';
@@ -304,21 +305,28 @@ export async function fetchBackendCatalog(): Promise<{
     heroes: Hero[];
   }>('/v1/catalog');
   return {
-    heroes: data.heroes,
+    heroes: data.heroes.map((hero) => applyBalanceOverride(hero)),
     updatedAt: data.updatedAt ? Date.parse(data.updatedAt) : null,
   };
 }
 
-export function purchaseRemote(
+export async function purchaseRemote(
   token: string,
   offerId: PackOfferId,
   idempotencyKey: string,
 ): Promise<RemotePurchase> {
-  return request<RemotePurchase>('/v1/shop/purchase', {
+  const result = await request<RemotePurchase>('/v1/shop/purchase', {
     method: 'POST',
     token,
     body: { offerId, idempotencyKey },
   });
+  return {
+    ...result,
+    cards: result.cards.map((card) => ({
+      ...card,
+      hero: applyBalanceOverride(card.hero),
+    })),
+  };
 }
 
 export function saveDeckRemote(

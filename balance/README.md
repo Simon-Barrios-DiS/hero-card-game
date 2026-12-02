@@ -98,7 +98,7 @@ No toques 563 cartas. Empieza por estos cinco frentes, en este orden:
 2. En **Cartas**, marca evaluación, decisión, prioridad y escribe el motivo. Rellena los valores propuestos.
 3. Anota el cambio en **Cambios** (antes/después y simulación previa).
 4. Simula con el mismo escenario antes y después. Registra la corrida en **Simulaciones**.
-5. Aplica el lote en los datos del juego (cuando exista la capa de overrides).
+5. Aplica el lote en `src/data/balanceOverrides.ts`, vuelve a sembrar y despliega.
 6. Repite. Si el winrate se sale de la banda, revierte el lote completo.
 
 Banda sana IA vs IA: **45-55%** de victorias. Fuera de **40-60%** hay un problema estructural, no una carta concreta.
@@ -113,18 +113,34 @@ Banda sana IA vs IA: **45-55%** de victorias. Fuera de **40-60%** hay un problem
 
 ## Sugerencias técnicas
 
-### 1. Capa de overrides (prioridad alta)
+### 1. Capa de overrides (implementada)
 
-Hoy los stats vienen de Superhero API y se siembran en Neon. Si editas el libro, el cambio **no llega al juego**, y volver a sembrar el catálogo lo pisaría. Hace falta una capa persistente:
+Los stats vienen de Superhero API y se siembran en Neon. Para que un ajuste de balance no se pierda al volver a sembrar, la fuente de verdad es `src/data/balanceOverrides.ts`:
 
 ```ts
 // src/data/balanceOverrides.ts
-export const BALANCE_OVERRIDES: Record<number, Partial<HeroStats>> = {
-  620: { strength: 92, durability: 88 }, // Superman
+export const BALANCE_OVERRIDES: BalanceOverrides = {
+  644: { strength: 92, durability: 88 }, // Superman
 };
 ```
 
-Aplicarla al normalizar en el servidor (`normalizeRemoteHero` / `heroRowToApi`) y en la app al leer el catálogo. Así el mismo ID tiene los mismos stats en todos lados y el seeder no los pierde. Después, un `npm run balance:apply` puede leer las columnas “Prop.” del libro y generar ese archivo.
+Solo se escriben las cualidades que cambian; el resto se conserva. Los valores se redondean y se limitan a 0-100. La capa se aplica en todos los puntos de lectura:
+
+- servidor: `normalizeRemoteHero`, `heroRowToApi`, el catálogo de sobres (`shop.ts`) y la validación de mazos (`me.ts`);
+- app: normalización del catálogo (`api.ts`), cliente del backend y `CollectionProvider`;
+- sembrado: `seed-catalog.ts` escribe ya los valores ajustados en Postgres;
+- simulación: `npm run simulate` usa los overrides.
+
+Aplicar dos veces el mismo valor no cambia nada, así que la doble aplicación (servidor + app) es segura. Tras cambiar overrides:
+
+```bash
+npm run balance:check  # valida IDs, cualidades y rangos 0-100
+npm run db:seed        # opcional: deja Postgres a juego (recomendado)
+npm run simulate       # comprueba el efecto en el motor
+npm run balance:export # regenera el libro con los valores vigentes
+```
+
+Mientras no se despliegue el Worker, la app seguirá viendo los valores antiguos; el archivo es la fuente de verdad, pero hay que publicar para que llegue a producción.
 
 ### 2. Calibrar la IA por cualidad
 

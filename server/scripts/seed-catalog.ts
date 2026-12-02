@@ -2,6 +2,7 @@ import { sql } from 'drizzle-orm';
 import { drizzle } from 'drizzle-orm/node-postgres';
 import { Pool } from 'pg';
 import { SEED_HEROES } from '../../src/data/seedHeroes';
+import { applyBalanceOverride } from '../../src/data/balanceOverrides';
 import { heroes } from '../src/db/schema';
 import { normalizeRemoteHero, type Hero } from '../src/lib/heroes';
 import { directDatabaseUrl } from './load-env';
@@ -24,20 +25,21 @@ async function fetchCatalog(): Promise<unknown[]> {
 }
 
 function toRow(hero: Hero) {
+  const resolved = applyBalanceOverride(hero);
   return {
-    id: hero.id,
-    name: hero.name,
-    fullName: hero.fullName,
-    publisher: hero.publisher,
-    alignment: hero.alignment,
-    imageUrl: hero.imageUrl,
-    stats: hero.stats,
-    firstAppearance: hero.firstAppearance,
-    aliases: hero.aliases,
-    occupation: hero.occupation,
-    base: hero.base,
-    groupAffiliation: hero.groupAffiliation,
-    appearance: hero.appearance,
+    id: resolved.id,
+    name: resolved.name,
+    fullName: resolved.fullName,
+    publisher: resolved.publisher,
+    alignment: resolved.alignment,
+    imageUrl: resolved.imageUrl,
+    stats: resolved.stats,
+    firstAppearance: resolved.firstAppearance,
+    aliases: resolved.aliases,
+    occupation: resolved.occupation,
+    base: resolved.base,
+    groupAffiliation: resolved.groupAffiliation,
+    appearance: resolved.appearance,
     updatedAt: new Date(),
   };
 }

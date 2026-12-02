@@ -1,4 +1,5 @@
 import type { Hero, HeroDetailResult } from '../game/types';
+import { applyBalanceOverride } from './balanceOverrides';
 
 /**
  * Capa de datos de Superhero API.
@@ -104,7 +105,7 @@ function normalizeHero(rawValue: unknown): Hero | null {
     cleanOptional(officialImage.url) ||
     `${IMAGE_CDN}/${id}-${slugify(name)}.jpg`;
 
-  return {
+  return applyBalanceOverride({
     id,
     name,
     fullName: cleanOptional(biography.fullName),
@@ -132,7 +133,7 @@ function normalizeHero(rawValue: unknown): Hero | null {
       eyeColor: cleanString(appearance.eyeColor),
       hairColor: cleanString(appearance.hairColor),
     },
-  };
+  });
 }
 
 async function fetchJson(url: string, timeoutMs = 25000): Promise<unknown> {

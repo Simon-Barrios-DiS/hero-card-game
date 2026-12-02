@@ -15,6 +15,7 @@ import {
   type TutorialState,
 } from '../game/shop';
 import { SEED_HEROES } from '../data/seedHeroes';
+import { applyBalanceOverride } from '../data/balanceOverrides';
 import { emptyRecord, loadPreferences } from '../data/storage';
 import {
   loadAccountStore,
@@ -113,7 +114,9 @@ async function buildSeedUsers(): Promise<StoredUser[]> {
   const legacyDeck =
     legacy && legacy.deckIds.length > 0
       ? legacy.deckIds.slice(0, GAME.deckSize)
-      : buildFilledDeck([], SEED_HEROES).map((hero) => hero.id);
+      : buildFilledDeck([], SEED_HEROES.map((hero) => applyBalanceOverride(hero))).map(
+          (hero) => hero.id,
+        );
 
   return [
     createUser({

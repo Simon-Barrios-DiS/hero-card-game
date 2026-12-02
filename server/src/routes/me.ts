@@ -1,6 +1,7 @@
 import { and, asc, desc, eq, inArray, ne } from 'drizzle-orm';
 import { Hono } from 'hono';
 import { z } from 'zod';
+import { applyBalanceOverride } from '../../../src/data/balanceOverrides';
 import {
   deckCards,
   decks,
@@ -73,6 +74,7 @@ me.put('/deck', requireAuth, async (c) => {
           })
           .from(heroes)
           .where(inArray(heroes.id, heroIds))
+          .then((rows) => rows.map((row) => applyBalanceOverride(row)))
       : Promise.resolve([]),
     db
       .select({ heroId: userHeroes.heroId })

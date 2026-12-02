@@ -1,3 +1,4 @@
+import { applyBalanceOverride } from '../../../src/data/balanceOverrides';
 import type { HeroAppearanceJson, HeroStatsJson } from '../db/schema';
 import type { heroes } from '../db/schema';
 
@@ -104,7 +105,7 @@ export function normalizeRemoteHero(rawValue: unknown): Hero | null {
     cleanOptional(officialImage.url) ||
     `${IMAGE_CDN}/${id}-${slugify(name)}.jpg`;
 
-  return {
+  return applyBalanceOverride({
     id,
     name,
     fullName: cleanOptional(biography.fullName),
@@ -132,11 +133,11 @@ export function normalizeRemoteHero(rawValue: unknown): Hero | null {
       eyeColor: cleanString(appearance.eyeColor),
       hairColor: cleanString(appearance.hairColor),
     },
-  };
+  });
 }
 
 export function heroRowToApi(row: HeroRow): Hero {
-  return {
+  return applyBalanceOverride({
     id: row.id,
     name: row.name,
     fullName: row.fullName,
@@ -150,5 +151,5 @@ export function heroRowToApi(row: HeroRow): Hero {
     base: row.base,
     groupAffiliation: row.groupAffiliation,
     appearance: row.appearance,
-  };
+  });
 }

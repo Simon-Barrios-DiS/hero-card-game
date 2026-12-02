@@ -31,6 +31,7 @@ import {
   type TutorialState,
 } from '../game/shop';
 import { SEED_HEROES } from '../data/seedHeroes';
+import { applyBalanceOverride } from '../data/balanceOverrides';
 import { fetchCatalog, HAS_OFFICIAL_TOKEN } from '../data/api';
 import {
   createClientId,
@@ -53,8 +54,8 @@ const CACHE_TTL_MS = 24 * 60 * 60 * 1000;
 /** Catálogo local: la selección curada siempre gana sobre el remoto. */
 function mergeCatalog(remote: readonly Hero[]): Hero[] {
   const byId = new Map<number, Hero>();
-  for (const hero of remote) byId.set(hero.id, hero);
-  for (const hero of SEED_HEROES) byId.set(hero.id, hero);
+  for (const hero of remote) byId.set(hero.id, applyBalanceOverride(hero));
+  for (const hero of SEED_HEROES) byId.set(hero.id, applyBalanceOverride(hero));
   return [...byId.values()];
 }
 

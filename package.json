@@ -14,6 +14,7 @@
     "typecheck": "tsc --noEmit",
     "simulate": "tsx scripts/simulate.ts",
     "balance:export": "tsx scripts/balance-export.ts",
+    "balance:check": "tsx scripts/balance-check.ts",
     "server:dev": "npm --prefix server run dev",
     "server:deploy": "npm --prefix server run deploy",
     "db:generate": "npm --prefix server run db:generate",

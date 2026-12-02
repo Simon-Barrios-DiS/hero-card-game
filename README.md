@@ -123,6 +123,7 @@ npm run lint           # ESLint de Expo
 npm run build          # export web a dist/
 npm run simulate       # 250 partidas automáticas del motor y la IA
 npm run balance:export # libro de balance de cartas (xlsx + csv)
+npm run balance:check  # valida src/data/balanceOverrides.ts
 npm run server:dev     # Worker local
 npm run server:deploy  # Worker a Cloudflare
 npm run db:migrate     # migraciones
@@ -141,6 +142,8 @@ El script de simulación comprueba invariantes del motor (manos, colocaciones, r
 - `balance/cartas.csv`: la misma tabla para Excel, Sheets o scripts.
 
 Las columnas amarillas del libro son editables (evaluación, decisión, prioridad, notas y valores propuestos). Regenerar conserva esos datos y los registros. La metodología, el diagnóstico inicial y las fases están en [`balance/README.md`](balance/README.md).
+
+Los ajustes definitivos se escriben en `src/data/balanceOverrides.ts`, la fuente de verdad del balance. Esa capa se aplica al normalizar el catálogo en la app, en las lecturas del Worker (catálogo, sobres y mazos), al sembrar Postgres y en las simulaciones, así que un `db:seed` no pisa los cambios.
 
 ## Despliegue
 

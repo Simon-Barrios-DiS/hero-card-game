@@ -12,8 +12,11 @@ import {
 import { chooseAiMove } from '../src/game/ai';
 import { GAME } from '../src/game/config';
 import { SEED_HEROES } from '../src/data/seedHeroes';
+import { applyBalanceOverride } from '../src/data/balanceOverrides';
 import { mulberry32, sample } from '../src/game/random';
 import type { MatchState, PlayerId } from '../src/game/types';
+
+const CATALOG = SEED_HEROES.map((hero) => applyBalanceOverride(hero));
 
 const errors: string[] = [];
 
@@ -37,8 +40,8 @@ function simulateMatch(
   playerStyle: 'ai' | 'random',
 ): { combats: number; winner: PlayerId | 'draw'; duelTally: number[] } {
   const rng = mulberry32(seed);
-  const deckA = sample(SEED_HEROES, GAME.deckSize, rng);
-  const deckB = sample(SEED_HEROES, GAME.deckSize, rng);
+  const deckA = sample(CATALOG, GAME.deckSize, rng);
+  const deckB = sample(CATALOG, GAME.deckSize, rng);
   let state = createMatch({
     playerDeck: deckA,
     opponentDeck: deckB,

@@ -1,6 +1,7 @@
 import { and, eq, inArray } from 'drizzle-orm';
 import { Hono } from 'hono';
 import { z } from 'zod';
+import { applyBalanceOverride } from '../../../src/data/balanceOverrides';
 import type { Database } from '../db';
 import {
   heroes,
@@ -161,7 +162,9 @@ shop.post('/shop/purchase', requireAuth, async (c) => {
       }
     }
 
-    const catalog = await tx.select().from(heroes);
+    const catalog = (await tx.select().from(heroes)).map((row) =>
+      applyBalanceOverride(row),
+    );
     if (catalog.length < CARDS_PER_PACK) {
       throw new ApiError(
         503,
