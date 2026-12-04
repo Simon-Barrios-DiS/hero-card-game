@@ -1,25 +1,34 @@
 /**
- * Genera el libro de balance de cartas a partir del catálogo real.
+ * Genera el libro de balance de cartas a partir del catálogo crudo.
  *
  * Uso: npm run balance:export
  *
  * Salidas:
  *  - balance/heroes-balance.xlsx   (libro de trabajo con 9 hojas)
  *  - balance/cartas.csv            (misma tabla de cartas, para Excel/Sheets)
- *  - balance/valores-preview.csv   (laboratorio de valores: actual vs propuesto)
+ *  - balance/valores-preview.csv   (laboratorio: actual → normalizado → final)
  *
- * El catálogo se lee del Worker desplegado (GET /v1/catalog). Para usar otro
- * entorno: API_URL=http://localhost:8787 npm run balance:export
+ * El catálogo crudo se lee del espejo público de Superhero API, no del Worker:
+ * así el libro no depende de la base ni de la línea base ya aplicada. Los stats
+ * finales salen de `applyBalanceOverride` (línea base + overrides manuales).
  */
-import { access, mkdir, writeFile } from 'node:fs/promises';
+import { access, mkdir, rename, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { Workbook } from 'exceljs';
 import type { Cell, CellValue, DataValidation, Row, Worksheet } from 'exceljs';
 import { applyBalanceOverride } from '../src/data/balanceOverrides';
+import { HAS_FROZEN_RARITY, frozenRarityOf } from '../src/data/balanceTiers';
+import {
+  ABILITY_DEFINITIONS,
+  ABILITY_IDS,
+  abilityForHero,
+} from '../src/game/abilities';
 import {
   COVERAGE_THRESHOLD,
   LEVEL_HIGH,
   LEVEL_LOW,
+  RARITY_SR,
+  RARITY_SSR,
   ROLE_DESCRIPTIONS,
   ROLE_ORDER,
   TARGET_MEAN,
@@ -57,6 +66,7 @@ interface Card {
   alignmentLabel: string;
   group: string;
   rarity: 'SSR' | 'SR' | 'Común';
+  rawStats: NumericStats;
   stats: NumericStats;
   power: number;
   rating: number;
@@ -69,12 +79,13 @@ interface Card {
   percentile: number;
   z: number;
   status: string;
+  /** Nombre de la habilidad, o vacío si la carta no tiene. */
+  ability: string;
+  /** Id de la habilidad, para colorear la celda. */
+  abilityId: string | null;
 }
 
-const API_URL = (process.env.API_URL ?? 'https://heroes-api.heroes-server.workers.dev').replace(
-  /\/+$/,
-  '',
-);
+const MIRROR_API = 'https://akabab.github.io/superhero-api/api/all.json';
 const BALANCE_DIR = join(process.cwd(), 'balance');
 const XLSX_PATH = join(BALANCE_DIR, 'heroes-balance.xlsx');
 const CSV_PATH = join(BALANCE_DIR, 'cartas.csv');
@@ -97,9 +108,6 @@ const SHORT_STAT: Record<ActiveStatKey, string> = {
   combat: 'CBT',
 };
 
-/** Umbrales actuales de rareza sobre la media puntuada. */
-const RARITY_SSR = 96;
-const RARITY_SR = 80;
 /** Reglas de mazo vigentes. */
 const DECK_SIZE = 30;
 const HAND_SIZE = 5;
@@ -141,19 +149,59 @@ const thinBorder = {
 // ---------------------------------------------------------------------------
 
 async function fetchCatalog(): Promise<ApiHero[]> {
-  const url = `${API_URL}/v1/catalog`;
-  console.log(`Leyendo catálogo: ${url}`);
-  const response = await fetch(url, { headers: { Accept: 'application/json' } });
+  console.log(`Leyendo catálogo crudo: ${MIRROR_API}`);
+  const response = await fetch(MIRROR_API, { headers: { Accept: 'application/json' } });
   if (!response.ok) {
     throw new Error(`El catálogo respondió HTTP ${response.status}.`);
   }
-  const payload = (await response.json()) as {
-    data?: { heroes?: ApiHero[]; count?: number };
-  };
-  const heroes = payload.data?.heroes;
-  if (!Array.isArray(heroes) || heroes.length === 0) {
-    throw new Error('El catálogo llegó vacío o con un formato inesperado.');
+  const payload: unknown = await response.json();
+  if (!Array.isArray(payload)) {
+    throw new Error('El catálogo llegó con un formato inesperado.');
   }
+
+  const heroes: ApiHero[] = [];
+  for (const value of payload) {
+    if (value === null || typeof value !== 'object') continue;
+    const raw = value as Record<string, unknown>;
+    const id = Number(raw.id);
+    const name = typeof raw.name === 'string' ? raw.name.trim() : '';
+    const powerstats =
+      raw.powerstats !== null && typeof raw.powerstats === 'object'
+        ? (raw.powerstats as Record<string, unknown>)
+        : null;
+    if (!Number.isInteger(id) || id <= 0 || !name || !powerstats) continue;
+
+    const biography =
+      raw.biography !== null && typeof raw.biography === 'object'
+        ? (raw.biography as Record<string, unknown>)
+        : {};
+    const fullName = typeof biography.fullName === 'string' ? biography.fullName.trim() : '';
+    const publisher =
+      typeof biography.publisher === 'string' ? biography.publisher.trim() : '';
+    const alignment =
+      typeof biography.alignment === 'string' ? biography.alignment.trim() : '';
+
+    heroes.push({
+      id,
+      name,
+      fullName,
+      publisher: publisher || 'Independiente',
+      alignment: alignment || 'neutral',
+      stats: {
+        intelligence: Number(powerstats.intelligence),
+        strength: Number(powerstats.strength),
+        speed: Number(powerstats.speed),
+        durability: Number(powerstats.durability),
+        power: Number(powerstats.power),
+        combat: Number(powerstats.combat),
+      },
+    });
+  }
+
+  if (heroes.length === 0) {
+    throw new Error('El catálogo llegó vacío.');
+  }
+  heroes.sort((a, b) => a.id - b.id);
   return heroes;
 }
 
@@ -163,16 +211,25 @@ const clampStat = (value: unknown): number => {
   return Math.max(0, Math.min(100, Math.round(number)));
 };
 
+/** Stats crudos del espejo, antes de la línea base. */
+function rawStatsOf(hero: ApiHero): NumericStats {
+  return {
+    intelligence: clampStat(hero.stats.intelligence),
+    strength: clampStat(hero.stats.strength),
+    speed: clampStat(hero.stats.speed),
+    durability: clampStat(hero.stats.durability),
+    combat: clampStat(hero.stats.combat),
+  };
+}
+
+/** Stats finales: línea base + overrides manuales. */
 function statsOf(hero: ApiHero): NumericStats {
+  const raw = rawStatsOf(hero);
   const { stats } = applyBalanceOverride({
     id: hero.id,
     stats: {
-      intelligence: clampStat(hero.stats.intelligence),
-      strength: clampStat(hero.stats.strength),
-      speed: clampStat(hero.stats.speed),
-      durability: clampStat(hero.stats.durability),
+      ...raw,
       power: clampStat(hero.stats.power),
-      combat: clampStat(hero.stats.combat),
     },
   });
   return {
@@ -204,9 +261,10 @@ export function alignmentLabelOf(alignment: string): string {
   return alignment.trim() || 'Sin alineación';
 }
 
-function rarityOf(rating: number): Card['rarity'] {
-  if (rating >= RARITY_SSR) return 'SSR';
-  if (rating >= RARITY_SR) return 'SR';
+function rarityOf(card: { id: number; rating: number }): Card['rarity'] {
+  if (HAS_FROZEN_RARITY) return frozenRarityOf(card.id) ?? 'Común';
+  if (card.rating >= RARITY_SSR) return 'SSR';
+  if (card.rating >= RARITY_SR) return 'SR';
   return 'Común';
 }
 
@@ -255,6 +313,7 @@ function pearson(a: readonly number[], b: readonly number[]): number {
 
 function buildCards(heroes: readonly ApiHero[]): Card[] {
   const base = heroes.map((hero) => {
+    const rawStats = rawStatsOf(hero);
     const stats = statsOf(hero);
     const rating = ratingOf(stats);
     const values = ACTIVE_STATS.map((quality) => stats[quality.key]);
@@ -266,6 +325,7 @@ function buildCards(heroes: readonly ApiHero[]): Card[] {
     }
     const origin = originOf(hero.publisher);
     const alignmentLabel = alignmentLabelOf(hero.alignment);
+    const ability = abilityForHero(hero.id);
     return {
       id: hero.id,
       name: hero.name,
@@ -275,7 +335,8 @@ function buildCards(heroes: readonly ApiHero[]): Card[] {
       alignment: hero.alignment.trim().toLowerCase(),
       alignmentLabel,
       group: `${origin} · ${alignmentLabel}`,
-      rarity: rarityOf(rating),
+      rarity: rarityOf({ id: hero.id, rating }),
+      rawStats,
       stats,
       power: clampStat(hero.stats.power),
       rating,
@@ -288,6 +349,8 @@ function buildCards(heroes: readonly ApiHero[]): Card[] {
       percentile: 0,
       z: 0,
       status: '',
+      ability: ability?.name ?? '',
+      abilityId: ability?.id ?? null,
     } satisfies Card;
   });
 
@@ -319,16 +382,20 @@ function buildCards(heroes: readonly ApiHero[]): Card[] {
 }
 
 // ---------------------------------------------------------------------------
-// Laboratorio de valores (propuesta, no aplicada)
+// Laboratorio de valores: actual → normalizado → final
 // ---------------------------------------------------------------------------
 
 interface ValueRow {
   card: Card;
-  current: ValueProfile;
-  proposedStats: ActiveStats;
-  proposed: ValueProfile;
-  roleBefore: RoleId;
-  roleAfter: RoleId;
+  actualStats: ActiveStats;
+  normalizedStats: ActiveStats;
+  finalStats: ActiveStats;
+  actual: ValueProfile;
+  normalized: ValueProfile;
+  final: ValueProfile;
+  roleActual: RoleId;
+  roleNormalized: RoleId;
+  roleFinal: RoleId;
   flags: string[];
   action: string;
   delta: number;
@@ -341,43 +408,51 @@ interface ValueLab {
 }
 
 function buildValueLab(cards: readonly Card[]): ValueLab {
-  const stats = cards.map((card) => card.stats as ActiveStats);
-  const scales = measureScales(stats);
-  const proposed = stats.map((stat) => normalizeStats(stat, scales));
+  const actualStats = cards.map((card) => card.rawStats as ActiveStats);
+  const finalStats = cards.map((card) => card.stats as ActiveStats);
+  const scales = measureScales(actualStats);
+  const normalizedStats = actualStats.map((stat) => normalizeStats(stat, scales));
 
   const rows: ValueRow[] = cards.map((card, index) => {
-    const candidate = proposed[index]!;
-    const current = profileOf(stats[index]!);
-    const next = profileOf(candidate);
+    const actual = actualStats[index]!;
+    const normalized = normalizedStats[index]!;
+    const final = finalStats[index]!;
+    const actualProfile = profileOf(actual);
+    const finalProfile = profileOf(final);
     return {
       card,
-      current,
-      proposedStats: candidate,
-      proposed: next,
-      roleBefore: classifyRole(stats[index]!),
-      roleAfter: classifyRole(candidate),
-      flags: flagsOf(candidate),
-      action: actionOf(candidate),
-      delta: next.total - current.total,
+      actualStats: actual,
+      normalizedStats: normalized,
+      finalStats: final,
+      actual: actualProfile,
+      normalized: profileOf(normalized),
+      final: finalProfile,
+      roleActual: classifyRole(actual),
+      roleNormalized: classifyRole(normalized),
+      roleFinal: classifyRole(final),
+      flags: flagsOf(final),
+      action: actionOf(final),
+      delta: finalProfile.total - actualProfile.total,
     };
   });
 
   rows.sort(
     (a, b) =>
-      b.proposed.total - a.proposed.total ||
+      b.final.total - a.final.total ||
       a.card.name.localeCompare(b.card.name, 'es'),
   );
 
   return {
     scales,
     rows,
-    summary: summarize(stats, proposed, scales),
+    summary: summarize(actualStats, normalizedStats, finalStats),
   };
 }
 
 function roleCountText(summary: ReturnType<typeof summarize>): string {
   return ROLE_ORDER.map(
-    (role) => `${role} ${summary.rolesBefore[role]}→${summary.rolesAfter[role]}`,
+    (role) =>
+      `${role} ${summary.rolesActual[role]}→${summary.rolesNormalized[role]}→${summary.rolesFinal[role]}`,
   ).join('  ·  ');
 }
 
@@ -742,7 +817,7 @@ function buildInstructions(wb: Workbook): void {
 
   ws.mergeCells('A2:H2');
   const subtitle = ws.getCell('A2');
-  subtitle.value = `Catálogo real (${API_URL}/v1/catalog) · genera este libro con: npm run balance:export`;
+  subtitle.value = `Catálogo crudo: ${MIRROR_API} · genera este libro con: npm run balance:export`;
   subtitle.font = { size: 9, color: { argb: COLORS.muted } };
   subtitle.alignment = { vertical: 'middle', indent: 1 };
 
@@ -763,7 +838,7 @@ function buildInstructions(wb: Workbook): void {
   paragraph(
     ws,
     row,
-    'npm run balance:export  ·  vuelve a leer el Worker y reescribe balance/heroes-balance.xlsx y balance/cartas.csv. Se conservan tus evaluaciones, propuestas, notas, simulaciones y cambios (se leen del libro anterior por ID de carta). Aun así, guarda una copia antes de un cambio grande. Para trabajar con el servidor local: API_URL=http://localhost:8787 npm run balance:export',
+    'npm run balance:export  ·  vuelve a leer el espejo público de Superhero API y reescribe balance/heroes-balance.xlsx y balance/cartas.csv. Se conservan tus evaluaciones, propuestas, notas, simulaciones y cambios (se leen del libro anterior por ID de carta). Aun así, guarda una copia antes de un cambio grande. La línea base de stats se regenera aparte con npm run balance:baseline.',
     8,
     64,
   );
@@ -773,10 +848,10 @@ function buildInstructions(wb: Workbook): void {
   row += 1;
   const steps = [
     '1) Mira el Resumen: medias, percentiles, outliers y grupos de formación. Detecta los problemas estructurales antes de tocar cartas.',
-    '2) Abre Valores: compara actual vs propuesto (normalización), revisa el rol y la acción sugerida. Marca Decisión y Notas en las cartas del lote.',
+    '2) Abre Valores: compara actual → normalizado → final, revisa el rol y la acción sugerida. Marca Decisión y Notas en las cartas del lote.',
     '3) Elige un lote pequeño (5-10 cartas) y anótalo en Cambios. Un cambio masivo hace imposible saber qué movió la aguja.',
     '4) Simula antes y después con el mismo escenario. Anota la corrida en Simulaciones (winrate, combates, duelos).',
-    '5) Si el cambio convence, aplícalo en src/data/balanceOverrides.ts, vuelve a sembrar y anota la fila en Cambios como Aplicado.',
+    '5) Si el cambio convence, aplícalo en src/data/balanceOverrides.ts (manda sobre la línea base), vuelve a sembrar y anota la fila en Cambios como Aplicado.',
     '6) Repite: un lote por iteración. Si el winrate se sale de la banda objetivo, revierte ese lote, no el balance entero.',
   ];
   for (const step of steps) {
@@ -788,8 +863,8 @@ function buildInstructions(wb: Workbook): void {
   section(ws, row, '4. QUÉ HACE CADA HOJA', 8);
   row += 1;
   const sheets: [string, string][] = [
-    ['Cartas', 'Las 563 cartas con sus 5 cualidades, media, percentil, z-score y estado. Columnas amarillas editables: evaluación, decisión, prioridad, notas y valores propuestos (con su media y Δ).'],
-    ['Valores', 'Laboratorio de la propuesta base: cada cualidad normalizada a media 52 / desviación 18, rol antes y después, total, pico, suelo, rango, cobertura, banderas y acción sugerida. Decisión y Notas son editables y se conservan.'],
+    ['Cartas', 'Las 563 cartas con sus 5 cualidades, media, percentil, z-score, estado y habilidad. Columnas amarillas editables: evaluación, decisión, prioridad, notas y valores propuestos (con su media y Δ).'],
+    ['Valores', 'Laboratorio de tres etapas: actual (espejo), normalizado (z-score a media 52 / desviación 18) y final (normalizado + pase de forma). Muestra rol en cada etapa, total, pico, suelo, rango, cobertura, banderas y acción sugerida. Decisión y Notas son editables y se conservan.'],
     ['Resumen', 'Dashboard del catálogo: distribución por cualidad, rareza, editorial/alineación, correlaciones, top/bottom y alertas.'],
     ['Formaciones', 'Cuántas cartas hay por grupo (editorial + alineación) y la probabilidad de robar una mano de 5 del mismo grupo.'],
     ['Mazos', 'Laboratorio: escribe 30 nombres y calcula media, suma, cuotas de rareza, formación y si el mazo cumple las reglas.'],
@@ -817,7 +892,7 @@ function buildInstructions(wb: Workbook): void {
   row += 1;
   const rules = [
     ['Puntuación', 'Cada duelo compara UNA cualidad. La media de la carta (INT, FUE, VEL, RES, CBT) es solo el número que se muestra; no decide el duelo.'],
-    ['Rareza', `SSR si la media es >= ${RARITY_SSR}; SR si es >= ${RARITY_SR}; el resto es común. Los umbrales son una palanca de diseño.`],
+    ['Rareza', `Congelada por carta durante el pase de valores: se conserva la que tenía antes de normalizar (6 SSR, 42 SR, 515 comunes). Los umbrales ${RARITY_SSR}/${RARITY_SR} sobre la media quedan solo como respaldo.`],
     ['Mazo', `30 cartas distintas: ${DECK_LIMITS.SSR} SSR, ${DECK_LIMITS.SR} SR y ${DECK_LIMITS.Común} comunes. Una carta fuerte desplaza a otra de su tramo.`],
     ['Mano', 'Cada combate reparte 5 cartas al azar del mazo y se colocan en 5 duelos con cualidades sorteadas.'],
     ['Formación', 'Si las 5 cartas de la mano comparten editorial (Marvel/DC/Otros) y alineación, todas suman +5 en cada duelo.'],
@@ -877,13 +952,17 @@ function buildInstructions(wb: Workbook): void {
   section(ws, row, '6b. LEYENDA DE LA HOJA VALORES', 8);
   row += 1;
   const valueLegend: [string, string][] = [
+    [
+      'Actual / Normalizado / Final',
+      'Actual = valores crudos del espejo. Normalizado = z-score por cualidad a media 52 / desviación 18. Final = normalizado + pase de forma (recorta cubretodos, limita la cobertura a tres, da nicho a las cartas sin pico y sube el suelo a 25-30). La columna Final es la que se aplica al juego.',
+    ],
     ...ROLE_ORDER.map(
       (role) => [`Rol · ${role}`, ROLE_DESCRIPTIONS[role]] as [string, string],
     ),
     ['Nivel', `Bajo si la suma es < ${LEVEL_LOW}; alto si es ≥ ${LEVEL_HIGH}; medio en el resto. No es una rareza: la rareza está congelada durante el pase.`],
     ['Cobertura', `Cuántas de las cinco cualidades llegan a ${COVERAGE_THRESHOLD}. Mide si la carta cubre huecos del mazo, no si gana su duelo.`],
-    ['Banderas', 'Cubretodo (suelo ≥ 70), Dominante (suelo ≥ 75), Sin debilidad (suelo 60-69), Pico bajo (pico < 55), Techo 100, Suelo 0, Cobertura total, Plano (rango ≤ 15).'],
-    ['Acción', 'Qué hacer con la carta en el primer lote: recortar suelo, subir pico, dar identidad, convertir en soporte o ajuste fino.'],
+    ['Banderas', 'Sin debilidad (suelo 60-69), Dominante (suelo ≥ 75), Pico bajo (pico < 55), Techo 100, Suelo 0, Cobertura total, Plano (rango ≤ 15), Cubretodo (suelo ≥ 70; no debería quedar ninguno tras el pase).'],
+    ['Acción', 'Qué hacer con la carta: mantener, subir suelo, subir pico, dar identidad o vigilar cobertura. Se calcula sobre la columna Final.'],
     ['Decisión', 'Aplicar / Ajustar / Descartar. Es tu visto bueno; no cambia stats por sí sola.'],
   ];
   for (const [label, description] of valueLegend) {
@@ -922,10 +1001,10 @@ function buildInstructions(wb: Workbook): void {
   section(ws, row, '8. PLAN SUGERIDO POR FASES', 8);
   row += 1;
   const phases: [string, string][] = [
-    ['Fase 0 · Instrumentar', 'Este libro + línea base de simulación. Sin cambios de datos todavía.'],
-    ['Fase 1 · Escala común', 'Normalizar las cinco cualidades a media 52 / desviación 18 en la hoja Valores. Rareza congelada para no romper las cuotas del mazo.'],
-    ['Fase 2 · Lote 1', 'Cubretodos (suelo alto) y especialistas extremos (suelo ≤ 20). Ajustes de forma, no de escala.'],
-    ['Fase 3 · Habilidades', '5 habilidades en 12-20 cartas: Sabotaje, Muro, Ráfaga, Líder y Ancla. Cada habilidad se paga con stats.'],
+    ['Fase 0 · Instrumentar', 'Hecho: este libro + línea base de simulación.'],
+    ['Fase 1 · Escala común', 'Hecho: las cinco cualidades normalizadas a media 52 / desviación 18 en las 563 cartas. Rareza congelada para no romper las cuotas del mazo.'],
+    ['Fase 2 · Forma', 'Hecho: cubretodos recortados, cobertura limitada a tres, nicho para cartas sin pico y suelo jugable de 25-30.'],
+    ['Fase 3 · Habilidades', 'Hecho: 5 habilidades en 17 cartas (Sabotaje, Muro, Ráfaga, Líder y Ancla). Cada habilidad se paga con stats y se resuelve dentro del duelo.'],
     ['Fase 4 · Rareza', 'Recalcular o desacoplar la rareza cuando los valores ya estén estables.'],
     ['Fase 5 · Formaciones y economía', 'Decidir si el +5 escala y ajustar sobres, duplicados y recompensas.'],
   ];
@@ -942,6 +1021,34 @@ function buildInstructions(wb: Workbook): void {
     descriptionCell.alignment = { vertical: 'middle', wrapText: true, indent: 1 };
     fill(descriptionCell, COLORS.paper);
     ws.getRow(row).height = 26;
+    row += 1;
+  }
+
+  row += 1;
+  section(ws, row, '9. HABILIDADES (17 CARTAS, PRIMERA VERSIÓN)', 8);
+  row += 1;
+  paragraph(
+    ws,
+    row,
+    'Cada carta tiene como máximo una habilidad. La columna Habilidad de la hoja Cartas permite filtrar el roster. Se resuelven dentro del duelo, sin estados persistentes, y se pagan con stats: las 17 cartas están por debajo de la mediana del catálogo.',
+    8,
+    46,
+  );
+  row += 1;
+  for (const id of ABILITY_IDS) {
+    const ability = ABILITY_DEFINITIONS[id];
+    const labelCell = ws.getCell(row, 1);
+    labelCell.value = `${ability.name} · ${ability.tagline}`;
+    labelCell.font = { bold: true, size: 10, color: { argb: COLORS.ink } };
+    labelCell.alignment = { vertical: 'middle', indent: 1 };
+    fill(labelCell, COLORS.paper);
+    ws.mergeCells(row, 2, row, 8);
+    const descriptionCell = ws.getCell(row, 2);
+    descriptionCell.value = ability.description;
+    descriptionCell.font = { size: 10, color: { argb: 'FF24314D' } };
+    descriptionCell.alignment = { vertical: 'middle', wrapText: true, indent: 1 };
+    fill(descriptionCell, COLORS.paper);
+    ws.getRow(row).height = 28;
     row += 1;
   }
 }
@@ -1055,6 +1162,7 @@ function buildCardsSheet(
     { header: 'Prop. CBT', key: 'propCbt', width: 8 },
     { header: 'Media prop.', key: 'propRating', width: 9 },
     { header: 'Δ Media', key: 'delta', width: 8 },
+    { header: 'Habilidad', key: 'ability', width: 13 },
   ];
 
   const header = ws.getRow(1);
@@ -1115,6 +1223,7 @@ function buildCardsSheet(
       propCbt: edit?.propCbt ?? null,
       propRating: null,
       delta: null,
+      ability: card.ability,
     });
 
     row.height = 18;
@@ -1134,6 +1243,19 @@ function buildCardsSheet(
 
     row.getCell('percentile').numFmt = '0.0';
     row.getCell('z').numFmt = '0.00';
+
+    if (card.abilityId) {
+      const abilityCell = row.getCell('ability');
+      const abilityFill: Record<string, string> = {
+        sabotaje: 'FFF3E8FF',
+        muro: 'FFE0F2FE',
+        rafaga: 'FFDCFCE7',
+        lider: 'FFFFF7D6',
+        ancla: 'FFFFE8E1',
+      };
+      fill(abilityCell, abilityFill[card.abilityId] ?? COLORS.paper);
+      abilityCell.font = { size: 9, bold: true, color: { argb: COLORS.ink } };
+    }
 
     const rarityCell = row.getCell('rarity');
     if (card.rarity === 'SSR') {
@@ -1191,7 +1313,7 @@ function buildCardsSheet(
   });
 
   const lastRow = cards.length + 1;
-  ws.autoFilter = { from: 'A1', to: `AJ${lastRow}` };
+  ws.autoFilter = { from: 'A1', to: `AK${lastRow}` };
 
   ws.addConditionalFormatting({
     ref: `P2:P${lastRow}`,
@@ -1292,6 +1414,8 @@ function buildCardsSheet(
     'Media redondeada de INT, FUE, VEL, RES y CBT. Define la rareza.';
   header.getCell('status').note =
     'Outlier alto/bajo si |z| >= 2. Techo si alguna cualidad está en 100.';
+  header.getCell('ability').note =
+    'Habilidad de la carta (17 cartas en la primera versión). Filtra esta columna para ver el roster completo.';
 }
 
 // ---------------------------------------------------------------------------
@@ -1313,29 +1437,40 @@ function buildValuesSheet(
     { key: 'id', label: 'ID', width: 6 },
     { key: 'name', label: 'Nombre', width: 24 },
     { key: 'rarity', label: 'Rareza\n(congelada)', width: 10 },
-    { key: 'roleBefore', label: 'Rol actual', width: 13 },
-    { key: 'roleAfter', label: 'Rol propuesto', width: 13 },
+    { key: 'roleActual', label: 'Rol\nactual', width: 12 },
+    { key: 'roleNormalized', label: 'Rol\nnormalizado', width: 12 },
+    { key: 'roleFinal', label: 'Rol\nfinal', width: 12 },
     { key: 'level', label: 'Nivel', width: 8 },
-    { key: 'curInt', label: 'INT', width: 6 },
-    { key: 'curStr', label: 'FUE', width: 6 },
-    { key: 'curSpd', label: 'VEL', width: 6 },
-    { key: 'curDur', label: 'RES', width: 6 },
-    { key: 'curCbt', label: 'CBT', width: 6 },
-    { key: 'curTotal', label: 'Total', width: 7 },
-    { key: 'curPeak', label: 'Pico', width: 6 },
-    { key: 'curFloor', label: 'Suelo', width: 6 },
-    { key: 'curSpread', label: 'Rango', width: 6 },
-    { key: 'curCoverage', label: 'Cob.', width: 6 },
-    { key: 'propInt', label: 'INT', width: 6 },
-    { key: 'propStr', label: 'FUE', width: 6 },
-    { key: 'propSpd', label: 'VEL', width: 6 },
-    { key: 'propDur', label: 'RES', width: 6 },
-    { key: 'propCbt', label: 'CBT', width: 6 },
-    { key: 'propTotal', label: 'Total', width: 7 },
-    { key: 'propPeak', label: 'Pico', width: 6 },
-    { key: 'propFloor', label: 'Suelo', width: 6 },
-    { key: 'propSpread', label: 'Rango', width: 6 },
-    { key: 'propCoverage', label: 'Cob.', width: 6 },
+    { key: 'actInt', label: 'Actual\nINT', width: 7 },
+    { key: 'actStr', label: 'Actual\nFUE', width: 7 },
+    { key: 'actSpd', label: 'Actual\nVEL', width: 7 },
+    { key: 'actDur', label: 'Actual\nRES', width: 7 },
+    { key: 'actCbt', label: 'Actual\nCBT', width: 7 },
+    { key: 'actTotal', label: 'Actual\nTotal', width: 7 },
+    { key: 'actPeak', label: 'Actual\nPico', width: 7 },
+    { key: 'actFloor', label: 'Actual\nSuelo', width: 7 },
+    { key: 'actSpread', label: 'Actual\nRango', width: 7 },
+    { key: 'actCoverage', label: 'Actual\nCob.', width: 7 },
+    { key: 'normInt', label: 'Norm.\nINT', width: 7 },
+    { key: 'normStr', label: 'Norm.\nFUE', width: 7 },
+    { key: 'normSpd', label: 'Norm.\nVEL', width: 7 },
+    { key: 'normDur', label: 'Norm.\nRES', width: 7 },
+    { key: 'normCbt', label: 'Norm.\nCBT', width: 7 },
+    { key: 'normTotal', label: 'Norm.\nTotal', width: 7 },
+    { key: 'normPeak', label: 'Norm.\nPico', width: 7 },
+    { key: 'normFloor', label: 'Norm.\nSuelo', width: 7 },
+    { key: 'normSpread', label: 'Norm.\nRango', width: 7 },
+    { key: 'normCoverage', label: 'Norm.\nCob.', width: 7 },
+    { key: 'finInt', label: 'Final\nINT', width: 7 },
+    { key: 'finStr', label: 'Final\nFUE', width: 7 },
+    { key: 'finSpd', label: 'Final\nVEL', width: 7 },
+    { key: 'finDur', label: 'Final\nRES', width: 7 },
+    { key: 'finCbt', label: 'Final\nCBT', width: 7 },
+    { key: 'finTotal', label: 'Final\nTotal', width: 7 },
+    { key: 'finPeak', label: 'Final\nPico', width: 7 },
+    { key: 'finFloor', label: 'Final\nSuelo', width: 7 },
+    { key: 'finSpread', label: 'Final\nRango', width: 7 },
+    { key: 'finCoverage', label: 'Final\nCob.', width: 7 },
     { key: 'delta', label: 'Δ Total', width: 8 },
     { key: 'flags', label: 'Banderas', width: 24 },
     { key: 'action', label: 'Acción', width: 34 },
@@ -1364,21 +1499,26 @@ function buildValuesSheet(
     ws.getRow(row).height = height;
   };
 
-  merged(1, 'LABORATORIO DE VALORES · PROPUESTA BASE, SIN APLICAR', 34, 'title');
+  merged(1, 'LABORATORIO DE VALORES · ACTUAL → NORMALIZADO → FINAL', 34, 'title');
   merged(
     2,
-    `Normalización por cualidad a media ${TARGET_MEAN} y desviación ${TARGET_SD}: cada valor se mide en desviaciones respecto a la media de su propia cualidad y se recoloca en la escala común. No cambia ninguna carta todavía; sirve para decidir el primer lote.`,
-    34,
+    `Tres bloques por carta. Actual = valores crudos del espejo. Normalizado = z-score por cualidad a media ${TARGET_MEAN} y desviación ${TARGET_SD}. Final = normalizado + pase de forma (recorta cubretodos, limita la cobertura a tres, da nicho a las cartas sin pico y sube el suelo a 25-30). La columna Final es la que se aplica al juego.`,
+    44,
     'note',
   );
-  merged(4, `ESCALA  ·  ${describeScales(lab.scales, SHORT_STAT)}`, 20, 'info');
-  merged(5, `ROLES (antes → después)  ·  ${roleCountText(lab.summary)}`, 20, 'info');
-  merged(6, `BANDERAS (propuesta)  ·  ${countText(lab.summary.flags)}`, 20, 'info');
-  merged(7, `ACCIONES SUGERIDAS  ·  ${countText(lab.summary.actions)}`, 20, 'info');
+  merged(4, `ESCALA DE ENTRADA  ·  ${describeScales(lab.scales, SHORT_STAT)}`, 20, 'info');
+  merged(
+    5,
+    `ROLES (actual → normalizado → final)  ·  ${roleCountText(lab.summary)}`,
+    20,
+    'info',
+  );
+  merged(6, `BANDERAS (final)  ·  ${countText(lab.summary.flags)}`, 20, 'info');
+  merged(7, `ACCIONES SUGERIDAS (final)  ·  ${countText(lab.summary.actions)}`, 20, 'info');
   merged(
     8,
-    `Totales: p10/p50/p90 ${Math.round(lab.summary.totalBefore.p10)}/${Math.round(lab.summary.totalBefore.p50)}/${Math.round(lab.summary.totalBefore.p90)} → ${Math.round(lab.summary.totalAfter.p10)}/${Math.round(lab.summary.totalAfter.p50)}/${Math.round(lab.summary.totalAfter.p90)}. Cobertura = cualidades ≥ ${COVERAGE_THRESHOLD}. Nivel: bajo < ${LEVEL_LOW}, alto ≥ ${LEVEL_HIGH}. Ordenado por total propuesto; Decisión y Notas se conservan al regenerar.`,
-    28,
+    `Totales p10/p50/p90  ·  actual ${Math.round(lab.summary.totalActual.p10)}/${Math.round(lab.summary.totalActual.p50)}/${Math.round(lab.summary.totalActual.p90)} → normalizado ${Math.round(lab.summary.totalNormalized.p10)}/${Math.round(lab.summary.totalNormalized.p50)}/${Math.round(lab.summary.totalNormalized.p90)} → final ${Math.round(lab.summary.totalFinal.p10)}/${Math.round(lab.summary.totalFinal.p50)}/${Math.round(lab.summary.totalFinal.p90)}. Cambian ${lab.summary.changedCards} de ${lab.rows.length} cartas. Cobertura = cualidades ≥ ${COVERAGE_THRESHOLD}. Nivel: bajo < ${LEVEL_LOW}, alto ≥ ${LEVEL_HIGH}. Ordenado por total final; Decisión y Notas se conservan al regenerar.`,
+    32,
     'note',
   );
 
@@ -1393,9 +1533,15 @@ function buildValuesSheet(
     cell.note = 'Columna editable: se conserva al regenerar el libro.';
   }
   header.getCell('delta').note =
-    'Total propuesto menos total actual. Negativo = la normalización baja la suma de la carta.';
-  header.getCell('propTotal').note =
-    'Suma de las cinco cualidades después de la normalización. No define la rareza: la rareza está congelada.';
+    'Total final menos total actual. Negativo = el pase baja la suma de la carta.';
+  header.getCell('finTotal').note =
+    'Suma de las cinco cualidades después del pase de forma. No define la rareza: la rareza está congelada.';
+  header.getCell('roleActual').note =
+    'Forma de la carta con los valores del espejo, antes de tocar nada.';
+  header.getCell('roleNormalized').note =
+    'Forma tras el z-score por cualidad, antes del pase de forma.';
+  header.getCell('roleFinal').note =
+    'Forma final (normalizado + pase de forma). Es la que se aplica al juego.';
 
   lab.rows.forEach((row, index) => {
     const edit = edits?.get(row.card.id);
@@ -1404,29 +1550,40 @@ function buildValuesSheet(
       id: row.card.id,
       name: row.card.name,
       rarity: row.card.rarity,
-      roleBefore: row.roleBefore,
-      roleAfter: row.roleAfter,
-      level: row.proposed.level,
-      curInt: row.card.stats.intelligence,
-      curStr: row.card.stats.strength,
-      curSpd: row.card.stats.speed,
-      curDur: row.card.stats.durability,
-      curCbt: row.card.stats.combat,
-      curTotal: row.current.total,
-      curPeak: row.current.peak,
-      curFloor: row.current.floor,
-      curSpread: row.current.spread,
-      curCoverage: row.current.coverage,
-      propInt: row.proposedStats.intelligence,
-      propStr: row.proposedStats.strength,
-      propSpd: row.proposedStats.speed,
-      propDur: row.proposedStats.durability,
-      propCbt: row.proposedStats.combat,
-      propTotal: row.proposed.total,
-      propPeak: row.proposed.peak,
-      propFloor: row.proposed.floor,
-      propSpread: row.proposed.spread,
-      propCoverage: row.proposed.coverage,
+      roleActual: row.roleActual,
+      roleNormalized: row.roleNormalized,
+      roleFinal: row.roleFinal,
+      level: row.final.level,
+      actInt: row.actualStats.intelligence,
+      actStr: row.actualStats.strength,
+      actSpd: row.actualStats.speed,
+      actDur: row.actualStats.durability,
+      actCbt: row.actualStats.combat,
+      actTotal: row.actual.total,
+      actPeak: row.actual.peak,
+      actFloor: row.actual.floor,
+      actSpread: row.actual.spread,
+      actCoverage: row.actual.coverage,
+      normInt: row.normalizedStats.intelligence,
+      normStr: row.normalizedStats.strength,
+      normSpd: row.normalizedStats.speed,
+      normDur: row.normalizedStats.durability,
+      normCbt: row.normalizedStats.combat,
+      normTotal: row.normalized.total,
+      normPeak: row.normalized.peak,
+      normFloor: row.normalized.floor,
+      normSpread: row.normalized.spread,
+      normCoverage: row.normalized.coverage,
+      finInt: row.finalStats.intelligence,
+      finStr: row.finalStats.strength,
+      finSpd: row.finalStats.speed,
+      finDur: row.finalStats.durability,
+      finCbt: row.finalStats.combat,
+      finTotal: row.final.total,
+      finPeak: row.final.peak,
+      finFloor: row.final.floor,
+      finSpread: row.final.spread,
+      finCoverage: row.final.coverage,
       delta: row.delta,
       flags: row.flags.join(', '),
       action: row.action,
@@ -1477,11 +1634,11 @@ function buildValuesSheet(
       rarityCell.font = { size: 9, bold: true, color: { argb: 'FF00506B' } };
     }
 
-    const roleCell = sheetRow.getCell('roleAfter');
-    if (row.roleAfter === 'Cubretodo') {
+    const roleCell = sheetRow.getCell('roleFinal');
+    if (row.roleFinal === 'Cubretodo') {
       fill(roleCell, COLORS.redSoft);
       roleCell.font = { size: 9, bold: true, color: { argb: 'FF9B1C22' } };
-    } else if (row.roleAfter === 'Cristal') {
+    } else if (row.roleFinal === 'Cristal') {
       fill(roleCell, COLORS.goldSoft);
       roleCell.font = { size: 9, bold: true, color: { argb: 'FF7A4A00' } };
     }
@@ -1516,7 +1673,7 @@ function buildValuesSheet(
   });
 
   ws.addConditionalFormatting({
-    ref: `${ws.getColumn('propTotal').letter}${VALUES_HEADER_ROW + 1}:${ws.getColumn('propTotal').letter}${lastRow}`,
+    ref: `${ws.getColumn('finTotal').letter}${VALUES_HEADER_ROW + 1}:${ws.getColumn('finTotal').letter}${lastRow}`,
     rules: [
       {
         type: 'colorScale',
@@ -1609,6 +1766,7 @@ function buildSummarySheet(wb: Workbook, cards: readonly Card[]): void {
     ['Editoriales', new Set(cards.map((card) => card.publisher)).size],
     ['Alineaciones', new Set(cards.map((card) => card.alignmentLabel)).size],
     ['Grupos de formación', groups.length],
+    ['Cartas con habilidad', cards.filter((card) => card.ability).length],
     ['Media del catálogo', Number(avgRating.toFixed(2))],
     ['Mediana', Number(percentile(ratings, 50).toFixed(2))],
     ['Desviación típica', Number(stdev(ratings).toFixed(2))],
@@ -1616,7 +1774,8 @@ function buildSummarySheet(wb: Workbook, cards: readonly Card[]): void {
     ['P99', Number(percentile(ratings, 99).toFixed(2))],
     ['Máximo', Math.max(...ratings)],
     ['Cartas con media >= 90', cards.filter((card) => card.rating >= 90).length],
-    ['Cartas con media >= 96', cards.filter((card) => card.rating >= RARITY_SSR).length],
+    ['Media >= 96 (sin congelar)', cards.filter((card) => card.rating >= RARITY_SSR).length],
+    ['Media >= 80 (sin congelar)', cards.filter((card) => card.rating >= RARITY_SR).length],
     ['Cartas con media < 50', cards.filter((card) => card.rating < 50).length],
     [
       'Con alguna cualidad = 100',
@@ -1706,7 +1865,7 @@ function buildSummarySheet(wb: Workbook, cards: readonly Card[]): void {
   row += 1;
   section(ws, row, 'RAREZA', 13);
   row += 1;
-  ['Rareza', 'Cartas', '%', 'Media mín.', 'Media máx.'].forEach((label, index) => {
+  ['Rareza', 'Cartas', '%', 'Rating mín.', 'Rating máx.'].forEach((label, index) => {
     const cell = ws.getCell(row, 2 + index);
     cell.value = label;
     fill(cell, COLORS.inkSoft);
@@ -1734,6 +1893,56 @@ function buildSummarySheet(wb: Workbook, cards: readonly Card[]): void {
       if (rarity === 'SSR' && index === 0) fill(cell, COLORS.goldSoft);
       if (rarity === 'SR' && index === 0) fill(cell, COLORS.accentSoft);
     });
+    row += 1;
+  }
+
+  row += 1;
+  section(ws, row, 'ROLES (forma final aplicada)', 13);
+  row += 1;
+  const roleHeader = (column: number, value: string) => {
+    const cell = ws.getCell(row, column);
+    cell.value = value;
+    fill(cell, COLORS.inkSoft);
+    cell.font = { bold: true, size: 9, color: { argb: COLORS.white } };
+    cell.alignment = { vertical: 'middle', horizontal: 'center', wrapText: true };
+    cell.border = thinBorder;
+  };
+  roleHeader(2, 'Rol');
+  roleHeader(3, 'Cartas');
+  roleHeader(4, '%');
+  ws.mergeCells(row, 5, row, 13);
+  roleHeader(5, 'Qué significa');
+  row += 1;
+  const roleCounts = new Map<RoleId, number>();
+  for (const card of cards) {
+    const role = classifyRole(card.stats as ActiveStats);
+    roleCounts.set(role, (roleCounts.get(role) ?? 0) + 1);
+  }
+  for (const role of ROLE_ORDER) {
+    const count = roleCounts.get(role) ?? 0;
+    const cells: [number, string | number][] = [
+      [2, role],
+      [3, count],
+      [4, Number(((count / total) * 100).toFixed(1))],
+    ];
+    for (const [column, value] of cells) {
+      const cell = ws.getCell(row, column);
+      cell.value = value;
+      cell.font = { size: 9, color: { argb: 'FF24314D' } };
+      cell.alignment = {
+        vertical: 'middle',
+        horizontal: column === 2 ? 'left' : 'center',
+        indent: column === 2 ? 1 : 0,
+      };
+      cell.border = thinBorder;
+    }
+    ws.mergeCells(row, 5, row, 13);
+    const descriptionCell = ws.getCell(row, 5);
+    descriptionCell.value = ROLE_DESCRIPTIONS[role];
+    descriptionCell.font = { size: 9, color: { argb: 'FF24314D' } };
+    descriptionCell.alignment = { vertical: 'middle', wrapText: true, indent: 1 };
+    descriptionCell.border = thinBorder;
+    ws.getRow(row).height = 24;
     row += 1;
   }
 
@@ -2664,6 +2873,7 @@ function buildCsv(cards: readonly Card[]): string {
     'Percentil',
     'Z-score',
     'Estado',
+    'Habilidad',
     'Evaluación',
     'Decisión',
     'Prioridad',
@@ -2697,6 +2907,7 @@ function buildCsv(cards: readonly Card[]): string {
       card.percentile.toFixed(1),
       card.z.toFixed(2),
       card.status,
+      card.ability,
       '',
       '',
       '',
@@ -2715,7 +2926,8 @@ function buildValuesCsv(lab: ValueLab): string {
     'Nombre',
     'Rareza',
     'Rol actual',
-    'Rol propuesto',
+    'Rol normalizado',
+    'Rol final',
     'Nivel',
     'Actual INT',
     'Actual FUE',
@@ -2727,16 +2939,26 @@ function buildValuesCsv(lab: ValueLab): string {
     'Actual Suelo',
     'Actual Rango',
     'Actual Cobertura',
-    'Prop INT',
-    'Prop FUE',
-    'Prop VEL',
-    'Prop RES',
-    'Prop CBT',
-    'Prop Total',
-    'Prop Pico',
-    'Prop Suelo',
-    'Prop Rango',
-    'Prop Cobertura',
+    'Norm INT',
+    'Norm FUE',
+    'Norm VEL',
+    'Norm RES',
+    'Norm CBT',
+    'Norm Total',
+    'Norm Pico',
+    'Norm Suelo',
+    'Norm Rango',
+    'Norm Cobertura',
+    'Final INT',
+    'Final FUE',
+    'Final VEL',
+    'Final RES',
+    'Final CBT',
+    'Final Total',
+    'Final Pico',
+    'Final Suelo',
+    'Final Rango',
+    'Final Cobertura',
     'Delta Total',
     'Banderas',
     'Accion',
@@ -2748,29 +2970,40 @@ function buildValuesCsv(lab: ValueLab): string {
       row.card.id,
       row.card.name,
       row.card.rarity,
-      row.roleBefore,
-      row.roleAfter,
-      row.proposed.level,
-      row.card.stats.intelligence,
-      row.card.stats.strength,
-      row.card.stats.speed,
-      row.card.stats.durability,
-      row.card.stats.combat,
-      row.current.total,
-      row.current.peak,
-      row.current.floor,
-      row.current.spread,
-      row.current.coverage,
-      row.proposedStats.intelligence,
-      row.proposedStats.strength,
-      row.proposedStats.speed,
-      row.proposedStats.durability,
-      row.proposedStats.combat,
-      row.proposed.total,
-      row.proposed.peak,
-      row.proposed.floor,
-      row.proposed.spread,
-      row.proposed.coverage,
+      row.roleActual,
+      row.roleNormalized,
+      row.roleFinal,
+      row.final.level,
+      row.actualStats.intelligence,
+      row.actualStats.strength,
+      row.actualStats.speed,
+      row.actualStats.durability,
+      row.actualStats.combat,
+      row.actual.total,
+      row.actual.peak,
+      row.actual.floor,
+      row.actual.spread,
+      row.actual.coverage,
+      row.normalizedStats.intelligence,
+      row.normalizedStats.strength,
+      row.normalizedStats.speed,
+      row.normalizedStats.durability,
+      row.normalizedStats.combat,
+      row.normalized.total,
+      row.normalized.peak,
+      row.normalized.floor,
+      row.normalized.spread,
+      row.normalized.coverage,
+      row.finalStats.intelligence,
+      row.finalStats.strength,
+      row.finalStats.speed,
+      row.finalStats.durability,
+      row.finalStats.combat,
+      row.final.total,
+      row.final.peak,
+      row.final.floor,
+      row.final.spread,
+      row.final.coverage,
       row.delta,
       row.flags.join(', '),
       row.action,
@@ -2808,7 +3041,20 @@ async function main(): Promise<void> {
   buildSimulationsSheet(workbook, previous?.simulations);
   buildChangesSheet(workbook, previous?.changes);
 
-  await workbook.xlsx.writeFile(XLSX_PATH);
+  const TEMP_XLSX_PATH = join(BALANCE_DIR, 'heroes-balance.tmp.xlsx');
+  let workbookPath = XLSX_PATH;
+  await workbook.xlsx.writeFile(TEMP_XLSX_PATH);
+  try {
+    await rename(TEMP_XLSX_PATH, XLSX_PATH);
+  } catch (error) {
+    // En Windows, Excel mantiene el libro abierto y bloquea el reemplazo.
+    workbookPath = TEMP_XLSX_PATH;
+    console.warn(
+      `No se pudo reemplazar ${XLSX_PATH} (¿está abierto en Excel?). ` +
+        `El libro nuevo quedó en ${TEMP_XLSX_PATH}. Ciérralo y vuelve a ejecutar, ` +
+        `o renombra el archivo a mano.`,
+    );
+  }
   await writeFile(CSV_PATH, buildCsv(cards), 'utf8');
   await writeFile(VALUES_CSV_PATH, buildValuesCsv(valueLab), 'utf8');
 
@@ -2819,15 +3065,15 @@ async function main(): Promise<void> {
   console.log(`SSR: ${cards.filter((card) => card.rarity === 'SSR').length}`);
   console.log(`Outliers |z| >= 2: ${cards.filter((card) => Math.abs(card.z) >= 2).length}`);
   console.log('');
-  console.log('Laboratorio de valores (propuesta, sin aplicar):');
+  console.log('Laboratorio de valores (actual → normalizado → final):');
   console.log(`  ${describeScales(valueLab.scales, SHORT_STAT)}`);
   console.log(`  Roles: ${roleCountText(valueLab.summary)}`);
-  console.log(`  Cambiarían: ${valueLab.summary.changedCards} cartas`);
+  console.log(`  Cambian: ${valueLab.summary.changedCards} cartas`);
   console.log(
-    `  Totales p10/p50/p90: ${Math.round(valueLab.summary.totalBefore.p10)}/${Math.round(valueLab.summary.totalBefore.p50)}/${Math.round(valueLab.summary.totalBefore.p90)} → ${Math.round(valueLab.summary.totalAfter.p10)}/${Math.round(valueLab.summary.totalAfter.p50)}/${Math.round(valueLab.summary.totalAfter.p90)}`,
+    `  Totales p10/p50/p90: ${Math.round(valueLab.summary.totalActual.p10)}/${Math.round(valueLab.summary.totalActual.p50)}/${Math.round(valueLab.summary.totalActual.p90)} → ${Math.round(valueLab.summary.totalNormalized.p10)}/${Math.round(valueLab.summary.totalNormalized.p50)}/${Math.round(valueLab.summary.totalNormalized.p90)} → ${Math.round(valueLab.summary.totalFinal.p10)}/${Math.round(valueLab.summary.totalFinal.p50)}/${Math.round(valueLab.summary.totalFinal.p90)}`,
   );
   console.log('');
-  console.log(`Libro: ${XLSX_PATH}`);
+  console.log(`Libro: ${workbookPath}`);
   console.log(`CSV:   ${CSV_PATH}`);
   console.log(`Valores: ${VALUES_CSV_PATH}`);
 }

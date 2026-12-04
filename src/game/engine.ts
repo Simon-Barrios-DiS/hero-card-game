@@ -1,5 +1,6 @@
 import { GAME } from './config';
-import { ACTIVE_QUALITIES, getStat } from './qualities';
+import { ACTIVE_QUALITIES } from './qualities';
+import { resolveCombat } from './abilities';
 import { formationBonus } from './formation';
 import { shuffle, type Rng } from './random';
 import type {
@@ -233,34 +234,44 @@ export function revealCombat(state: MatchState): MatchState {
   const playerBonus = formationBonus(state.placements.player);
   const opponentBonus = formationBonus(state.placements.opponent);
 
-  const results: DuelResult[] = state.qualities.map((quality, slotIndex) => {
-    const playerCard = state.placements.player[slotIndex];
-    const opponentCard = state.placements.opponent[slotIndex];
-    if (!playerCard || !opponentCard) {
+  const playerCards = state.placements.player.map((card) => {
+    if (!card) {
       throw new GameError('INVALID_PHASE', 'Faltan cartas por colocar en el tablero.');
     }
-
-    const playerValue = getStat(playerCard.hero, quality) + playerBonus;
-    const opponentValue = getStat(opponentCard.hero, quality) + opponentBonus;
-    const winner: DuelResult['winner'] =
-      playerValue === opponentValue
-        ? 'draw'
-        : playerValue > opponentValue
-          ? 'player'
-          : 'opponent';
-
-    return {
-      slotIndex,
-      quality,
-      playerCard,
-      opponentCard,
-      playerValue,
-      opponentValue,
-      playerBonus,
-      opponentBonus,
-      winner,
-    };
+    return card;
   });
+  const opponentCards = state.placements.opponent.map((card) => {
+    if (!card) {
+      throw new GameError('INVALID_PHASE', 'Faltan cartas por colocar en el tablero.');
+    }
+    return card;
+  });
+
+  const resolved = resolveCombat(
+    state.qualities,
+    playerCards,
+    opponentCards,
+    playerBonus,
+    opponentBonus,
+  );
+
+  const results: DuelResult[] = resolved.map((duel) => ({
+    slotIndex: duel.slotIndex,
+    quality: duel.quality,
+    playerCard: playerCards[duel.slotIndex],
+    opponentCard: opponentCards[duel.slotIndex],
+    playerValue: duel.playerValue,
+    opponentValue: duel.opponentValue,
+    playerBonus,
+    opponentBonus,
+    playerAbility: duel.playerAbility,
+    opponentAbility: duel.opponentAbility,
+    playerAbilityDelta: duel.playerAbilityDelta,
+    opponentAbilityDelta: duel.opponentAbilityDelta,
+    playerAbilityNote: duel.playerNote,
+    opponentAbilityNote: duel.opponentNote,
+    winner: duel.winner,
+  }));
 
   const duelWins: Record<PlayerId, number> = {
     player: results.filter((result) => result.winner === 'player').length,

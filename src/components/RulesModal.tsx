@@ -11,6 +11,7 @@ import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { colors, radii, spacing, withAlpha } from '../theme';
 import { GAME } from '../game/config';
 import { QUALITIES } from '../game/qualities';
+import { ABILITY_LIST } from '../game/abilities';
 import { AppText } from './ui/AppText';
 import { Button, IconButton } from './ui/Button';
 
@@ -143,6 +144,41 @@ export function RulesModal({ visible, onClose, target = GAME.combatsToWinMatch }
                       </View>
                       <AppText variant="caption" color={colors.textMuted}>
                         {quality.description}
+                      </AppText>
+                    </View>
+                  </View>
+                ))}
+              </View>
+
+              <AppText variant="heading" size={20} style={styles.sectionTitle}>
+                Habilidades
+              </AppText>
+              <View style={styles.qualities}>
+                {ABILITY_LIST.map((ability) => (
+                  <View key={ability.id} style={styles.qualityRow}>
+                    <View
+                      style={[
+                        styles.qualityIcon,
+                        { backgroundColor: withAlpha(ability.color, 0.12) },
+                      ]}
+                    >
+                      <MaterialCommunityIcons
+                        name={ability.icon}
+                        size={17}
+                        color={ability.color}
+                      />
+                    </View>
+                    <View style={styles.qualityText}>
+                      <View style={styles.qualityTitleRow}>
+                        <AppText variant="subheading" color={colors.text}>
+                          {ability.name}
+                        </AppText>
+                        <AppText variant="label" size={8} color={ability.color}>
+                          {ability.tagline}
+                        </AppText>
+                      </View>
+                      <AppText variant="caption" color={colors.textMuted}>
+                        {ability.description}
                       </AppText>
                     </View>
                   </View>

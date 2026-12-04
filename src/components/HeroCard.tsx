@@ -14,8 +14,10 @@ import {
 } from '../theme';
 import { overallRating, SCORED_QUALITIES } from '../game/qualities';
 import { heroRarity } from '../game/rarity';
+import { abilityOf } from '../data/heroAbilities';
 import type { Hero } from '../game/types';
 import { hapticSelect } from '../utils/feedback';
+import { AbilityBadge } from './ui/AbilityBadge';
 import { AppText } from './ui/AppText';
 import { HeroAvatar } from './ui/HeroAvatar';
 import { RarityBadge } from './ui/RarityBadge';
@@ -48,6 +50,7 @@ export function HeroCard({
   const alignment = alignmentInfo(hero.alignment);
   const rating = overallRating(hero);
   const rarity = heroRarity(hero);
+  const ability = abilityOf(hero.id);
   const showDeckButton = typeof onToggleDeck === 'function';
   const deckIsBlocked = deckBlocked || !owned;
 
@@ -169,11 +172,14 @@ export function HeroCard({
         </View>
 
         <View style={styles.footer}>
-          {owned ? (
-            <Tag label={alignment.label} color={alignment.color} size="xs" />
-          ) : (
-            <Tag label="No lo tienes" color={colors.textMuted} size="xs" />
-          )}
+          <View style={styles.footerTags}>
+            {owned ? (
+              <Tag label={alignment.label} color={alignment.color} size="xs" />
+            ) : (
+              <Tag label="No lo tienes" color={colors.textMuted} size="xs" />
+            )}
+            {ability ? <AbilityBadge ability={ability} size="xs" /> : null}
+          </View>
           <View style={styles.rating}>
             <MaterialCommunityIcons name="star-four-points" size={11} color={colors.gold} />
             <AppText variant="stat" size={13} color={colors.gold}>
@@ -315,6 +321,12 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.sm,
     paddingBottom: spacing.sm,
     paddingTop: 2,
+  },
+  footerTags: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    flexShrink: 1,
   },
   rating: {
     flexDirection: 'row',

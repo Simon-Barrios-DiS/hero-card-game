@@ -27,6 +27,7 @@ import {
   withAlpha,
 } from '../../theme';
 import { overallRating, QUALITIES } from '../../game/qualities';
+import { abilityForHero } from '../../game/abilities';
 import { DECK_BLOCK_MESSAGES } from '../../game/deckRules';
 import type { Hero } from '../../game/types';
 
@@ -120,6 +121,7 @@ export default function HeroDetailScreen() {
   const blockReason = addCheck.ok ? null : addCheck.reason;
   const alignment = alignmentInfo(current.alignment);
   const rating = overallRating(current);
+  const ability = abilityForHero(current.id);
 
   const handleToggleDeck = () => {
     const result = toggleDeckHero(hero.id);
@@ -304,6 +306,49 @@ export default function HeroDetailScreen() {
             ))}
           </View>
         </View>
+
+        {ability ? (
+          <View style={styles.section}>
+            <AppText variant="heading" size={20}>
+              Habilidad
+            </AppText>
+            <View
+              style={[
+                styles.statsCard,
+                { borderColor: withAlpha(ability.color, 0.35) },
+              ]}
+            >
+              <View style={styles.abilityHeader}>
+                <View
+                  style={[
+                    styles.abilityIcon,
+                    {
+                      backgroundColor: withAlpha(ability.color, 0.14),
+                      borderColor: withAlpha(ability.color, 0.4),
+                    },
+                  ]}
+                >
+                  <MaterialCommunityIcons
+                    name={ability.icon}
+                    size={20}
+                    color={ability.color}
+                  />
+                </View>
+                <View style={styles.abilityText}>
+                  <AppText variant="subheading" color={ability.color}>
+                    {ability.name}
+                  </AppText>
+                  <AppText variant="caption" size={10} color={colors.textDim}>
+                    {ability.tagline}
+                  </AppText>
+                </View>
+              </View>
+              <AppText variant="body" color={colors.textMuted}>
+                {ability.description}
+              </AppText>
+            </View>
+          </View>
+        ) : null}
 
         <View style={styles.section}>
           <AppText variant="heading" size={20}>
@@ -625,6 +670,23 @@ const styles = StyleSheet.create({
   },
   statRowInactive: {
     opacity: 0.55,
+  },
+  abilityHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+  },
+  abilityIcon: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  abilityText: {
+    flex: 1,
+    gap: 1,
   },
   statIcon: {
     width: 38,

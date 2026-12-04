@@ -42,6 +42,10 @@ server/.wrangler/
 # typescript
 *.tsbuildinfo
 
+# balance workbook temp/lock files
+balance/*.tmp.xlsx
+balance/~$*.xlsx
+
 # generated native folders
 /ios
 /android

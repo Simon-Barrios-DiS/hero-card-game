@@ -2,6 +2,7 @@
  * Tipos centrales del juego. Mantenerlos libres de dependencias de React
  * permite reutilizar el motor en tests, simulaciones o una futura API.
  */
+import type { AbilityId } from './abilities';
 
 export type PlayerId = 'player' | 'opponent';
 
@@ -60,6 +61,15 @@ export interface DuelResult {
   /** Bonus de formación aplicado a cada carta en este combate. */
   playerBonus: number;
   opponentBonus: number;
+  /** Habilidad de la carta que ocupa el duelo, si tiene. */
+  playerAbility: AbilityId | null;
+  opponentAbility: AbilityId | null;
+  /** Ajuste total por habilidades (buffs propios − debuffs rivales). */
+  playerAbilityDelta: number;
+  opponentAbilityDelta: number;
+  /** Texto corto de lo que hizo la habilidad en este duelo. */
+  playerAbilityNote: string | null;
+  opponentAbilityNote: string | null;
   winner: DuelWinner;
 }
 

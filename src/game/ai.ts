@@ -1,8 +1,10 @@
 import { GAME } from './config';
 import { getEmptySlots, otherPlayer } from './engine';
+import { abilityOf } from '../data/heroAbilities';
+import { anclaBonus, liderBonus, rafagaBonus } from './abilities';
 import { getStat } from './qualities';
 import { clamp, type Rng } from './random';
-import type { MatchState, PlayerId } from './types';
+import type { HandCard, MatchState, PlayerId } from './types';
 
 export interface AiMove {
   cardUid: string;
@@ -11,11 +13,11 @@ export interface AiMove {
 
 /**
  * Probabilidad estimada de que un valor supere a una carta desconocida.
- * La distribución real de powerstats se concentra en valores bajos, por eso
- * el punto medio está en ~47.
+ * Con el catálogo normalizado (media ~52, desviación ~18), el punto medio es 52
+ * y la escala logística ~16. Antes de la normalización el punto medio era 47.
  */
 function estimateWinProbability(value: number): number {
-  return clamp(1 / (1 + Math.exp(-(value - 47) / 16)), 0.05, 0.95);
+  return clamp(1 / (1 + Math.exp(-(value - 52) / 16)), 0.05, 0.95);
 }
 
 /** Probabilidad de ganar al menos `needed` duelos. */
@@ -93,22 +95,47 @@ export function chooseAiMove(
   // Ruido fijo por pareja carta/hueco: hace que la IA no sea perfecta y que
   // dos partidas con las mismas cartas no se jueguen igual.
   const noise: number[][] = planCards.map(() =>
-    planSlots.map(() => (rng() - 0.5) * 0.06),
+    state.qualities.map(() => (rng() - 0.5) * 0.06),
   );
+
+  // La habilidad de la carta propia y la ya visible del rival ajustan la
+  // probabilidad de ganar el duelo. Es una aproximación: la simulación mide
+  // si el ajuste basta para que la IA no regale las cartas con habilidad.
+  const abilityWinProbability = (
+    ability: ReturnType<typeof abilityOf>,
+    p: number,
+    opponentCard: HandCard | null,
+  ): number => {
+    const rivalAbility = opponentCard ? abilityOf(opponentCard.hero.id) : null;
+    let result = p;
+    if (ability === 'muro') result = Math.max(result, 0.5);
+    if (ability === 'ancla') result = Math.min(0.99, result + 0.1);
+    if (ability === 'sabotaje') result = Math.min(result, 0.45);
+    if (rivalAbility === 'muro') result = Math.min(result, 0.45);
+    if (rivalAbility === 'ancla') result = Math.max(0.01, result - 0.08);
+    return result;
+  };
 
   const pairProbability = (cardIndex: number, slotIndex: number): number => {
     const card = planCards[cardIndex];
     const quality = state.qualities[slotIndex];
-    const value = getStat(card.hero, quality);
+    const ability = abilityOf(card.hero.id);
+    const value =
+      getStat(card.hero, quality) + rafagaBonus(ability, quality) + anclaBonus(ability);
     const opponentCard = state.placements[human][slotIndex];
 
     let p: number;
     if (opponentCard) {
-      const opponentValue = getStat(opponentCard.hero, quality);
+      const opponentAbility = abilityOf(opponentCard.hero.id);
+      const opponentValue =
+        getStat(opponentCard.hero, quality) +
+        rafagaBonus(opponentAbility, quality) +
+        anclaBonus(opponentAbility);
       p = value > opponentValue ? 1 : value === opponentValue ? 0.5 : 0;
     } else {
       p = estimateWinProbability(value);
     }
+    p = abilityWinProbability(ability, p, opponentCard);
     return clamp(p + noise[cardIndex][slotIndex], 0.01, 0.99);
   };
 
@@ -116,14 +143,25 @@ export function chooseAiMove(
   const baseProbabilities: number[] = state.qualities.map((quality, slotIndex) => {
     const aiCard = state.placements[ai][slotIndex];
     const humanCard = state.placements[human][slotIndex];
-    if (aiCard && humanCard) {
-      const aiValue = getStat(aiCard.hero, quality);
-      const humanValue = getStat(humanCard.hero, quality);
-      return aiValue > humanValue ? 1 : aiValue === humanValue ? 0.5 : 0;
-    }
     if (aiCard) {
+      const ability = abilityOf(aiCard.hero.id);
+      const aiValue =
+        getStat(aiCard.hero, quality) +
+        rafagaBonus(ability, quality) +
+        anclaBonus(ability) +
+        liderBonus(state.placements[ai], slotIndex);
+      if (humanCard) {
+        const humanAbility = abilityOf(humanCard.hero.id);
+        const humanValue =
+          getStat(humanCard.hero, quality) +
+          rafagaBonus(humanAbility, quality) +
+          anclaBonus(humanAbility) +
+          liderBonus(state.placements[human], slotIndex);
+        const p = aiValue > humanValue ? 1 : aiValue === humanValue ? 0.5 : 0;
+        return abilityWinProbability(ability, p, humanCard);
+      }
       // La carta del humano todavía no está colocada.
-      return estimateWinProbability(getStat(aiCard.hero, quality));
+      return abilityWinProbability(ability, estimateWinProbability(aiValue), null);
     }
     return 0; // lo rellena el plan
   });
@@ -135,10 +173,52 @@ export function chooseAiMove(
     const probabilities = baseProbabilities.slice();
     let expectedWins = 0;
 
+    // Mano completa del plan, para que el Líder vea a sus vecinos.
+    const plannedAi = state.placements[ai].slice();
     for (let i = 0; i < count; i += 1) {
-      const p = pairProbability(permutation[i], planSlots[i]);
-      probabilities[planSlots[i]] = p;
+      plannedAi[planSlots[i]] = planCards[permutation[i]];
+    }
+
+    for (let i = 0; i < count; i += 1) {
+      const card = planCards[permutation[i]];
+      const slotIndex = planSlots[i];
+      const quality = state.qualities[slotIndex];
+      const ability = abilityOf(card.hero.id);
+      const value =
+        getStat(card.hero, quality) +
+        rafagaBonus(ability, quality) +
+        anclaBonus(ability) +
+        liderBonus(plannedAi, slotIndex);
+      const opponentCard = state.placements[human][slotIndex];
+
+      let p: number;
+      if (opponentCard) {
+        const humanAbility = abilityOf(opponentCard.hero.id);
+        const humanValue =
+          getStat(opponentCard.hero, quality) +
+          rafagaBonus(humanAbility, quality) +
+          anclaBonus(humanAbility) +
+          liderBonus(state.placements[human], slotIndex);
+        p = value > humanValue ? 1 : value === humanValue ? 0.5 : 0;
+      } else {
+        p = estimateWinProbability(value);
+      }
+      p = abilityWinProbability(ability, p, opponentCard);
+      p = clamp(p + noise[permutation[i]][slotIndex], 0.01, 0.99);
+      probabilities[slotIndex] = p;
       expectedWins += p;
+    }
+
+    // Un Sabotaje propio presiona los dos duelos que tocan al suyo.
+    const sabotageSlot = planSlots.find(
+      (slot, i) => abilityOf(planCards[permutation[i]].hero.id) === 'sabotaje',
+    );
+    if (sabotageSlot !== undefined) {
+      for (const slot of [sabotageSlot - 1, sabotageSlot + 1]) {
+        if (slot < 0 || slot >= probabilities.length) continue;
+        probabilities[slot] = clamp(probabilities[slot] + 0.07, 0, 0.99);
+        expectedWins += 0.07;
+      }
     }
 
     const combatProbability = probabilityAtLeast(probabilities, GAME.duelsToWinCombat);
@@ -158,13 +238,25 @@ export function chooseAiMove(
   for (let i = 0; i < count; i += 1) {
     const card = planCards[bestPermutation[i]];
     const slotIndex = planSlots[i];
-    const value = getStat(card.hero, state.qualities[slotIndex]);
+    const quality = state.qualities[slotIndex];
+    const ability = abilityOf(card.hero.id);
+    const value =
+      getStat(card.hero, quality) + rafagaBonus(ability, quality) + anclaBonus(ability);
     const opponentCard = state.placements[human][slotIndex];
     const guaranteed =
       opponentCard !== null &&
-      value > getStat(opponentCard.hero, state.qualities[slotIndex]);
+      value > getStat(opponentCard.hero, quality);
     const p = pairProbability(bestPermutation[i], slotIndex);
-    const moveScore = (guaranteed ? 2 : 0) + p + (value / GAME.maxStat) * 0.05;
+    // Sabotaje quiere un hueco interior y flojo; Líder, el centro.
+    const interior = slotIndex > 0 && slotIndex < GAME.duelCount - 1;
+    const placementScore =
+      ability === 'sabotaje'
+        ? (interior ? 0.1 : 0) + (1 - value / GAME.maxStat) * 0.1
+        : ability === 'lider' && interior
+          ? 0.08
+          : 0;
+    const moveScore =
+      (guaranteed ? 2 : 0) + p + (value / GAME.maxStat) * 0.05 + placementScore;
 
     if (moveScore > chosenScore) {
       chosenScore = moveScore;

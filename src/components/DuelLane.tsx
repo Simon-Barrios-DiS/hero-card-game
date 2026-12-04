@@ -13,6 +13,9 @@ import { colors, fonts, radii, shadows, withAlpha } from '../theme';
 import type { DuelResult, HandCard, Hero, QualityId } from '../game/types';
 import { QUALITY_BY_ID, SCORED_QUALITIES } from '../game/qualities';
 import { heroRarity } from '../game/rarity';
+import { abilityOf } from '../data/heroAbilities';
+import type { AbilityId } from '../game/abilities';
+import { AbilityBadge } from './ui/AbilityBadge';
 import { AppText } from './ui/AppText';
 import { HeroAvatar } from './ui/HeroAvatar';
 import { RARITY_COLORS, RarityBadge } from './ui/RarityBadge';
@@ -61,6 +64,16 @@ export function DuelLane({
       ? withAlpha(colors.accent, 0.65)
       : withAlpha(quality.color, 0.2);
 
+  const abilityNote =
+    result && revealed
+      ? [
+          result.playerAbilityNote,
+          result.opponentAbilityNote ? `Rival: ${result.opponentAbilityNote}` : null,
+        ]
+          .filter(Boolean)
+          .join(' · ')
+      : '';
+
   return (
     <Pressable
       accessibilityRole="button"
@@ -100,6 +113,8 @@ export function DuelLane({
             qualityId={qualityId}
             revealed={revealed}
             bonus={revealed ? result?.opponentBonus ?? 0 : 0}
+            ability={revealed ? result?.opponentAbility ?? null : null}
+            duelValue={revealed ? result?.opponentValue ?? null : null}
           />
         ) : (
           <EmptySlot label="RIVAL" color={quality.color} />
@@ -120,6 +135,8 @@ export function DuelLane({
             card={playerCard}
             qualityId={qualityId}
             bonus={revealed ? result?.playerBonus ?? 0 : 0}
+            ability={abilityOf(playerCard.hero.id)}
+            duelValue={revealed ? result?.playerValue ?? null : null}
           />
         ) : (
           <EmptySlot
@@ -133,25 +150,38 @@ export function DuelLane({
 
       <View style={styles.footer}>
         {result && revealed ? (
-          <View style={styles.resultRow}>
-            <MaterialCommunityIcons
-              name={
-                result.winner === 'player'
-                  ? 'check-circle'
+          <View style={styles.footerContent}>
+            <View style={styles.resultRow}>
+              <MaterialCommunityIcons
+                name={
+                  result.winner === 'player'
+                    ? 'check-circle'
+                    : result.winner === 'opponent'
+                      ? 'close-circle'
+                      : 'minus-circle'
+                }
+                size={10}
+                color={outcomeColor ?? colors.textMuted}
+              />
+              <AppText variant="label" size={8} color={outcomeColor ?? colors.textMuted}>
+                {result.winner === 'player'
+                  ? 'GANA'
                   : result.winner === 'opponent'
-                    ? 'close-circle'
-                    : 'minus-circle'
-              }
-              size={10}
-              color={outcomeColor ?? colors.textMuted}
-            />
-            <AppText variant="label" size={8} color={outcomeColor ?? colors.textMuted}>
-              {result.winner === 'player'
-                ? 'GANA'
-                : result.winner === 'opponent'
-                  ? 'PIERDE'
-                  : 'TABLAS'}
-            </AppText>
+                    ? 'PIERDE'
+                    : 'TABLAS'}
+              </AppText>
+            </View>
+            {abilityNote ? (
+              <AppText
+                variant="label"
+                size={6}
+                color={colors.textDim}
+                numberOfLines={1}
+                style={styles.abilityNote}
+              >
+                {abilityNote}
+              </AppText>
+            ) : null}
           </View>
         ) : playerCard ? (
           <AppText variant="label" size={8} color={colors.textDim}>
@@ -173,12 +203,16 @@ function OpponentCard({
   qualityId,
   revealed,
   bonus,
+  ability,
+  duelValue,
 }: {
   card: HandCard;
   qualityColor: string;
   qualityId: QualityId;
   revealed: boolean;
   bonus: number;
+  ability: AbilityId | null;
+  duelValue: number | null;
 }) {
   const [progress] = useState(() => new Animated.Value(revealed ? 1 : 0));
   const rarity = revealed ? heroRarity(card.hero) : null;
@@ -222,8 +256,14 @@ function OpponentCard({
 
       <Animated.View style={[StyleSheet.absoluteFill, { opacity: faceOpacity }]}>
         <HeroAvatar hero={card.hero} style={styles.face} borderRadius={7} initialsSize={22} />
-        <MiniStats hero={card.hero} qualityId={qualityId} bonus={bonus} />
+        <MiniStats
+          hero={card.hero}
+          qualityId={qualityId}
+          bonus={bonus}
+          duelValue={duelValue}
+        />
         {rarity ? <RarityBadge rarity={rarity} size="xs" style={styles.rarityBadge} /> : null}
+        {ability ? <AbilityBadge ability={ability} size="xs" style={styles.abilityBadge} /> : null}
         {bonus > 0 ? <BonusBadge bonus={bonus} /> : null}
       </Animated.View>
 
@@ -239,10 +279,14 @@ function PlayerCard({
   card,
   qualityId,
   bonus,
+  ability,
+  duelValue,
 }: {
   card: HandCard;
   qualityId: QualityId;
   bonus: number;
+  ability: AbilityId | null;
+  duelValue: number | null;
 }) {
   const [entry] = useState(() => new Animated.Value(0));
   const rarity = heroRarity(card.hero);
@@ -272,8 +316,14 @@ function PlayerCard({
       ]}
     >
       <HeroAvatar hero={card.hero} style={styles.face} borderRadius={7} initialsSize={22} />
-      <MiniStats hero={card.hero} qualityId={qualityId} bonus={bonus} />
+      <MiniStats
+        hero={card.hero}
+        qualityId={qualityId}
+        bonus={bonus}
+        duelValue={duelValue}
+      />
       {rarity ? <RarityBadge rarity={rarity} size="xs" style={styles.rarityBadge} /> : null}
+      {ability ? <AbilityBadge ability={ability} size="xs" style={styles.abilityBadge} /> : null}
       {bonus > 0 ? <BonusBadge bonus={bonus} /> : null}
     </Animated.View>
   );
@@ -287,15 +337,19 @@ function MiniStats({
   hero,
   qualityId,
   bonus = 0,
+  duelValue = null,
 }: {
   hero: Hero;
   qualityId: QualityId;
   bonus?: number;
+  /** Valor efectivo del duelo, ya con formación y habilidades. */
+  duelValue?: number | null;
 }) {
   return (
     <View style={styles.miniStats} pointerEvents="none">
       {SCORED_QUALITIES.map((quality) => {
         const active = quality.id === qualityId;
+        const value = active && duelValue !== null ? duelValue : hero.stats[quality.id] + bonus;
         return (
           <View
             key={quality.id}
@@ -318,7 +372,7 @@ function MiniStats({
               color={active ? quality.color : colors.text}
               style={styles.miniStatValue}
             >
-              {hero.stats[quality.id] + bonus}
+              {value}
             </AppText>
           </View>
         );
@@ -479,7 +533,7 @@ const styles = StyleSheet.create({
     fontSize: 7,
   },
   slotArea: {
-    height: 96,
+    height: 90,
     paddingHorizontal: 5,
     paddingTop: 4,
   },
@@ -496,9 +550,18 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(255,255,255,0.1)',
   },
   footer: {
-    height: 22,
+    height: 34,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  footerContent: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 1,
+    paddingHorizontal: 2,
+  },
+  abilityNote: {
+    letterSpacing: 0.1,
   },
   resultRow: {
     flexDirection: 'row',
@@ -517,9 +580,15 @@ const styles = StyleSheet.create({
     left: 3,
     zIndex: 5,
   },
-  bonusBadge: {
+  abilityBadge: {
     position: 'absolute',
     top: 3,
+    right: 3,
+    zIndex: 5,
+  },
+  bonusBadge: {
+    position: 'absolute',
+    bottom: 3,
     right: 3,
     zIndex: 5,
     flexDirection: 'row',

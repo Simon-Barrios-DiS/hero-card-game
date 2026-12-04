@@ -3,6 +3,7 @@ import { Animated, StyleSheet, View } from 'react-native';
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { colors, radii, spacing, withAlpha } from '../../theme';
 import { QUALITY_BY_ID } from '../../game/qualities';
+import { ABILITY_DEFINITIONS, type AbilityId } from '../../game/abilities';
 import type { DuelResult, PlayerId } from '../../game/types';
 import { AppText } from '../ui/AppText';
 import { Button } from '../ui/Button';
@@ -57,6 +58,28 @@ export function CombatSummary({
   const playerBonus = results[0]?.playerBonus ?? 0;
   const opponentBonus = results[0]?.opponentBonus ?? 0;
   const hasBonus = playerBonus > 0 || opponentBonus > 0;
+
+  // Una línea por habilidad que hizo algo, sin repetir la misma en 4 lanes.
+  const abilityEvents: {
+    key: string;
+    ability: AbilityId;
+    side: PlayerId;
+    text: string;
+  }[] = [];
+  const seenEvents = new Set<string>();
+  for (const result of results) {
+    const sides = [
+      ['player', result.playerAbility, result.playerAbilityNote],
+      ['opponent', result.opponentAbility, result.opponentAbilityNote],
+    ] as const;
+    for (const [side, ability, note] of sides) {
+      if (!ability || !note) continue;
+      const key = `${side}:${ability}:${note}`;
+      if (seenEvents.has(key)) continue;
+      seenEvents.add(key);
+      abilityEvents.push({ key, ability, side, text: note });
+    }
+  }
 
   return (
     <Animated.View
@@ -146,6 +169,35 @@ export function CombatSummary({
         </View>
       ) : null}
 
+      {abilityEvents.length > 0 ? (
+        <View style={styles.abilityList}>
+          {abilityEvents.map((event) => {
+            const definition = ABILITY_DEFINITIONS[event.ability];
+            return (
+              <View
+                key={event.key}
+                style={[
+                  styles.abilityRow,
+                  {
+                    borderColor: withAlpha(definition.color, 0.28),
+                    backgroundColor: withAlpha(definition.color, 0.07),
+                  },
+                ]}
+              >
+                <MaterialCommunityIcons
+                  name={definition.icon}
+                  size={11}
+                  color={definition.color}
+                />
+                <AppText variant="caption" size={10} color={definition.color}>
+                  {event.side === 'player' ? 'Tú' : 'Rival'} · {event.text}
+                </AppText>
+              </View>
+            );
+          })}
+        </View>
+      ) : null}
+
       {!matchOver ? (
         <Button
           label="Siguiente combate"
@@ -210,6 +262,19 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: withAlpha(colors.gold, 0.25),
     backgroundColor: withAlpha(colors.gold, 0.06),
+  },
+  abilityList: {
+    gap: 3,
+  },
+  abilityRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    alignSelf: 'flex-start',
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: radii.pill,
+    borderWidth: 1,
   },
   textBlock: {
     flex: 1,

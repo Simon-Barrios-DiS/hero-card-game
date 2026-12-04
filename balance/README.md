@@ -1,6 +1,8 @@
 # Balance de cartas
 
-Herramientas para evaluar y ajustar las 563 cartas sin perder el hilo. El libro no cambia el juego: es un taller de análisis y propuestas. Los cambios se aplican después, en lotes pequeños.
+Herramientas para evaluar y ajustar las 563 cartas sin perder el hilo. El libro es un taller de análisis; los cambios viven en dos capas de código (`balanceBaseline.ts` y `balanceOverrides.ts`) y se aplican al sembrar y al leer.
+
+El **pase de valores ya está aplicado** a todo el catálogo: las cinco cualidades están normalizadas a una escala común y cada carta pasó por las reglas de forma. La rareza está congelada para no romper las cuotas del mazo.
 
 ## Archivos
 
@@ -8,24 +10,28 @@ Herramientas para evaluar y ajustar las 563 cartas sin perder el hilo. El libro 
 |---|---|
 | `heroes-balance.xlsx` | Libro de trabajo con 9 hojas: Instrucciones, Cartas, Valores, Resumen, Formaciones, Mazos, Simulaciones, Cambios y una hoja oculta de datos. |
 | `cartas.csv` | La misma tabla de cartas en CSV (`;`, UTF-8 con BOM) para abrir en Excel, Sheets o analizarla con scripts. |
-| `valores-preview.csv` | Laboratorio de valores: stats actuales vs. propuestos, rol, cobertura, banderas y acción sugerida por carta. |
-| `../scripts/balance-export.ts` | Generador. Lee el catálogo del Worker y reescribe los tres archivos. |
-| `../scripts/balance-values.ts` | Lógica pura de normalización, roles y banderas (sin efectos sobre el juego). |
+| `valores-preview.csv` | Laboratorio de valores: actual → normalizado → final, rol en cada etapa, cobertura, banderas y acción sugerida por carta. |
+| `../scripts/balance-export.ts` | Generador del libro y los CSV. Lee el espejo público de Superhero API. |
+| `../scripts/balance-baseline.ts` | Genera `src/data/balanceBaseline.ts` (stats finales de las 563 cartas + IDs con rareza congelada). |
+| `../scripts/balance-values.ts` | Lógica pura de normalización, forma, roles y banderas. |
+| `../scripts/balance-check.ts` | Valida la línea base, los overrides y la rareza congelada. |
 
 ```bash
-npm run balance:export
-# contra el servidor local:
-# API_URL=http://localhost:8787 npm run balance:export
+npm run balance:baseline  # regenera la línea base desde el espejo
+npm run balance:export    # regenera el libro y los CSV
+npm run balance:check     # valida la capa de balance
 ```
 
-Regenerar **conserva** las evaluaciones, propuestas, notas, simulaciones y cambios: se leen del libro anterior por ID de carta. Aun así, guarda una copia antes de un cambio grande.
+Regenerar el libro **conserva** las evaluaciones, propuestas, notas, simulaciones y cambios: se leen del libro anterior por ID de carta. Aun así, guarda una copia antes de un cambio grande.
+
+> El catálogo del libro sale del espejo crudo (`akabab.github.io/superhero-api`), no del Worker ni de Postgres. Así el pase es determinista y no se realimenta de valores ya aplicados.
 
 ## Las hojas
 
 - **Instrucciones**: metodología, reglas del juego que afectan al balance y plan por fases.
-- **Cartas**: las 563 cartas ordenadas por media. Incluye percentil, z-score, estado y columnas editables (evaluación, decisión, prioridad, notas y valores propuestos).
-- **Valores**: propuesta base sin aplicar. Normaliza cada cualidad a media 52 / desviación 18, compara actual vs. propuesto y añade rol, total, pico, suelo, rango, cobertura, banderas y acción sugerida. Decisión y Notas son editables.
-- **Resumen**: indicadores, distribución por cualidad y rareza, grupos de formación, correlaciones, top/bottom y alertas.
+- **Cartas**: las 563 cartas con los stats finales. Incluye percentil, z-score, estado y columnas editables (evaluación, decisión, prioridad, notas y valores propuestos).
+- **Valores**: tres bloques por carta — **actual** (espejo), **normalizado** (z-score) y **final** (normalizado + forma). Muestra rol en cada etapa, total, pico, suelo, rango, cobertura, banderas y acción sugerida. Decisión y Notas son editables.
+- **Resumen**: indicadores, distribución por cualidad, rareza congelada, roles finales, grupos de formación, correlaciones, top/bottom y alertas.
 - **Formaciones**: cartas por grupo (editorial + alineación) y probabilidad de robar una mano de 5 del mismo grupo.
 - **Mazos**: laboratorio para pegar 30 nombres y validar medias, cuotas de rareza y formación.
 - **Simulaciones**: registro de corridas con la línea base ya cargada.
@@ -33,20 +39,94 @@ Regenerar **conserva** las evaluaciones, propuestas, notas, simulaciones y cambi
 
 ## Cómo leer una carta
 
-La **media** (INT, FUE, VEL, RES, CBT) define la rareza y es el número que se muestra, pero **no decide los duelos**. Cada duelo compara una sola cualidad. Por eso importan más:
+La **media** (INT, FUE, VEL, RES, CBT) es el número que se muestra y define la rareza congelada, pero **no decide los duelos**. Cada duelo compara una sola cualidad. Por eso importan más:
 
 - **Suma**: cuánto aporta al conjunto de 5 duelos.
 - **Rango** (máx − mín): cartas especialistas frente a cartas planas.
-- **Percentil / z-score**: posición real dentro del catálogo, no solo el número.
+- **Cobertura**: cuántas cualidades llegan a 70.
+- **Rol**: la forma de la carta en la escala común.
 - **Grupo**: si puede entrar en una formación.
 
-Ejemplo: dos cartas con media 70 no son equivalentes. `100/60/60/60/60` es una especialista que gana su duelo y pierde los otros; `70/70/70/70/70` es consistente. Ninguna es estrictamente mejor: depende de las cualidades que salgan y de cómo se coloque.
+Ejemplo: `84/83/96/48/58` es una Triple que cubre tres duelos y pierde dos; `68/68/68/68/68` sería una Equilibrada. Ninguna es estrictamente mejor: depende de las cualidades que salgan y de cómo se coloque.
 
-## Diagnóstico inicial (30 nov 2026)
+## El pase de valores (aplicado)
 
-Catálogo: **563 cartas**. Media global: **53,44**. Rareza actual: **6 SSR**, **42 SR**, **515 comunes**.
+### El problema
 
-### Cualidades
+Las cinco cualidades no estaban en la misma escala: INT media 64,5 y FUE media 41,9. Un 80 en INT y un 80 en FUE no valían lo mismo. Eso hacía que las habilidades planas (`-6`, `+10`) fueran más fuertes en unas cualidades que en otras y que la IA comparase peras con manzanas.
+
+### La normalización
+
+Un **z-score por cualidad**: cada valor se mide en desviaciones respecto a la media de su propia cualidad y se recoloca en una escala común de **media 52 y desviación 18**.
+
+| Cualidad | Media de entrada | Desv. de entrada | Media final | Desv. final |
+|---|---:|---:|---:|---:|
+| Inteligencia | 64,5 | 20,0 | 53,6 | 16,5 |
+| Fuerza | 41,9 | 33,2 | 53,1 | 18,1 |
+| Velocidad | 40,2 | 24,5 | 52,6 | 18,3 |
+| Resistencia | 59,0 | 30,1 | 52,6 | 17,4 |
+| Combate | 61,6 | 23,4 | 53,5 | 17,0 |
+
+La desviación final queda algo por debajo de 18 porque el pase de forma comprime los extremos (recorta cubretodos y sube suelos).
+
+### El pase de forma
+
+Después de normalizar, cada carta pasa por cuatro reglas en orden. Son deterministas y usan el ID de la carta como semilla para el jitter:
+
+1. **Cubretodo** (suelo ≥ 70): el suelo baja a 40-50 y el segundo más bajo a 52-60. Deja de cubrir las cinco cualidades.
+2. **Cobertura ≥ 4**: la cuarta cualidad se limita a 60 y la quinta a 55.
+3. **Pico < 65**: la cualidad más alta sube a 68-72 para dar un nicho.
+4. **Suelo jugable**: si el rango es ≥ 35, todo lo que quede por debajo de 25-30 sube a ese suelo. El pico no se toca.
+
+### Resultado
+
+| Métrica | Actual | Normalizado | Final |
+|---|---:|---:|---:|
+| Total p10 / p50 / p90 | 156 / 260 / 389 | 189 / 259 / 340 | 205 / 261 / 338 |
+| Total mínimo / máximo | 56 / 500 | 109 / 422 | 171 / 378 |
+| Media del catálogo | 53,44 | 52,02 | 53,08 |
+| 5 cualidades ≥ 75 | 25 | 4 | **0** |
+| Rango ≥ 50 | 354 | 57 | 51 |
+| Suelo < 25 | 302 | 67 | **0** |
+| Pico < 65 | 103 | 182 | **0** |
+| Cobertura ≥ 4 | 66 | 42 | **0** |
+| Total < 180 | 100 | 43 | 4 |
+| Alguna cualidad = 100 | 160 | 0 | 0 |
+| Alguna cualidad ≤ 5 | 10 | 13 | 0 |
+
+Las cuatro cartas que quedan por debajo de 180 de total (*Franklin Storm* 171, *Aquababy* 175, *Leech* 176, *Daphne Powell* 178) son candidatas naturales a habilidad: stats bajos a propósito, con una habilidad que las haga jugables.
+
+### Roles finales
+
+Cobertura = cualidades ≥ 70. La clasificación se evalúa en este orden:
+
+| Rol | Regla | Actual | Normalizado | Final |
+|---|---|---:|---:|---:|
+| Cubretodo | suelo ≥ 70 | 30 | 14 | 0 |
+| Cristal | pico ≥ 90 y suelo ≤ 20 | 74 | 5 | 0 |
+| Triple | cobertura ≥ 3 | 98 | 51 | 66 |
+| Dual | cobertura = 2 | 103 | 87 | 89 |
+| Especialista | rango ≥ 40 | 197 | 98 | 174 |
+| Versátil | cobertura = 1 y rango < 40 | 16 | 71 | 118 |
+| Equilibrado | rango ≤ 20 y suelo ≥ 40 | 3 | 29 | 18 |
+| Base | cobertura 0 y rango < 40 | 42 | 208 | 98 |
+
+### Rareza congelada
+
+El pase cambia las medias, así que recalcular la rareza con los umbrales 96/80 dejaría **0 SSR y 0 SR**. Para no romper las cuotas del mazo (1 SSR / 9 SR / 20 comunes), cada carta conserva la rareza que tenía antes:
+
+- **6 SSR**, **42 SR**, **515 comunes**.
+- Los IDs viven en `src/data/balanceBaseline.ts` (`FROZEN_SSR`, `FROZEN_SR`).
+- La app (`src/game/rarity.ts`) y el servidor (`server/src/lib/economy.ts`) consultan `src/data/balanceTiers.ts`.
+- Si algún día se vacían las listas, `HAS_FROZEN_RARITY` pasa a `false` y se vuelve a los umbrales por media.
+
+La rareza ya no es una consecuencia de la media: es una etiqueta de diseño que se decide aparte. Recalibrarla o desacoplarla es la fase 4.
+
+## Diagnóstico previo (30 nov 2026)
+
+Referencia de por qué se hizo el pase. Catálogo: **563 cartas**, media global **53,44**.
+
+### Cualidades de entrada
 
 | Cualidad | Media | Desv. típica | Lectura |
 |---|---:|---:|---|
@@ -58,15 +138,13 @@ Catálogo: **563 cartas**. Media global: **53,44**. Rareza actual: **6 SSR**, **
 
 Correlaciones destacadas: FUE–RES **0,68**, FUE–VEL **0,50**, VEL–RES **0,48**. Los perfiles “brutos” van juntos; INT y CBT son más independientes.
 
-Consecuencia: un duelo de INT o CBT lo gana casi cualquiera con una carta normal; un duelo de FUE o VEL separa mucho más. Además, la IA usa un punto medio fijo de **47** para estimar probabilidades, pero la media real va de **40,2** (VEL) a **64,5** (INT). Eso sesga sus decisiones según la cualidad que salga.
-
 ### Extremos
 
 - **6 SSR**, y dos son entidades cósmicas con todo a 100: *Man of Miracles* y *One-Above-All*. Los otros cuatro: *Beyonder* (97), *General Zod* (97), *Superboy-Prime* (96) y *Superman* (96).
-- **160 cartas (28,4%)** tienen al menos una cualidad en 100. El techo no es raro.
-- **16 cartas** tienen las cinco cualidades en 80 o más: perfiles planos y dominantes.
-- **30 cartas** son outliers (|z| ≥ 2).
-- **10 cartas** tienen alguna cualidad en 5 o menos.
+- **160 cartas (28,4%)** tenían al menos una cualidad en 100.
+- **16 cartas** tenían las cinco cualidades en 80 o más.
+- **30 cartas** eran outliers (|z| ≥ 2).
+- **10 cartas** tenían alguna cualidad en 5 o menos.
 - Suelo: *Agent Bob* (11), *Stormtrooper* (12), *Franklin Storm* (12), *Aquababy* (13), *Leech* (14).
 
 ### Formaciones
@@ -85,93 +163,68 @@ Consecuencia: un duelo de INT o CBT lo gana casi cualquiera con una carta normal
 
 Los grupos de héroes y villanos permiten planificar la formación. Los neutrales (6-12 cartas) no: con 12 cartas en un mazo de 30, la probabilidad de una mano de 5 del grupo es ~0,03% por combate. En la práctica, el +5 neutral casi nunca existe.
 
-## Pase de valores (propuesta, sin aplicar)
+## Estado y pendientes
 
-Las cinco cualidades no están en la misma escala: INT media 64,5 y FUE media 41,9. Un 80 en INT y un 80 en FUE no valen lo mismo. Eso hace que las habilidades planas (`-6`, `+10`) sean más fuertes en unas cualidades que en otras y que la IA compare peras con manzanas.
+### Hecho
 
-La propuesta es un **z-score por cualidad**: cada valor se mide en desviaciones respecto a la media de su propia cualidad y se recoloca en una escala común de **media 52 y desviación 18**. Es un pase mecánico y reversible, no un juicio carta por carta.
+- Escala común en las 563 cartas (media 52 / desviación 18).
+- Pase de forma: sin cubretodos, sin suelos por debajo de 25, sin picos por debajo de 65, cobertura máxima 3.
+- Rareza congelada y respetada por app y servidor.
+- IA con punto medio 52 (antes 47).
+- Libro regenerado con las tres etapas y hoja Resumen con roles finales.
 
-| Cualidad | Media actual | Desv. actual | Media propuesta | Desv. propuesta |
-|---|---:|---:|---:|---:|
-| Inteligencia | 64,5 | 20,0 | 52 | 18 |
-| Fuerza | 41,9 | 33,2 | 52 | 18 |
-| Velocidad | 40,2 | 24,5 | 52 | 18 |
-| Resistencia | 59,0 | 30,1 | 52 | 18 |
-| Combate | 61,6 | 23,4 | 52 | 18 |
+### Habilidades (siguiente fase)
 
-La **rareza queda congelada** durante el pase: cada carta conserva su tier actual para no romper las cuotas 1 SSR / 9 SR / 20 comunes. La rareza se revisa después, con los valores ya estables.
+Cinco habilidades iniciales en 12-20 cartas, no en todo el catálogo: **Sabotaje, Muro, Ráfaga, Líder y Ancla**. Cada habilidad se paga con stats según su fiabilidad:
 
-### Qué cambia
+| Tier | Coste en total | Cuándo |
+|---|---:|---|
+| Condicional | 10-15 | Depende de formación, posición o cualidad sorteada. |
+| Fiable | 20-30 | Se activa casi siempre. |
+| Gran giro | 35-45 | Cambia el resultado de un combate por sí sola. |
 
-| Métrica | Antes | Después |
-|---|---:|---:|
-| Total p10 / p50 / p90 | 156 / 260 / 389 | 189 / 259 / 340 |
-| Cartas con las 5 cualidades ≥ 75 | 25 | 4 |
-| Cartas con rango ≥ 50 | 354 | 57 |
-| Cartas que cambian | — | 563 |
+**Sabotaje** (única con números cerrados): resta **-6** a los otros cuatro duelos del rival, no puede ganar su propio duelo y no se acumula. Un `-10` se descartó por demasiado fuerte.
 
-La normalización **comprime la cola alta** (el p90 baja de 389 a 340) y **sube el suelo** de las cartas flojas. No crea especialistas por sí sola: revela que muchos "especialistas" actuales lo eran solo porque su pico estaba en una cualidad inflada (RES/INT).
+Orden de resolución previsto: stats base → formación → buffs propios → debuffs del rival → inmunidad → clamp 0-100 → comparar.
 
-### Roles
+Implementación prevista: mapa en código `src/data/heroAbilities.ts` indexado por ID, fusionado en `heroRowToApi`, sin migración de base de datos.
 
-Forma de la carta en la escala común:
+### Rareza
 
-| Rol | Regla | Antes | Después |
-|---|---|---:|---:|
-| Cubretodo | suelo ≥ 70 | 30 | 14 |
-| Cristal | pico ≥ 90 y suelo ≤ 20 | 74 | 5 |
-| Especialista | rango ≥ 40, pico ≥ 65 y cobertura ≤ 2 | 229 | 128 |
-| Dual | cobertura ≥ 2 | 108 | 101 |
-| Equilibrado | rango ≤ 20 y suelo ≥ 40 | 3 | 29 |
-| Híbrido | resto (forma intermedia) | 119 | 286 |
+Recalcular o desacoplar cuando los valores estén estables. La rareza no debe ser una consecuencia automática de la media.
 
-Cobertura = cuántas cualidades llegan a 70. Nivel (bajo/medio/alto) se calcula por suma: < 220, 220-339, ≥ 340.
+### Formaciones y economía
 
-La normalización **no arregla los cubretodos**: Man of Miracles y One-Above-All siguen con suelo 77. Para eso hace falta el lote manual.
-
-### Banderas y acciones
-
-- **Cubretodo** (suelo ≥ 70), **Dominante** (suelo ≥ 75), **Sin debilidad** (suelo 60-69), **Pico bajo** (pico < 55), **Techo 100**, **Suelo 0**, **Cobertura total**, **Plano** (rango ≤ 15).
-- **Acción**: recortar suelo, subir suelo, dar identidad, subir pico, convertir en soporte o mantener.
-
-Con la propuesta actual: 14 cubretodos, 61 especialistas con suelo < 30, 84 cartas con pico < 55 y 89 con total < 200. Ese es el primer lote real.
-
-## Plan de aplicación
-
-Decisiones tomadas: normalizar las cinco cualidades, congelar la rareza durante el pase y empezar las habilidades con 5 en 12-20 cartas.
-
-1. **Aplicar la escala común** (563 cartas) en `src/data/balanceOverrides.ts`. Es un cambio mecánico, no un juicio. Antes de aplicarlo, revisa la hoja **Valores** y marca las cartas que quieras ajustar a mano.
-2. **Lote 1 · cubretodos**: los 14 con suelo ≥ 70. Objetivo: 1-2 picos de 90-100 y una debilidad real de 40-50; nunca las cinco ≥ 75.
-3. **Lote 2 · especialistas**: los 61 con rango ≥ 40 y suelo < 30. Subir el suelo a 25-30 sin tocar el pico: siguen ganando su duelo, pero dejan de ser cartas muertas fuera de sitio.
-4. **Lote 3 · pico bajo**: las 84 con pico < 55. O se les da un pico de 80-90, o se convierten en soportes con habilidad y stats bajos a propósito.
-5. **Habilidades**: Sabotaje, Muro, Ráfaga, Líder y Ancla en 12-20 cartas. Cada habilidad se paga con stats (tier 1: 10-15 de total; tier 2: 20-30; tier 3: 35-45).
-6. **Rareza**: recalcular o desacoplar cuando los valores estén estables. La rareza no debe ser una consecuencia automática de la media.
+Decidir si el +5 de formación escala, y ajustar sobres, duplicados y recompensas. Los reembolsos actuales son SSR 10, SR 5, común 3.
 
 ## Flujo de trabajo
 
-1. Mira la hoja **Valores** y elige un lote de 5-10 cartas; revisa actual vs. propuesto, rol y acción.
-2. En **Valores** y **Cartas**, marca decisión y escribe el motivo. Ajusta los valores propuestos si el pase automático no basta.
+1. Mira la hoja **Valores** y elige un lote de 5-10 cartas; revisa actual → normalizado → final, rol y acción.
+2. En **Valores** y **Cartas**, marca decisión y escribe el motivo.
 3. Anota el cambio en **Cambios** (antes/después y simulación previa).
 4. Simula con el mismo escenario antes y después. Registra la corrida en **Simulaciones**.
-5. Aplica el lote en `src/data/balanceOverrides.ts`, vuelve a sembrar y despliega.
+5. Aplica el lote en `src/data/balanceOverrides.ts` (manda sobre la línea base), vuelve a sembrar y despliega.
 6. Repite. Si el winrate se sale de la banda, revierte el lote completo.
 
 Banda sana IA vs IA: **45-55%** de victorias. Fuera de **40-60%** hay un problema estructural, no una carta concreta.
 
 ### Fases
 
-- **Fase 0 · Instrumentar**: libro + línea base. Sin cambios.
-- **Fase 1 · Escala común**: normalizar las cinco cualidades a media 52 / desviación 18. Rareza congelada.
-- **Fase 2 · Lote 1**: cubretodos y especialistas extremos. Ajustes de forma.
+- **Fase 0 · Instrumentar**: libro + línea base. Hecho.
+- **Fase 1 · Escala común**: normalización a media 52 / desviación 18. Hecho.
+- **Fase 2 · Forma**: cubretodos, cobertura, nicho y suelo. Hecho.
 - **Fase 3 · Habilidades**: 5 habilidades en 12-20 cartas, pagadas con stats.
 - **Fase 4 · Rareza**: recalcular o desacoplar con valores estables.
 - **Fase 5 · Formaciones y economía**: decidir si el +5 escala y ajustar sobres y duplicados.
 
-## Sugerencias técnicas
+## Cómo se aplica técnicamente
 
-### 1. Capa de overrides (implementada)
+### Dos capas de override
 
-Los stats vienen de Superhero API y se siembran en Neon. Para que un ajuste de balance no se pierda al volver a sembrar, la fuente de verdad es `src/data/balanceOverrides.ts`:
+Los stats vienen de Superhero API y se siembran en Neon. Para que un ajuste no se pierda al volver a sembrar, la fuente de verdad es código:
+
+1. **`src/data/balanceBaseline.ts`** — generado por `npm run balance:baseline`. Contiene los stats finales de las 563 cartas. No se edita a mano.
+2. **`src/data/balanceOverrides.ts`** — ajustes manuales por carta. Manda sobre la línea base.
 
 ```ts
 // src/data/balanceOverrides.ts
@@ -190,35 +243,30 @@ Solo se escriben las cualidades que cambian; el resto se conserva. Los valores s
 Aplicar dos veces el mismo valor no cambia nada, así que la doble aplicación (servidor + app) es segura. Tras cambiar overrides:
 
 ```bash
-npm run balance:check  # valida IDs, cualidades y rangos 0-100
-npm run db:seed        # opcional: deja Postgres a juego (recomendado)
+npm run balance:check  # valida IDs, cualidades, rangos y rareza congelada
+npm run db:seed        # deja Postgres a juego
 npm run simulate       # comprueba el efecto en el motor
+STYLE=ai npm run simulate 300  # banda IA vs IA (debe quedar en 45-55%)
 npm run balance:export # regenera el libro con los valores vigentes
 ```
 
 Mientras no se despliegue el Worker, la app seguirá viendo los valores antiguos; el archivo es la fuente de verdad, pero hay que publicar para que llegue a producción.
 
-### 2. Calibrar la IA por cualidad
+## Sugerencias técnicas
 
-`estimateWinProbability` usa `(value - 47) / 16` para las cinco cualidades. Con las medias reales (INT 64,5; VEL 40,2) la IA sobreestima INT y subestima VEL. Opciones:
-
-- Usar media y desviación por cualidad del catálogo.
-- Normalizar cada stat a percentil antes de comparar.
-- O al menos, usar el midpoint real de cada cualidad.
-
-### 3. Bonus de formación
+### 1. Bonus de formación
 
 Un +5 fijo vale un 12,5% extra en una carta de 40 y solo un 5,5% en una de 90. Favorece a las cartas bajas y premia la homogeneidad. Alternativas: +5% del valor, o +4 fijo con tope. Medir con el laboratorio de mazos antes de cambiar.
 
-### 4. Rareza por percentil
+### 2. Rareza por percentil
 
 Los umbrales fijos (96/80) dan un SSR muy pequeño y dependiente del dataset. Una regla por percentil (top 1% SSR, siguiente 8% SR) se mantiene estable si el catálogo crece. Si se cambia, ajustar también los reembolsos por duplicado (SSR 10, SR 5, común 3).
 
-### 5. Simulación con catálogo completo
+### 3. Simulación con catálogo completo
 
 `npm run simulate` usa los 40 héroes semilla, no las 563 cartas. Para balance real conviene simular con el catálogo completo y comparar políticas de mazo: top-rated, aleatorio, equilibrado y formación. Así se ve si el problema es una carta o una estrategia.
 
-### 6. Guardia de regresión
+### 4. Guardia de regresión
 
 Guardar una captura de métricas por lote (`balance/snapshots/2026-12-01.json`) con media, outliers y winrate. Si un lote empeora la banda, se revierte sin discutir.
 
@@ -227,4 +275,5 @@ Guardar una captura de métricas por lote (`balance/snapshots/2026-12-01.json`) 
 - Los stats son editoriales (Superhero API), no están diseñados para este juego.
 - El libro conserva ediciones por ID, pero los registros de simulación/cambios tienen límite de filas (30 y 75).
 - Las fórmulas del laboratorio de mazos se calculan al abrir en Excel o Google Sheets; un visor básico puede mostrarlas vacías.
+- Si el `.xlsx` está abierto en Excel, el generador no puede reemplazarlo: escribe `heroes-balance.tmp.xlsx` y avisa.
 - El `.xlsx` es binario: cada regeneración produce un diff grande en git. Es normal.

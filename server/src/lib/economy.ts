@@ -1,4 +1,5 @@
 import type { HeroStatsJson } from '../db/schema';
+import { HAS_FROZEN_RARITY, frozenRarityOf } from '../../../src/data/balanceTiers';
 
 /** Reglas de economía que debe respetar el cliente. */
 export const STARTING_TOKENS = 50;
@@ -62,6 +63,7 @@ export function overallRating(hero: EconomyHero): number {
 }
 
 export function heroTier(hero: EconomyHero): DeckTier {
+  if (HAS_FROZEN_RARITY) return frozenRarityOf(hero.id) ?? 'regular';
   const rating = overallRating(hero);
   if (rating >= 96) return 'SSR';
   if (rating >= 80) return 'SR';

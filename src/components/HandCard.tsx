@@ -17,8 +17,10 @@ import {
 } from '../theme';
 import { overallRating, SCORED_QUALITIES } from '../game/qualities';
 import { heroRarity } from '../game/rarity';
+import { abilityOf } from '../data/heroAbilities';
 import type { HandCard as HandCardModel } from '../game/types';
 import { hapticSelect } from '../utils/feedback';
+import { AbilityBadge } from './ui/AbilityBadge';
 import { AppText } from './ui/AppText';
 import { HeroAvatar } from './ui/HeroAvatar';
 import { RARITY_COLORS, RarityBadge } from './ui/RarityBadge';
@@ -61,6 +63,7 @@ export function HandCard({
   const rating = overallRating(hero);
   const rarity = heroRarity(hero);
   const rarityColor = rarity ? RARITY_COLORS[rarity].color : null;
+  const ability = abilityOf(hero.id);
 
   const handlePress = () => {
     if (disabled || !onPress) return;
@@ -118,6 +121,7 @@ export function HandCard({
           <HeroAvatar hero={hero} style={styles.avatar} borderRadius={0} initialsSize={34} />
           <View style={styles.cardMarks}>
             {rarity ? <RarityBadge rarity={rarity} size="sm" /> : null}
+            {ability ? <AbilityBadge ability={ability} size="xs" /> : null}
             {selected ? (
               <View style={styles.selectedMark}>
                 <MaterialCommunityIcons name="check-bold" size={9} color={colors.bgDeep} />

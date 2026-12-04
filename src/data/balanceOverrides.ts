@@ -13,6 +13,12 @@
  * Aplicar dos veces el mismo override no cambia el resultado, así que la
  * doble aplicación (servidor + app) es segura.
  *
+ * Hay dos capas, en este orden:
+ *  1. `BALANCE_BASELINE`: el pase mecánico de las 563 cartas, generado por
+ *     `npm run balance:baseline`. No se edita a mano.
+ *  2. `BALANCE_OVERRIDES`: los ajustes manuales de esta carta. Manda sobre la
+ *     línea base.
+ *
  * Para cambiar una carta, añade su ID y solo las cualidades que cambian:
  *
  * ```ts
@@ -22,9 +28,10 @@
  * ```
  *
  * Los valores se redondean y se limitan a 0-100. Un override vacío (`{}`) es
- * válido pero no hace nada. Este archivo no debe importar nada: lo comparten
- * la app (Metro), el Worker (esbuild) y los scripts (tsx).
+ * válido pero no hace nada. Este archivo solo importa tipos y datos: lo
+ * comparten la app (Metro), el Worker (esbuild) y los scripts (tsx).
  */
+import { BALANCE_BASELINE } from './balanceBaseline';
 
 export type BalanceStatKey =
   | 'intelligence'
@@ -40,12 +47,12 @@ export type BalanceOverride = Partial<BalanceStats>;
 
 export type BalanceOverrides = Readonly<Record<number, BalanceOverride>>;
 
-/** Versión del conjunto de overrides. Súbela al aplicar un lote de balance. */
+/** Versión del conjunto de overrides manuales. Súbela al aplicar un lote. */
 export const BALANCE_OVERRIDES_VERSION = 1;
 
 /**
- * Overrides vigentes. Vacío a propósito: el primer lote se acuerda antes de
- * tocar stats. Las claves son el ID de la carta en el catálogo.
+ * Overrides manuales vigentes. Vacío hasta que un lote lo necesite: la línea
+ * base ya deja el catálogo en la escala común. Las claves son el ID de la carta.
  */
 export const BALANCE_OVERRIDES: BalanceOverrides = {};
 
@@ -95,48 +102,65 @@ export function applyStatsOverride<T extends OverridableHero>(
 }
 
 /**
- * Devuelve el héroe con los overrides vigentes aplicados. No muta la entrada
- * y, si no hay override (o no cambia nada), devuelve la misma referencia.
+ * Devuelve el héroe con la línea base y los overrides manuales aplicados. No
+ * muta la entrada y, si nada cambia, devuelve la misma referencia.
  */
 export function applyBalanceOverride<T extends OverridableHero>(hero: T): T {
-  return applyStatsOverride(hero, BALANCE_OVERRIDES[hero.id]);
-}
-
-/** Overrides de una carta, o null si no tiene ninguno. Útil para depurar. */
-export function balanceOverrideOf(heroId: number): BalanceOverride | null {
-  return BALANCE_OVERRIDES[heroId] ?? null;
+  const withBaseline = applyStatsOverride(hero, BALANCE_BASELINE[hero.id]);
+  return applyStatsOverride(withBaseline, BALANCE_OVERRIDES[hero.id]);
 }
 
 /**
- * Comprueba que los overrides tengan forma válida. Devuelve la lista de
- * problemas; vacía significa que todo está bien. Pensado para scripts y tests.
+ * Override efectivo de una carta (línea base + manual), o null si no tiene
+ * ninguno. Útil para depurar.
+ */
+export function balanceOverrideOf(heroId: number): BalanceOverride | null {
+  const baseline = BALANCE_BASELINE[heroId];
+  const manual = BALANCE_OVERRIDES[heroId];
+  if (!baseline && !manual) return null;
+  return { ...baseline, ...manual };
+}
+
+/**
+ * Comprueba que la línea base y los overrides manuales tengan forma válida.
+ * Devuelve la lista de problemas; vacía significa que todo está bien.
  */
 export function validateBalanceOverrides(): string[] {
+  return [
+    ...validateMap(BALANCE_BASELINE, 'línea base'),
+    ...validateMap(BALANCE_OVERRIDES, 'override manual'),
+  ];
+}
+
+function validateMap(
+  overrides: BalanceOverrides,
+  label: string,
+): string[] {
   const problems: string[] = [];
-  for (const [rawId, override] of Object.entries(BALANCE_OVERRIDES)) {
+  for (const [rawId, override] of Object.entries(overrides)) {
     const id = Number(rawId);
     if (!Number.isInteger(id) || id <= 0) {
-      problems.push(`ID inválido: ${rawId}`);
+      problems.push(`ID inválido en ${label}: ${rawId}`);
       continue;
     }
 
     const entries = Object.entries(override);
     if (entries.length === 0) {
-      problems.push(`La carta ${id} tiene un override vacío.`);
+      problems.push(`La carta ${id} tiene un ${label} vacío.`);
       continue;
     }
 
     for (const [key, value] of entries) {
       if (!STAT_KEYS.includes(key as BalanceStatKey)) {
-        problems.push(`La carta ${id} usa una cualidad desconocida: ${key}`);
+        problems.push(`La carta ${id} usa una cualidad desconocida en ${label}: ${key}`);
         continue;
       }
       if (typeof value !== 'number' || !Number.isFinite(value)) {
-        problems.push(`La carta ${id} tiene un valor no numérico en ${key}.`);
+        problems.push(`La carta ${id} tiene un valor no numérico en ${key} (${label}).`);
         continue;
       }
       if (value < 0 || value > 100) {
-        problems.push(`La carta ${id} tiene ${key}=${value}; debe estar en 0-100.`);
+        problems.push(`La carta ${id} tiene ${key}=${value}; debe estar en 0-100 (${label}).`);
       }
     }
   }

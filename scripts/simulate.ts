@@ -136,13 +136,15 @@ function simulateMatch(
 }
 
 const runs = Number(process.argv[2] ?? 250);
+const styleOverride =
+  process.env.STYLE === 'ai' || process.env.STYLE === 'random' ? process.env.STYLE : null;
 const results = { player: 0, opponent: 0, draw: 0 };
 const combatCounts: number[] = [];
 const duelTally: number[] = [];
 
 for (let i = 0; i < runs; i += 1) {
   const target = i % 2 === 0 ? GAME.quickMatchTarget : GAME.combatsToWinMatch;
-  const style = i % 3 === 0 ? 'random' : 'ai';
+  const style = styleOverride ?? (i % 3 === 0 ? 'random' : 'ai');
   try {
     const result = simulateMatch(target, 1000 + i, style);
     results[result.winner] += 1;
@@ -157,6 +159,9 @@ const average = (values: number[]) =>
   values.length ? values.reduce((sum, value) => sum + value, 0) / values.length : 0;
 
 console.log(`Partidas simuladas: ${runs}`);
+console.log(
+  `Estilo del jugador: ${styleOverride ?? 'mixto (1/3 aleatorio, 2/3 IA)'}`,
+);
 console.log(
   `Victorias: jugador ${results.player} · rival ${results.opponent} · empates ${results.draw}`,
 );
