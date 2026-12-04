@@ -13,6 +13,7 @@
     "lint": "expo lint",
     "typecheck": "tsc --noEmit",
     "simulate": "tsx scripts/simulate.ts",
+    "sim": "tsx scripts/simulator.ts",
     "balance:export": "tsx scripts/balance-export.ts",
     "balance:baseline": "tsx scripts/balance-baseline.ts",
     "balance:check": "tsx scripts/balance-check.ts",

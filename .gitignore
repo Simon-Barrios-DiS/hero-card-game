@@ -46,6 +46,9 @@ server/.wrangler/
 balance/*.tmp.xlsx
 balance/~$*.xlsx
 
+# simulator outputs
+balance/simulador/
+
 # generated native folders
 /ios
 /android

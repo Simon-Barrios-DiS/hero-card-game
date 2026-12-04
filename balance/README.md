@@ -15,6 +15,7 @@ El **pase de valores ya está aplicado** a todo el catálogo: las cinco cualidad
 | `../scripts/balance-baseline.ts` | Genera `src/data/balanceBaseline.ts` (stats finales de las 563 cartas + IDs con rareza congelada). |
 | `../scripts/balance-values.ts` | Lógica pura de normalización, forma, roles y banderas. |
 | `../scripts/balance-check.ts` | Valida la línea base, los overrides y la rareza congelada. |
+| `../scripts/simulator.ts` | Simulador rápido: presets de mazo, informe detallado y matriz de enfrentamientos. |
 
 ```bash
 npm run balance:baseline  # regenera la línea base desde el espejo
@@ -25,6 +26,29 @@ npm run balance:check     # valida la capa de balance
 Regenerar el libro **conserva** las evaluaciones, propuestas, notas, simulaciones y cambios: se leen del libro anterior por ID de carta. Aun así, guarda una copia antes de un cambio grande.
 
 > El catálogo del libro sale del espejo crudo (`akabab.github.io/superhero-api`), no del Worker ni de Postgres. Así el pase es determinista y no se realimenta de valores ya aplicados.
+
+## Simulador rápido
+
+`npm run sim` juega partidas con el motor y la IA reales usando el catálogo completo de `balance/cartas.csv`. Sirve para probar mazos y leer muchos aspectos sin abrir la app.
+
+```bash
+npm run sim                                  # abilities5 vs control, 200 partidas
+npm run sim -- --games 500 --seed 42         # más muestra; misma semilla = mismos resultados
+npm run sim -- --player control --opponent top
+npm run sim -- --player custom --player-ids 80,195,644,1,2
+npm run sim -- --compare --presets control,abilities5,top --compare-games 40
+npm run sim -- --help
+```
+
+Presets: `control` (mejor mazo legal sin habilidades), `abilities5` (una por familia), `abilities17` (todas, diagnóstico), `top` (mejores stats sin cuotas), `random` (legal al azar) y `custom` (IDs).
+
+Salida en `balance/simulador/` (ignorada por git):
+
+- `resultados.md`: winrate, combates, duelos, márgenes, cualidades, posiciones, habilidades, formación, cartas y composición de mazos.
+- `partidas.csv`, `cartas.csv`, `habilidades.csv`, `cualidades.csv`, `posiciones.csv`.
+- `matriz.md` y `matriz.csv` con `--compare`.
+
+El bloque `CONFIG` al inicio de `scripts/simulator.ts` fija los valores por defecto. Los CSV usan `;` y BOM para abrirlos en Excel/Sheets.
 
 ## Las hojas
 
