@@ -37,6 +37,9 @@ npm run sim -- --games 500 --seed 42         # más muestra; misma semilla = mis
 npm run sim -- --player control --opponent top
 npm run sim -- --player custom --player-ids 80,195,644,1,2
 npm run sim -- --compare --presets control,abilities5,top --compare-games 40
+npm run sim -- --types                       # activa la capa de tipos (±3, temática)
+npm run sim -- --types --type-bonus 2        # cambia la ventaja de tipo
+npm run sim -- --types-compare               # A/B: sin tipos / temático ±2,±3,±4 / aleatorio
 npm run sim -- --help
 ```
 
@@ -46,9 +49,32 @@ Salida en `balance/simulador/` (ignorada por git):
 
 - `resultados.md`: winrate, combates, duelos, márgenes, cualidades, posiciones, habilidades, formación, cartas y composición de mazos.
 - `partidas.csv`, `cartas.csv`, `habilidades.csv`, `cualidades.csv`, `posiciones.csv`.
+- `tipos.csv` y `tipos-ventaja.csv` con `--types`.
 - `matriz.md` y `matriz.csv` con `--compare`.
+- `tipos.md` y `tipos-comparacion.csv` con `--types-compare`.
 
 El bloque `CONFIG` al inicio de `scripts/simulator.ts` fija los valores por defecto. Los CSV usan `;` y BOM para abrirlos en Excel/Sheets.
+
+### Tipos temáticos (prototipo, apagado por defecto)
+
+Capa opcional de identidad estilo Pokémon. No sale de los stats: cada carta tiene un tipo y la tabla decide ventajas. Sin `--types` (o sin `typeRules` en `createMatch`) el motor se comporta exactamente como antes.
+
+Ciclo: **Cósmico → Divino → Mágico → Tecnología → Humano → Mutante → Cósmico**. Cada tipo gana a los dos siguientes y pierde contra los dos anteriores; el opuesto es neutral.
+
+| Tipo | Gana a | Pierde con |
+|---|---|---|
+| Cósmico | Divino, Mágico | Humano, Mutante |
+| Divino | Mágico, Tecnología | Cósmico, Mutante |
+| Mágico | Tecnología, Humano | Cósmico, Divino |
+| Tecnología | Humano, Mutante | Divino, Mágico |
+| Humano | Mutante, Cósmico | Mágico, Tecnología |
+| Mutante | Cósmico, Divino | Tecnología, Humano |
+
+La ventaja suma `bonus` (por defecto **3**) al valor del duelo y resta lo mismo al rival, después de las habilidades y antes del clamp 0-100. La IA solo la usa contra cartas rivales ya visibles.
+
+Asignación (`src/data/heroTypes.ts`): mapa manual para las cartas icónicas, heurística por nombre/ocupación/grupo/alias y `Humano` por defecto. `--type-assignment random` reparte tipos al azar con semilla y sirve de control en el A/B.
+
+`--types-compare` juega los mismos mazos y semillas en varios escenarios y escribe una tabla comparativa: sin tipos, temático con los bonus de `--type-bonuses` (por defecto `2,3,4`) y un control aleatorio con `--type-bonus`. Sirve para separar el efecto de la **tabla** del efecto de la **asignación**.
 
 ## Las hojas
 

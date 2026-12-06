@@ -41,6 +41,21 @@ import { mulberry32, sample, type Rng } from '../src/game/random';
 import { BALANCE_BASELINE } from '../src/data/balanceBaseline';
 import { frozenRarityOf } from '../src/data/balanceTiers';
 import { abilityOf } from '../src/data/heroAbilities';
+import {
+  HERO_TYPE_DEFINITIONS,
+  HERO_TYPE_IDS,
+  heroTypeInfo,
+  typeOf,
+  type HeroType,
+  type HeroTypeSource,
+  type TypeAssignmentMode,
+  type TypeAssignmentOptions,
+} from '../src/data/heroTypes';
+import {
+  typeAdvantage,
+  typeEdgeLabel,
+  type TypeRules,
+} from '../src/game/typeChart';
 import type {
   DuelWinner,
   Hero,
@@ -97,6 +112,14 @@ const CONFIG = {
   ] as Exclude<PresetName, 'custom'>[],
   /** Tope de partidas por celda en la matriz si no se pasa `--compare-games`. */
   compareGames: 60,
+  /** Capa de tipos: apagada por defecto para no cambiar el juego actual. */
+  types: false,
+  /** Puntos por ventaja de tipo. */
+  typeBonus: 3,
+  /** Asignación temática o aleatoria (control). */
+  typeAssignment: 'thematic' as TypeAssignmentMode,
+  /** Bonus que prueba el A/B de tipos. */
+  typeBonuses: [2, 3, 4],
 };
 
 // ---------------------------------------------------------------------------
@@ -117,6 +140,12 @@ interface CliOptions {
   out: string;
   playerIds: number[] | null;
   opponentIds: number[] | null;
+  types: boolean;
+  typeBonus: number;
+  typeAssignment: TypeAssignmentMode;
+  typeSeed: number | null;
+  typeBonuses: number[] | null;
+  typesCompare: boolean;
   help: boolean;
 }
 
@@ -149,6 +178,28 @@ function parseStyle(value: string): Style {
   return value;
 }
 
+function parseTypeAssignment(value: string): TypeAssignmentMode {
+  if (value !== 'thematic' && value !== 'random') {
+    throw new Error(`Asignación de tipos no válida: ${value}. Usa thematic o random.`);
+  }
+  return value;
+}
+
+function parseBonuses(value: string): number[] {
+  const bonuses = value
+    .split(',')
+    .map((part) => part.trim())
+    .filter(Boolean)
+    .map((part) => parseIntArg(part, '--type-bonuses'));
+  if (bonuses.length === 0) {
+    throw new Error('--type-bonuses necesita al menos un número.');
+  }
+  if (bonuses.some((bonus) => bonus < 0)) {
+    throw new Error('--type-bonuses no admite números negativos.');
+  }
+  return bonuses;
+}
+
 function isPresetName(value: string): value is PresetName {
   return (PRESET_NAMES as readonly string[]).includes(value);
 }
@@ -168,6 +219,12 @@ function parseCli(argv: string[]): CliOptions {
     out: CONFIG.outDir,
     playerIds: null,
     opponentIds: null,
+    types: CONFIG.types,
+    typeBonus: CONFIG.typeBonus,
+    typeAssignment: CONFIG.typeAssignment,
+    typeSeed: null,
+    typeBonuses: null,
+    typesCompare: false,
     help: false,
   };
   const positional: string[] = [];
@@ -249,6 +306,31 @@ function parseCli(argv: string[]): CliOptions {
       case 'opponent-ids':
         options.opponentIds = parseIds(value());
         break;
+      case 'types':
+        options.types = true;
+        break;
+      case 'no-types':
+        options.types = false;
+        break;
+      case 'type-bonus':
+        options.typeBonus = parseIntArg(value(), '--type-bonus');
+        options.types = true;
+        break;
+      case 'type-assignment':
+        options.typeAssignment = parseTypeAssignment(value());
+        options.types = true;
+        break;
+      case 'type-seed':
+        options.typeSeed = parseIntArg(value(), '--type-seed');
+        options.types = true;
+        break;
+      case 'type-bonuses':
+        options.typeBonuses = parseBonuses(value());
+        break;
+      case 'types-compare':
+      case 'ab-types':
+        options.typesCompare = true;
+        break;
       default:
         throw new Error(`Opción desconocida: --${name}. Usa --help.`);
     }
@@ -273,6 +355,8 @@ Uso:
   npm run sim -- --player abilities5 --opponent control
   npm run sim -- --player custom --player-ids 1,2,3,4,5
   npm run sim -- --compare --presets control,abilities5,top
+  npm run sim -- --types
+  npm run sim -- --types-compare
 
 Opciones:
   --games N            Partidas (en --compare, partidas por celda). Defecto: ${CONFIG.games}.
@@ -290,13 +374,31 @@ Opciones:
   --compare            Matriz de enfrentamientos entre presets.
   --presets A,B,C      Presets de la matriz. Defecto: ${CONFIG.comparePresets.join(',')}.
   --compare-games N    Partidas por celda. Defecto: min(--games, ${CONFIG.compareGames}).
+  --types              Activa la capa de tipos (temática, ±${CONFIG.typeBonus}).
+  --no-types           La desactiva (por defecto).
+  --type-bonus N       Puntos por ventaja. Implica --types. Defecto: ${CONFIG.typeBonus}.
+  --type-assignment M  thematic | random. Defecto: ${CONFIG.typeAssignment}.
+  --type-seed N        Semilla de la asignación aleatoria. Defecto: --seed.
+  --type-bonuses A,B   Bonus del A/B. Defecto: ${CONFIG.typeBonuses.join(',')}.
+  --types-compare      A/B sin tipos / temático / aleatorio (control).
   --out RUTA           Carpeta de salida. Defecto: ${CONFIG.outDir}.
   --help               Esta ayuda.
 
 Salida:
   resultados.md, partidas.csv, cartas.csv, habilidades.csv, cualidades.csv,
-  posiciones.csv (modo normal) y matriz.md, matriz.csv (modo --compare).
+  posiciones.csv (modo normal), tipos.csv y tipos-ventaja.csv (con --types),
+  matriz.md y matriz.csv (modo --compare), tipos.md y tipos-comparacion.csv
+  (modo --types-compare).
 `);
+}
+
+function typeRulesOf(options: CliOptions): TypeRules | null {
+  if (!options.types) return null;
+  return {
+    bonus: options.typeBonus,
+    mode: options.typeAssignment,
+    seed: options.typeSeed ?? options.seed,
+  };
 }
 
 // ---------------------------------------------------------------------------
@@ -530,6 +632,7 @@ function playMatch(
     seed: number;
     playerStyle: Style;
     opponentStyle: Style;
+    typeRules: TypeRules | null;
   },
 ): MatchState {
   const rng = mulberry32(options.seed);
@@ -538,6 +641,7 @@ function playMatch(
     opponentDeck: opponentDeck.map((card) => card.hero),
     target: options.target,
     rng,
+    typeRules: options.typeRules,
   });
 
   let guard = 0;
@@ -595,6 +699,8 @@ interface CardStats extends DuelTally {
   name: string;
   rarity: Rarity;
   ability: AbilityId | null;
+  type: HeroType;
+  typeSource: HeroTypeSource;
   diffSum: number;
 }
 
@@ -634,6 +740,12 @@ interface Aggregate {
   slot: Map<number, DuelTally>;
   ability: Map<AbilityId, AbilityStats>;
   card: Map<string, CardStats>;
+  typeMatchup: Map<string, DuelTally>;
+  typeEdge: {
+    advantage: DuelTally;
+    disadvantage: DuelTally;
+    neutral: DuelTally;
+  };
   formation: {
     player: DuelTally;
     opponent: DuelTally;
@@ -708,6 +820,12 @@ function createAggregate(): Aggregate {
     slot,
     ability,
     card: new Map(),
+    typeMatchup: new Map(),
+    typeEdge: {
+      advantage: emptyTally(),
+      disadvantage: emptyTally(),
+      neutral: emptyTally(),
+    },
     formation: {
       player: emptyTally(),
       opponent: emptyTally(),
@@ -782,9 +900,11 @@ function recordCard(
     winner: DuelWinner;
   },
   side: PlayerId,
+  typeRules: TypeRules | null,
 ): void {
   const hero = side === 'player' ? result.playerCard.hero : result.opponentCard.hero;
   const key = `${side}:${hero.id}`;
+  const typeInfo = heroTypeInfo(hero, typeRules ?? undefined);
   const stats = aggregate.card.get(key) ?? {
     ...emptyTally(),
     side,
@@ -792,6 +912,8 @@ function recordCard(
     name: hero.name,
     rarity: frozenRarityOf(hero.id) ?? 'common',
     ability: abilityOf(hero.id),
+    type: typeInfo.type,
+    typeSource: typeInfo.source,
     diffSum: 0,
   };
   addOutcome(stats, result.winner, side);
@@ -891,9 +1013,27 @@ function recordMatch(
         if (stats) addOutcome(stats.opponent, result.winner, 'opponent');
       }
 
+      if (state.typeRules) {
+        const playerType = typeOf(result.playerCard.hero, state.typeRules);
+        const opponentType = typeOf(result.opponentCard.hero, state.typeRules);
+        const key = `${playerType}|${opponentType}`;
+        const tally = aggregate.typeMatchup.get(key) ?? emptyTally();
+        addOutcome(tally, result.winner, 'player');
+        aggregate.typeMatchup.set(key, tally);
+
+        const advantage = typeAdvantage(playerType, opponentType);
+        const bucket =
+          advantage > 0
+            ? aggregate.typeEdge.advantage
+            : advantage < 0
+              ? aggregate.typeEdge.disadvantage
+              : aggregate.typeEdge.neutral;
+        addOutcome(bucket, result.winner, 'player');
+      }
+
       recordNotes(aggregate, result);
-      recordCard(aggregate, result, 'player');
-      recordCard(aggregate, result, 'opponent');
+      recordCard(aggregate, result, 'player', state.typeRules);
+      recordCard(aggregate, result, 'opponent', state.typeRules);
     }
   }
 
@@ -923,6 +1063,8 @@ interface DeckSummary {
   rarity: Record<Rarity, number>;
   abilities: Record<AbilityId, number>;
   stats: Record<QualityId, number>;
+  types: Record<HeroType, number>;
+  typeSources: Record<HeroTypeSource, number>;
   power: number;
   groups: { label: string; count: number; chance: number }[];
   formationChance: number;
@@ -959,11 +1101,24 @@ function alignmentLabel(alignment: string): string {
   return 'Neutral';
 }
 
-function summarizeDeck(name: string, cards: CatalogCard[]): DeckSummary {
+function summarizeDeck(
+  name: string,
+  cards: CatalogCard[],
+  typeOptions?: TypeAssignmentOptions,
+): DeckSummary {
   const rarity: Record<Rarity, number> = { SSR: 0, SR: 0, common: 0 };
   const abilities = emptyAbilityCounts();
   const stats = {} as Record<QualityId, number>;
   for (const quality of ACTIVE_QUALITIES) stats[quality] = 0;
+
+  const types = {} as Record<HeroType, number>;
+  for (const type of HERO_TYPE_IDS) types[type] = 0;
+  const typeSources: Record<HeroTypeSource, number> = {
+    manual: 0,
+    heuristic: 0,
+    default: 0,
+    random: 0,
+  };
 
   let power = 0;
   const groups = new Map<string, number>();
@@ -975,6 +1130,10 @@ function summarizeDeck(name: string, cards: CatalogCard[]): DeckSummary {
       stats[quality] += getStat(card.hero, quality);
     }
     power += card.power;
+
+    const typeInfo = heroTypeInfo(card.hero, typeOptions);
+    types[typeInfo.type] += 1;
+    typeSources[typeInfo.source] += 1;
 
     const label = `${originOf(card.hero)} · ${alignmentLabel(card.hero.alignment)}`;
     groups.set(label, (groups.get(label) ?? 0) + 1);
@@ -999,6 +1158,8 @@ function summarizeDeck(name: string, cards: CatalogCard[]): DeckSummary {
     rarity,
     abilities,
     stats,
+    types,
+    typeSources,
     power: size > 0 ? power / size : 0,
     groups: groupRows,
     formationChance: groupRows.reduce((sum, group) => sum + group.chance, 0),
@@ -1056,7 +1217,30 @@ function distributionText(
     .join(' · ');
 }
 
-function deckReport(summary: DeckSummary): string {
+function typeDistributionText(summary: DeckSummary): string {
+  return (
+    HERO_TYPE_IDS.filter((type) => summary.types[type] > 0)
+      .map((type) => `${HERO_TYPE_DEFINITIONS[type].name} ${summary.types[type]}`)
+      .join(' · ') || 'sin datos'
+  );
+}
+
+function typeSourceText(summary: DeckSummary): string {
+  const labels: [HeroTypeSource, string][] = [
+    ['manual', 'manual'],
+    ['heuristic', 'heurística'],
+    ['default', 'defecto'],
+    ['random', 'aleatoria'],
+  ];
+  return (
+    labels
+      .filter(([source]) => summary.typeSources[source] > 0)
+      .map(([source, label]) => `${label} ${summary.typeSources[source]}`)
+      .join(' · ') || 'sin datos'
+  );
+}
+
+function deckReport(summary: DeckSummary, showTypes = false): string {
   const abilityText =
     ABILITY_IDS.filter((ability) => summary.abilities[ability] > 0)
       .map(
@@ -1078,7 +1262,7 @@ function deckReport(summary: DeckSummary): string {
       .map((group) => `${group.label} ${group.count} (${pct(group.chance)})`)
       .join(' · ') || 'ninguno con 5+ cartas';
 
-  return [
+  const lines = [
     `### ${summary.name}`,
     '',
     `- **Cartas:** ${summary.size} · **Rareza:** ${summary.rarity.SSR} SSR / ${summary.rarity.SR} SR / ${summary.rarity.common} comunes`,
@@ -1087,8 +1271,13 @@ function deckReport(summary: DeckSummary): string {
     `- **Poder medio:** ${num(summary.power, 1)}`,
     `- **Grupos con formación (5+):** ${groups}`,
     `- **Prob. de formación por combate:** ${pct(summary.formationChance)}`,
-    '',
-  ].join('\n');
+  ];
+  if (showTypes) {
+    lines.push(`- **Tipos:** ${typeDistributionText(summary)}`);
+    lines.push(`- **Origen de tipos:** ${typeSourceText(summary)}`);
+  }
+  lines.push('');
+  return lines.join('\n');
 }
 
 interface SingleReportArgs {
@@ -1098,10 +1287,11 @@ interface SingleReportArgs {
   playerSummary: DeckSummary;
   opponentSummary: DeckSummary;
   aggregate: Aggregate;
+  typeRules: TypeRules | null;
 }
 
 function buildSingleReport(args: SingleReportArgs): string {
-  const { options, aggregate, playerDeck, opponentDeck } = args;
+  const { options, aggregate, playerDeck, opponentDeck, typeRules } = args;
   const matches = aggregate.matches;
   const wr = winrate(aggregate);
   const duelDecisive = aggregate.playerDuelWins + aggregate.opponentDuelWins;
@@ -1140,6 +1330,11 @@ function buildSingleReport(args: SingleReportArgs): string {
   lines.push(
     `- **Enfrentamiento:** ${options.player} vs ${options.opponent}${mirror ? ' · espejo' : ''}`,
   );
+  if (typeRules) {
+    lines.push(
+      `- **Tipos:** ${typeRules.mode === 'random' ? 'asignación aleatoria (control)' : 'asignación temática'} · ventaja ±${typeRules.bonus} · semilla de tipos ${typeRules.seed ?? 0}`,
+    );
+  }
   lines.push('');
   lines.push('| Métrica | Valor |');
   lines.push('|---|---:|');
@@ -1248,12 +1443,51 @@ function buildSingleReport(args: SingleReportArgs): string {
   }
   lines.push('');
 
+  if (typeRules) {
+    lines.push('## Tipos');
+    lines.push('');
+    lines.push('| Situación de tipo | Duelos | V-D-E | WR jugador | Empates |');
+    lines.push('|---|---:|---:|---:|---:|');
+    const edgeRows: [string, DuelTally][] = [
+      ['Jugador con ventaja', aggregate.typeEdge.advantage],
+      ['Neutral', aggregate.typeEdge.neutral],
+      ['Jugador con desventaja', aggregate.typeEdge.disadvantage],
+    ];
+    for (const [label, tally] of edgeRows) {
+      lines.push(
+        `| ${label} | ${tally.appearances} | ${tallyText(tally)} | ${pct(rate(tally.wins, tally.appearances))} | ${pct(rate(tally.draws, tally.appearances))} |`,
+      );
+    }
+    lines.push('');
+    lines.push('### Matriz por tipo');
+    lines.push('');
+    lines.push(
+      `| Jugador \\ Rival | ${HERO_TYPE_IDS.map((type) => HERO_TYPE_DEFINITIONS[type].name).join(' | ')} |`,
+    );
+    lines.push(`|---|${HERO_TYPE_IDS.map(() => '---:').join('|')}|`);
+    for (const playerType of HERO_TYPE_IDS) {
+      const cells = HERO_TYPE_IDS.map((opponentType) => {
+        const tally = aggregate.typeMatchup.get(`${playerType}|${opponentType}`);
+        if (!tally || tally.appearances === 0) return '—';
+        return `${pct(rate(tally.wins, tally.appearances))} (${tally.appearances})`;
+      });
+      lines.push(
+        `| **${HERO_TYPE_DEFINITIONS[playerType].name}** | ${cells.join(' | ')} |`,
+      );
+    }
+    lines.push('');
+    lines.push(
+      '> Cada celda es el winrate del jugador y, entre paréntesis, los duelos entre esos dos tipos. `—` significa que no se cruzaron.',
+    );
+    lines.push('');
+  }
+
   lines.push('## Cartas del jugador');
   lines.push('');
   lines.push(
-    '| Carta | Rareza | Habilidad | Duelos | V-D-E | WR | Dif. media (a favor) |',
+    '| Carta | Tipo | Rareza | Habilidad | Duelos | V-D-E | WR | Dif. media (a favor) |',
   );
-  lines.push('|---|---|---|---:|---:|---:|---:|');
+  lines.push('|---|---|---|---|---:|---:|---:|---:|');
   const playerCards = [...aggregate.card.values()]
     .filter((card) => card.side === 'player')
     .sort(
@@ -1262,7 +1496,7 @@ function buildSingleReport(args: SingleReportArgs): string {
     );
   for (const card of playerCards.slice(0, 12)) {
     lines.push(
-      `| ${card.name} | ${card.rarity} | ${card.ability ? ABILITY_DEFINITIONS[card.ability].name : '—'} | ${card.appearances} | ${tallyText(card)} | ${pct(cardWinrate(card))} | ${signed(cardDiff(card))} |`,
+      `| ${card.name} | ${HERO_TYPE_DEFINITIONS[card.type].name} | ${card.rarity} | ${card.ability ? ABILITY_DEFINITIONS[card.ability].name : '—'} | ${card.appearances} | ${tallyText(card)} | ${pct(cardWinrate(card))} | ${signed(cardDiff(card))} |`,
     );
   }
   lines.push('');
@@ -1290,8 +1524,8 @@ function buildSingleReport(args: SingleReportArgs): string {
 
   lines.push('## Mazos');
   lines.push('');
-  lines.push(deckReport(args.playerSummary));
-  lines.push(deckReport(args.opponentSummary));
+  lines.push(deckReport(args.playerSummary, Boolean(typeRules)));
+  lines.push(deckReport(args.opponentSummary, Boolean(typeRules)));
 
   lines.push('## Lectura');
   lines.push('');
@@ -1339,6 +1573,11 @@ function buildSingleReport(args: SingleReportArgs): string {
   lines.push(
     `- \`resultados.md\` — este informe.\n- \`partidas.csv\` — una fila por partida.\n- \`cartas.csv\` — rendimiento por carta y lado.\n- \`habilidades.csv\` — apariciones, notas y winrate por habilidad.\n- \`cualidades.csv\` — rendimiento por cualidad.\n- \`posiciones.csv\` — rendimiento por hueco.`,
   );
+  if (typeRules) {
+    lines.push(
+      '- `tipos.csv` — matriz de duelos por tipo.\n- `tipos-ventaja.csv` — rendimiento cuando el jugador tiene ventaja, desventaja o está neutral.',
+    );
+  }
   lines.push('');
 
   return lines.join('\n');
@@ -1356,10 +1595,11 @@ interface CompareReportArgs {
   perCell: number;
   cells: CompareCell[];
   summaries: Map<PresetName, DeckSummary>;
+  typeRules: TypeRules | null;
 }
 
 function buildCompareReport(args: CompareReportArgs): string {
-  const { options, presets, perCell, cells, summaries } = args;
+  const { options, presets, perCell, cells, summaries, typeRules } = args;
   const byPair = new Map<string, CompareCell>();
   for (const cell of cells) byPair.set(`${cell.player}|${cell.opponent}`, cell);
 
@@ -1372,6 +1612,11 @@ function buildCompareReport(args: CompareReportArgs): string {
   lines.push(
     `- **Partidas por celda:** ${perCell} · **Objetivo:** ${options.target} combates · **Estilos:** jugador ${options.playerStyle} / rival ${options.opponentStyle}`,
   );
+  if (typeRules) {
+    lines.push(
+      `- **Tipos:** ${typeRules.mode === 'random' ? 'asignación aleatoria' : 'asignación temática'} · ventaja ±${typeRules.bonus} · semilla ${typeRules.seed ?? 0}`,
+    );
+  }
   lines.push('- **Filas:** mazo del jugador. **Columnas:** mazo del rival. **Valor:** winrate del jugador.');
   lines.push('');
 
@@ -1397,6 +1642,17 @@ function buildCompareReport(args: CompareReportArgs): string {
     );
   }
   lines.push('');
+
+  if (typeRules) {
+    lines.push('## Tipos de los mazos');
+    lines.push('');
+    for (const preset of presets) {
+      const summary = summaries.get(preset);
+      if (!summary) continue;
+      lines.push(`- **${preset}:** ${typeDistributionText(summary)} · ${typeSourceText(summary)}`);
+    }
+    lines.push('');
+  }
 
   lines.push('## Matriz de winrate');
   lines.push('');
@@ -1478,6 +1734,8 @@ function writeCsv(
 }
 
 function writeSingleMode(options: CliOptions): void {
+  const typeRules = typeRulesOf(options);
+  const typeOptions = typeRules ?? undefined;
   const playerDeck = buildDeck(
     options.player,
     options.playerIds,
@@ -1488,8 +1746,8 @@ function writeSingleMode(options: CliOptions): void {
     options.opponentIds,
     mulberry32(options.seed ^ hashString(`opponent:${options.opponent}`)),
   );
-  const playerSummary = summarizeDeck(options.player, playerDeck);
-  const opponentSummary = summarizeDeck(options.opponent, opponentDeck);
+  const playerSummary = summarizeDeck(options.player, playerDeck, typeOptions);
+  const opponentSummary = summarizeDeck(options.opponent, opponentDeck, typeOptions);
   const aggregate = createAggregate();
 
   for (let index = 0; index < options.games; index += 1) {
@@ -1499,6 +1757,7 @@ function writeSingleMode(options: CliOptions): void {
       seed,
       playerStyle: options.playerStyle,
       opponentStyle: options.opponentStyle,
+      typeRules,
     });
     recordMatch(aggregate, state, index + 1, seed);
   }
@@ -1514,6 +1773,7 @@ function writeSingleMode(options: CliOptions): void {
       playerSummary,
       opponentSummary,
       aggregate,
+      typeRules,
     }),
     'utf8',
   );
@@ -1561,6 +1821,7 @@ function writeSingleMode(options: CliOptions): void {
       card.side,
       card.id,
       card.name,
+      HERO_TYPE_DEFINITIONS[card.type].name,
       card.rarity,
       card.ability ? ABILITY_DEFINITIONS[card.ability].name : '',
       card.appearances,
@@ -1576,6 +1837,7 @@ function writeSingleMode(options: CliOptions): void {
       'Lado',
       'ID',
       'Nombre',
+      'Tipo',
       'Rareza',
       'Habilidad',
       'Duelos',
@@ -1683,6 +1945,58 @@ function writeSingleMode(options: CliOptions): void {
     slotRows,
   );
 
+  if (typeRules) {
+    const typeRows: (string | number)[][] = [];
+    for (const playerType of HERO_TYPE_IDS) {
+      for (const opponentType of HERO_TYPE_IDS) {
+        const tally = aggregate.typeMatchup.get(`${playerType}|${opponentType}`);
+        if (!tally || tally.appearances === 0) continue;
+        typeRows.push([
+          HERO_TYPE_DEFINITIONS[playerType].name,
+          HERO_TYPE_DEFINITIONS[opponentType].name,
+          typeEdgeLabel(typeAdvantage(playerType, opponentType)),
+          tally.appearances,
+          tally.wins,
+          tally.losses,
+          tally.draws,
+          num(rate(tally.wins, tally.appearances), 1),
+        ]);
+      }
+    }
+    writeCsv(
+      join(options.out, 'tipos.csv'),
+      [
+        'Tipo jugador',
+        'Tipo rival',
+        'Ventaja',
+        'Duelos',
+        'Victorias',
+        'Derrotas',
+        'Empates',
+        'Winrate jugador',
+      ],
+      typeRows,
+    );
+
+    const edgeRows: [string, DuelTally][] = [
+      ['Ventaja', aggregate.typeEdge.advantage],
+      ['Neutral', aggregate.typeEdge.neutral],
+      ['Desventaja', aggregate.typeEdge.disadvantage],
+    ];
+    writeCsv(
+      join(options.out, 'tipos-ventaja.csv'),
+      ['Situación', 'Duelos', 'Victorias', 'Derrotas', 'Empates', 'Winrate jugador'],
+      edgeRows.map(([label, tally]) => [
+        label,
+        tally.appearances,
+        tally.wins,
+        tally.losses,
+        tally.draws,
+        num(rate(tally.wins, tally.appearances), 1),
+      ]),
+    );
+  }
+
   const wr = winrate(aggregate);
   const avgCombats =
     aggregate.matches > 0 ? aggregate.combats / aggregate.matches : 0;
@@ -1692,11 +2006,16 @@ function writeSingleMode(options: CliOptions): void {
   console.log(
     `Jugador ${options.player} vs ${options.opponent} · estilos ${options.playerStyle}/${options.opponentStyle}`,
   );
+  if (typeRules) {
+    console.log(
+      `Tipos: ${typeRules.mode === 'random' ? 'aleatorios' : 'temáticos'} ±${typeRules.bonus} · semilla ${typeRules.seed ?? 0}`,
+    );
+  }
   console.log(
     `Resultado: ${aggregate.playerWins}-${aggregate.opponentWins}-${aggregate.draws} · WR ${pct(wr)}`,
   );
   console.log(
-    `Combates/partida ${num(avgCombats)} · WR combate ${pct(rate(aggregate.playerCombatWins, aggregate.combats))} · WR duelo ${pct(rate(aggregate.playerDuelWins, aggregate.duels))}`,
+    `Combates/partida ${num(avgCombats)} · WR combate bruto ${pct(rate(aggregate.playerCombatWins, aggregate.combats))} · WR duelo ${pct(rate(aggregate.playerDuelWins, aggregate.duels))}`,
   );
   console.log(`Informe: ${reportPath}`);
 }
@@ -1722,6 +2041,8 @@ function writeCompareMode(options: CliOptions): void {
     throw new Error('--compare-games debe ser al menos 1.');
   }
 
+  const typeRules = typeRulesOf(options);
+  const typeOptions = typeRules ?? undefined;
   const decks = new Map<Exclude<PresetName, 'custom'>, CatalogCard[]>();
   const summaries = new Map<PresetName, DeckSummary>();
   for (const preset of presets) {
@@ -1729,7 +2050,7 @@ function writeCompareMode(options: CliOptions): void {
       buildPreset(preset, mulberry32(options.seed ^ hashString(preset))),
     );
     decks.set(preset, deck);
-    summaries.set(preset, summarizeDeck(preset, deck));
+    summaries.set(preset, summarizeDeck(preset, deck, typeOptions));
   }
   const deckOf = (name: Exclude<PresetName, 'custom'>): CatalogCard[] => {
     const deck = decks.get(name);
@@ -1750,6 +2071,7 @@ function writeCompareMode(options: CliOptions): void {
           seed,
           playerStyle: options.playerStyle,
           opponentStyle: options.opponentStyle,
+          typeRules,
         });
         recordMatch(aggregate, state, index + 1, seed);
       }
@@ -1762,7 +2084,7 @@ function writeCompareMode(options: CliOptions): void {
   const reportPath = join(options.out, 'matriz.md');
   writeFileSync(
     reportPath,
-    buildCompareReport({ options, presets, perCell, cells, summaries }),
+    buildCompareReport({ options, presets, perCell, cells, summaries, typeRules }),
     'utf8',
   );
 
@@ -1817,6 +2139,317 @@ function writeCompareMode(options: CliOptions): void {
   console.log(`Informe: ${reportPath}`);
 }
 
+// ---------------------------------------------------------------------------
+// A/B de tipos: sin capa, temático a varios bonus y control aleatorio.
+// ---------------------------------------------------------------------------
+
+interface ScenarioSpec {
+  key: string;
+  label: string;
+  detail: string;
+  rules: TypeRules | null;
+}
+
+interface ScenarioMetrics {
+  key: string;
+  label: string;
+  detail: string;
+  typeRules: TypeRules | null;
+  matches: number;
+  playerWins: number;
+  opponentWins: number;
+  draws: number;
+  matchWinrate: number;
+  combats: number;
+  avgCombats: number;
+  combatDecisiveWinrate: number;
+  duelWinrate: number;
+  duelDrawRate: number;
+  avgDuelMargin: number;
+}
+
+function metricsOf(
+  spec: ScenarioSpec,
+  aggregate: Aggregate,
+): ScenarioMetrics {
+  const decisiveCombats =
+    aggregate.playerCombatWins + aggregate.opponentCombatWins;
+  return {
+    key: spec.key,
+    label: spec.label,
+    detail: spec.detail,
+    typeRules: spec.rules,
+    matches: aggregate.matches,
+    playerWins: aggregate.playerWins,
+    opponentWins: aggregate.opponentWins,
+    draws: aggregate.draws,
+    matchWinrate: winrate(aggregate),
+    combats: aggregate.combats,
+    avgCombats:
+      aggregate.matches > 0 ? aggregate.combats / aggregate.matches : 0,
+    combatDecisiveWinrate:
+      decisiveCombats > 0
+        ? (aggregate.playerCombatWins / decisiveCombats) * 100
+        : 0,
+    duelWinrate: rate(aggregate.playerDuelWins, aggregate.duels),
+    duelDrawRate: rate(aggregate.drawnDuels, aggregate.duels),
+    avgDuelMargin:
+      aggregate.decisiveMarginCount > 0
+        ? aggregate.decisiveMarginSum / aggregate.decisiveMarginCount
+        : 0,
+  };
+}
+
+function typesCompareScenarios(options: CliOptions): ScenarioSpec[] {
+  const bonuses = options.typeBonuses ?? CONFIG.typeBonuses;
+  const typeSeed = options.typeSeed ?? options.seed;
+  const scenarios: ScenarioSpec[] = [
+    {
+      key: 'base',
+      label: 'Sin tipos',
+      detail: 'Motor actual, sin capa de tipos.',
+      rules: null,
+    },
+  ];
+
+  for (const bonus of bonuses) {
+    scenarios.push({
+      key: `tematico-${bonus}`,
+      label: `Temático ±${bonus}`,
+      detail: 'Mapa manual + heurística temática.',
+      rules: { bonus, mode: 'thematic', seed: typeSeed },
+    });
+  }
+
+  scenarios.push({
+    key: `aleatorio-${options.typeBonus}`,
+    label: `Aleatorio ±${options.typeBonus} (control)`,
+    detail: 'Misma tabla, tipos al azar: aísla el efecto de la asignación.',
+    rules: { bonus: options.typeBonus, mode: 'random', seed: typeSeed },
+  });
+
+  return scenarios;
+}
+
+function buildTypesReport(
+  options: CliOptions,
+  metrics: ScenarioMetrics[],
+  aggregates: Map<string, Aggregate>,
+): string {
+  const base = metrics.find((metric) => metric.key === 'base') ?? metrics[0];
+  const lines: string[] = [];
+  lines.push('# A/B de tipos');
+  lines.push('');
+  lines.push(
+    `Generado: ${new Date().toISOString().slice(0, 10)} · Catálogo: ${catalog.length} cartas · Semilla: ${options.seed}`,
+  );
+  lines.push(
+    `- **Enfrentamiento:** ${options.player} vs ${options.opponent} · **Partidas por escenario:** ${options.games}`,
+  );
+  lines.push(
+    `- **Objetivo:** ${options.target} combates · **Estilos:** jugador ${options.playerStyle} / rival ${options.opponentStyle}`,
+  );
+  lines.push(
+    `- **Semilla de tipos:** ${options.typeSeed ?? options.seed} · **Bonus del control aleatorio:** ±${options.typeBonus}`,
+  );
+  lines.push('');
+  lines.push(
+    'Todos los escenarios usan las mismas semillas de partida y los mismos mazos; solo cambia la capa de tipos.',
+  );
+  lines.push('');
+  lines.push('## Resumen');
+  lines.push('');
+  lines.push(
+    '| Escenario | WR partida | Δ WR partida | WR combate decisivo | WR duelo | Δ WR duelo | Empates duelo | Margen medio | Combates/partida |',
+  );
+  lines.push('|---|---:|---:|---:|---:|---:|---:|---:|---:|');
+  for (const metric of metrics) {
+    const isBase = metric.key === 'base';
+    lines.push(
+      `| ${metric.label} | ${pct(metric.matchWinrate)} | ${
+        isBase ? '—' : signed(metric.matchWinrate - base.matchWinrate)
+      } | ${pct(metric.combatDecisiveWinrate)} | ${pct(metric.duelWinrate)} | ${
+        isBase ? '—' : signed(metric.duelWinrate - base.duelWinrate)
+      } | ${pct(metric.duelDrawRate)} | ${num(metric.avgDuelMargin, 2)} | ${num(metric.avgCombats)} |`,
+    );
+  }
+  lines.push('');
+  lines.push(
+    '> Δ se mide contra «Sin tipos». Un buen sistema de tipos debería separarse del control aleatorio y no solo del motor base.',
+  );
+  lines.push('');
+
+  lines.push('## Ventaja de tipo por escenario');
+  lines.push('');
+  for (const metric of metrics) {
+    if (!metric.typeRules) continue;
+    const aggregate = aggregates.get(metric.key);
+    if (!aggregate) continue;
+    lines.push(`### ${metric.label}`);
+    lines.push('');
+    lines.push(`- **Asignación:** ${metric.detail}`);
+    lines.push('| Situación | Duelos | V-D-E | WR jugador | Empates |');
+    lines.push('|---|---:|---:|---:|---:|');
+    const rows: [string, DuelTally][] = [
+      ['Con ventaja', aggregate.typeEdge.advantage],
+      ['Neutral', aggregate.typeEdge.neutral],
+      ['Con desventaja', aggregate.typeEdge.disadvantage],
+    ];
+    for (const [label, tally] of rows) {
+      lines.push(
+        `| ${label} | ${tally.appearances} | ${tallyText(tally)} | ${pct(rate(tally.wins, tally.appearances))} | ${pct(rate(tally.draws, tally.appearances))} |`,
+      );
+    }
+    lines.push('');
+  }
+
+  lines.push('## Cómo leerlo');
+  lines.push('');
+  lines.push(
+    '- La columna de ventaja de tipo separa los duelos donde el jugador pega fuerte (+) de los que pega flojo (−).',
+  );
+  lines.push(
+    '- Si el temático se parece al aleatorio, el efecto visible viene de la tabla (cualquier par de tipos), no de la asignación temática.',
+  );
+  lines.push(
+    '- Si el temático no se separa del control aleatorio en `Δ WR`, el sistema no está moviendo la aguja y conviene subir el bonus o revisar el mapa.',
+  );
+  lines.push('');
+  lines.push('## Archivos');
+  lines.push('');
+  lines.push(
+    '- `tipos.md` — este informe.\n- `tipos-comparacion.csv` — una fila por escenario con los mismos números.',
+  );
+  lines.push('');
+  return lines.join('\n');
+}
+
+function writeTypesCompareCsv(
+  options: CliOptions,
+  metrics: ScenarioMetrics[],
+  aggregates: Map<string, Aggregate>,
+): void {
+  const rows = metrics.map((metric) => {
+    const aggregate = aggregates.get(metric.key);
+    const edge = aggregate?.typeEdge;
+    return [
+      metric.label,
+      metric.typeRules
+        ? metric.typeRules.mode === 'random'
+          ? 'aleatoria'
+          : 'temática'
+        : 'sin tipos',
+      metric.typeRules ? metric.typeRules.bonus : 0,
+      metric.matches,
+      metric.playerWins,
+      metric.opponentWins,
+      metric.draws,
+      num(metric.matchWinrate, 1),
+      num(metric.combatDecisiveWinrate, 1),
+      num(metric.duelWinrate, 1),
+      num(metric.duelDrawRate, 1),
+      num(metric.avgDuelMargin, 2),
+      edge?.advantage.appearances ?? 0,
+      edge ? num(rate(edge.advantage.wins, edge.advantage.appearances), 1) : '',
+      edge?.neutral.appearances ?? 0,
+      edge ? num(rate(edge.neutral.wins, edge.neutral.appearances), 1) : '',
+      edge?.disadvantage.appearances ?? 0,
+      edge
+        ? num(rate(edge.disadvantage.wins, edge.disadvantage.appearances), 1)
+        : '',
+    ];
+  });
+
+  writeCsv(
+    join(options.out, 'tipos-comparacion.csv'),
+    [
+      'Escenario',
+      'Asignación',
+      'Bonus',
+      'Partidas',
+      'Victorias',
+      'Derrotas',
+      'Empates',
+      'WR partida',
+      'WR combate decisivo',
+      'WR duelo',
+      'Empates duelo',
+      'Margen medio duelo',
+      'Duelos con ventaja',
+      'WR con ventaja',
+      'Duelos neutrales',
+      'WR neutral',
+      'Duelos con desventaja',
+      'WR con desventaja',
+    ],
+    rows,
+  );
+}
+
+function writeTypesCompare(options: CliOptions): void {
+  if (options.compare) {
+    throw new Error('--types-compare no se puede combinar con --compare.');
+  }
+  if (options.typeBonus < 0) {
+    throw new Error('--type-bonus debe ser 0 o más.');
+  }
+
+  const playerDeck = buildDeck(
+    options.player,
+    options.playerIds,
+    mulberry32(options.seed ^ hashString(`player:${options.player}`)),
+  );
+  const opponentDeck = buildDeck(
+    options.opponent,
+    options.opponentIds,
+    mulberry32(options.seed ^ hashString(`opponent:${options.opponent}`)),
+  );
+
+  const scenarios = typesCompareScenarios(options);
+  const metrics: ScenarioMetrics[] = [];
+  const aggregates = new Map<string, Aggregate>();
+
+  for (const spec of scenarios) {
+    const aggregate = createAggregate();
+    for (let index = 0; index < options.games; index += 1) {
+      const seed = options.seed + index;
+      const state = playMatch(playerDeck, opponentDeck, {
+        target: options.target,
+        seed,
+        playerStyle: options.playerStyle,
+        opponentStyle: options.opponentStyle,
+        typeRules: spec.rules,
+      });
+      recordMatch(aggregate, state, index + 1, seed);
+    }
+    aggregates.set(spec.key, aggregate);
+    metrics.push(metricsOf(spec, aggregate));
+  }
+
+  mkdirSync(options.out, { recursive: true });
+  const reportPath = join(options.out, 'tipos.md');
+  writeFileSync(reportPath, buildTypesReport(options, metrics, aggregates), 'utf8');
+  writeTypesCompareCsv(options, metrics, aggregates);
+
+  const base = metrics.find((metric) => metric.key === 'base') ?? metrics[0];
+  console.log(
+    `A/B de tipos · ${options.games} partidas por escenario · semilla ${options.seed} · objetivo ${options.target}`,
+  );
+  console.log(
+    `Jugador ${options.player} vs ${options.opponent} · estilos ${options.playerStyle}/${options.opponentStyle}`,
+  );
+  for (const metric of metrics) {
+    const delta =
+      metric.key === 'base'
+        ? ''
+        : ` · Δ partida ${signed(metric.matchWinrate - base.matchWinrate)} · Δ duelo ${signed(metric.duelWinrate - base.duelWinrate)}`;
+    console.log(
+      `${metric.label.padEnd(24)} WR partida ${pct(metric.matchWinrate)} · WR duelo ${pct(metric.duelWinrate)}${delta}`,
+    );
+  }
+  console.log(`Informe: ${reportPath}`);
+}
+
 function main(): void {
   const options = parseCli(process.argv.slice(2));
   if (options.help) {
@@ -1832,7 +2465,8 @@ function main(): void {
   if (options.target < 1) {
     throw new Error('--target debe ser al menos 1.');
   }
-  if (options.compare) writeCompareMode(options);
+  if (options.typesCompare) writeTypesCompare(options);
+  else if (options.compare) writeCompareMode(options);
   else writeSingleMode(options);
 }
 

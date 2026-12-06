@@ -3,6 +3,7 @@ import { ACTIVE_QUALITIES } from './qualities';
 import { resolveCombat } from './abilities';
 import { formationBonus } from './formation';
 import { shuffle, type Rng } from './random';
+import type { TypeRules } from './typeChart';
 import type {
   CombatSummary,
   DuelResult,
@@ -87,6 +88,8 @@ export interface CreateMatchOptions {
   target?: number;
   startingPlayer?: PlayerId;
   rng?: Rng;
+  /** Capa de tipos opcional. Sin este campo la partida se juega como siempre. */
+  typeRules?: TypeRules | null;
 }
 
 /**
@@ -98,6 +101,7 @@ export function createMatch({
   target = GAME.combatsToWinMatch,
   startingPlayer = 'player',
   rng = Math.random,
+  typeRules = null,
 }: CreateMatchOptions): MatchState {
   if (GAME.handSize !== GAME.duelCount) {
     throw new GameError(
@@ -137,6 +141,7 @@ export function createMatch({
     winner: null,
     totalPlacements: 0,
     history: [],
+    typeRules,
   };
 }
 
@@ -253,6 +258,7 @@ export function revealCombat(state: MatchState): MatchState {
     opponentCards,
     playerBonus,
     opponentBonus,
+    state.typeRules,
   );
 
   const results: DuelResult[] = resolved.map((duel) => ({
@@ -270,6 +276,10 @@ export function revealCombat(state: MatchState): MatchState {
     opponentAbilityDelta: duel.opponentAbilityDelta,
     playerAbilityNote: duel.playerNote,
     opponentAbilityNote: duel.opponentNote,
+    playerType: duel.playerType,
+    opponentType: duel.opponentType,
+    playerTypeDelta: duel.playerTypeDelta,
+    opponentTypeDelta: duel.opponentTypeDelta,
     winner: duel.winner,
   }));
 

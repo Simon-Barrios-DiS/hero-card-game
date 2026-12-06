@@ -9,8 +9,10 @@
  */
 import type MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { abilityOf } from '../data/heroAbilities';
+import { typeOf, type HeroType } from '../data/heroTypes';
 import { GAME } from './config';
 import { getStat } from './qualities';
+import { typeDelta, type TypeRules } from './typeChart';
 import type { DuelWinner, HandCard, QualityId } from './types';
 
 type IconName = keyof typeof MaterialCommunityIcons.glyphMap;
@@ -115,11 +117,16 @@ export interface ResolvedDuel {
   /** Buffs propios menos debuffs rivales, antes del clamp. */
   playerAbilityDelta: number;
   opponentAbilityDelta: number;
+  /** Ajuste por ventaja de tipo, antes del clamp. */
+  playerTypeDelta: number;
+  opponentTypeDelta: number;
   /** Valores efectivos, después del clamp a 0-100. */
   playerValue: number;
   opponentValue: number;
   playerAbility: AbilityId | null;
   opponentAbility: AbilityId | null;
+  playerType: HeroType | null;
+  opponentType: HeroType | null;
   playerNote: string | null;
   opponentNote: string | null;
   winner: DuelWinner;
@@ -177,6 +184,10 @@ function noteOf(parts: (string | false | null | undefined)[]): string | null {
   return text.length > 0 ? text : null;
 }
 
+function signedPoints(value: number): string {
+  return `${value > 0 ? '+' : '−'}${Math.abs(value)}`;
+}
+
 /**
  * Resuelve los cinco duelos con el pipeline acordado:
  *
@@ -184,10 +195,11 @@ function noteOf(parts: (string | false | null | undefined)[]): string | null {
  *  2. formación
  *  3. buffs propios (Ráfaga, Líder)
  *  4. debuffs rivales (Sabotaje), salvo Ancla
- *  5. clamp 0-100
- *  6. comparación
- *  7. conversiones: Sabotaje no puede ganar su duelo; Muro salva derrotas
- *  8. Ancla convierte empates en victorias
+ *  5. ventaja de tipo (opcional, ±bonus)
+ *  6. clamp 0-100
+ *  7. comparación
+ *  8. conversiones: Sabotaje no puede ganar su duelo; Muro salva derrotas
+ *  9. Ancla convierte empates en victorias
  */
 export function resolveCombat(
   qualities: readonly QualityId[],
@@ -195,6 +207,7 @@ export function resolveCombat(
   opponentCards: readonly HandCard[],
   playerFormation: number,
   opponentFormation: number,
+  typeRules: TypeRules | null = null,
 ): ResolvedDuel[] {
   const playerSabotage = sabotageSlots(playerCards);
   const opponentSabotage = sabotageSlots(opponentCards);
@@ -229,13 +242,27 @@ export function resolveCombat(
     const playerAbilityDelta = playerBuffs - playerDebuff;
     const opponentAbilityDelta = opponentBuffs - opponentDebuff;
 
+    const playerType = typeRules ? typeOf(playerCard.hero, typeRules) : null;
+    const opponentType = typeRules ? typeOf(opponentCard.hero, typeRules) : null;
+    const playerTypeDelta =
+      typeRules && playerType && opponentType
+        ? typeDelta(playerType, opponentType, typeRules)
+        : 0;
+    const opponentTypeDelta = -playerTypeDelta;
+
     const playerValue = Math.max(
       0,
-      Math.min(GAME.maxStat, playerBase + playerFormation + playerAbilityDelta),
+      Math.min(
+        GAME.maxStat,
+        playerBase + playerFormation + playerAbilityDelta + playerTypeDelta,
+      ),
     );
     const opponentValue = Math.max(
       0,
-      Math.min(GAME.maxStat, opponentBase + opponentFormation + opponentAbilityDelta),
+      Math.min(
+        GAME.maxStat,
+        opponentBase + opponentFormation + opponentAbilityDelta + opponentTypeDelta,
+      ),
     );
 
     let winner: DuelWinner =
@@ -290,6 +317,7 @@ export function resolveCombat(
       anclaBonus(playerAbility) > 0 ? `Ancla +${ANCLA_BONUS}` : null,
       liderBonus(playerCards, slotIndex) > 0 ? `Líder +${LIDER_BONUS}` : null,
       playerDebuff > 0 ? `Sabotaje −${SABOTAJE_PENALTY}` : null,
+      playerTypeDelta !== 0 ? `Tipo ${signedPoints(playerTypeDelta)}` : null,
       playerAbility === 'ancla' && playerSabotaged ? 'Ancla: ignora Sabotaje' : null,
       playerMuroSaved ? 'Muro: derrota salvada' : null,
       playerSabotageBlocked ? 'Sabotaje: no puede ganar' : null,
@@ -303,6 +331,7 @@ export function resolveCombat(
       anclaBonus(opponentAbility) > 0 ? `Ancla +${ANCLA_BONUS}` : null,
       liderBonus(opponentCards, slotIndex) > 0 ? `Líder +${LIDER_BONUS}` : null,
       opponentDebuff > 0 ? `Sabotaje −${SABOTAJE_PENALTY}` : null,
+      opponentTypeDelta !== 0 ? `Tipo ${signedPoints(opponentTypeDelta)}` : null,
       opponentAbility === 'ancla' && opponentSabotaged ? 'Ancla: ignora Sabotaje' : null,
       opponentMuroSaved ? 'Muro: derrota salvada' : null,
       opponentSabotageBlocked ? 'Sabotaje: no puede ganar' : null,
@@ -318,10 +347,14 @@ export function resolveCombat(
       opponentFormation,
       playerAbilityDelta,
       opponentAbilityDelta,
+      playerTypeDelta,
+      opponentTypeDelta,
       playerValue,
       opponentValue,
       playerAbility,
       opponentAbility,
+      playerType,
+      opponentType,
       playerNote,
       opponentNote,
       winner,

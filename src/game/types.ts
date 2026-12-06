@@ -3,6 +3,8 @@
  * permite reutilizar el motor en tests, simulaciones o una futura API.
  */
 import type { AbilityId } from './abilities';
+import type { HeroType } from '../data/heroTypes';
+import type { TypeRules } from './typeChart';
 
 export type PlayerId = 'player' | 'opponent';
 
@@ -70,6 +72,12 @@ export interface DuelResult {
   /** Texto corto de lo que hizo la habilidad en este duelo. */
   playerAbilityNote: string | null;
   opponentAbilityNote: string | null;
+  /** Tipos enfrentados, solo si la partida tiene el sistema activo. */
+  playerType?: HeroType | null;
+  opponentType?: HeroType | null;
+  /** Ajuste por ventaja de tipo (ya incluido en los valores efectivos). */
+  playerTypeDelta?: number;
+  opponentTypeDelta?: number;
   winner: DuelWinner;
 }
 
@@ -108,6 +116,8 @@ export interface MatchState {
   winner: PlayerId | null;
   totalPlacements: number;
   history: CombatSummary[];
+  /** Capa de tipos activa, o null para jugar sin ella. */
+  typeRules: TypeRules | null;
 }
 
 export interface MatchRecord {

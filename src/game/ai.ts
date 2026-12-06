@@ -1,9 +1,11 @@
 import { GAME } from './config';
 import { getEmptySlots, otherPlayer } from './engine';
 import { abilityOf } from '../data/heroAbilities';
+import { typeOf } from '../data/heroTypes';
 import { anclaBonus, liderBonus, rafagaBonus } from './abilities';
 import { getStat } from './qualities';
 import { clamp, type Rng } from './random';
+import { typeDelta } from './typeChart';
 import type { HandCard, MatchState, PlayerId } from './types';
 
 export interface AiMove {
@@ -88,6 +90,23 @@ export function chooseAiMove(
   const slots = getEmptySlots(state, ai);
   if (cards.length === 0 || slots.length === 0) return null;
 
+  const typeRules = state.typeRules;
+  const withType = (
+    value: number,
+    card: HandCard,
+    opponentCard: HandCard | null,
+  ): number => {
+    if (!typeRules || !opponentCard) return value;
+    return (
+      value +
+      typeDelta(
+        typeOf(card.hero, typeRules),
+        typeOf(opponentCard.hero, typeRules),
+        typeRules,
+      )
+    );
+  };
+
   const count = Math.min(cards.length, slots.length);
   const planSlots = slots.slice(0, count);
   const planCards = cards.slice(0, count);
@@ -120,19 +139,31 @@ export function chooseAiMove(
     const card = planCards[cardIndex];
     const quality = state.qualities[slotIndex];
     const ability = abilityOf(card.hero.id);
-    const value =
-      getStat(card.hero, quality) + rafagaBonus(ability, quality) + anclaBonus(ability);
     const opponentCard = state.placements[human][slotIndex];
 
     let p: number;
     if (opponentCard) {
       const opponentAbility = abilityOf(opponentCard.hero.id);
-      const opponentValue =
+      const value = withType(
+        getStat(card.hero, quality) +
+          rafagaBonus(ability, quality) +
+          anclaBonus(ability),
+        card,
+        opponentCard,
+      );
+      const opponentValue = withType(
         getStat(opponentCard.hero, quality) +
-        rafagaBonus(opponentAbility, quality) +
-        anclaBonus(opponentAbility);
+          rafagaBonus(opponentAbility, quality) +
+          anclaBonus(opponentAbility),
+        opponentCard,
+        card,
+      );
       p = value > opponentValue ? 1 : value === opponentValue ? 0.5 : 0;
     } else {
+      const value =
+        getStat(card.hero, quality) +
+        rafagaBonus(ability, quality) +
+        anclaBonus(ability);
       p = estimateWinProbability(value);
     }
     p = abilityWinProbability(ability, p, opponentCard);
@@ -145,23 +176,25 @@ export function chooseAiMove(
     const humanCard = state.placements[human][slotIndex];
     if (aiCard) {
       const ability = abilityOf(aiCard.hero.id);
-      const aiValue =
+      const aiBase =
         getStat(aiCard.hero, quality) +
         rafagaBonus(ability, quality) +
         anclaBonus(ability) +
         liderBonus(state.placements[ai], slotIndex);
       if (humanCard) {
         const humanAbility = abilityOf(humanCard.hero.id);
-        const humanValue =
+        const humanBase =
           getStat(humanCard.hero, quality) +
           rafagaBonus(humanAbility, quality) +
           anclaBonus(humanAbility) +
           liderBonus(state.placements[human], slotIndex);
+        const aiValue = withType(aiBase, aiCard, humanCard);
+        const humanValue = withType(humanBase, humanCard, aiCard);
         const p = aiValue > humanValue ? 1 : aiValue === humanValue ? 0.5 : 0;
         return abilityWinProbability(ability, p, humanCard);
       }
       // La carta del humano todavía no está colocada.
-      return abilityWinProbability(ability, estimateWinProbability(aiValue), null);
+      return abilityWinProbability(ability, estimateWinProbability(aiBase), null);
     }
     return 0; // lo rellena el plan
   });
@@ -184,7 +217,7 @@ export function chooseAiMove(
       const slotIndex = planSlots[i];
       const quality = state.qualities[slotIndex];
       const ability = abilityOf(card.hero.id);
-      const value =
+      const baseValue =
         getStat(card.hero, quality) +
         rafagaBonus(ability, quality) +
         anclaBonus(ability) +
@@ -194,14 +227,16 @@ export function chooseAiMove(
       let p: number;
       if (opponentCard) {
         const humanAbility = abilityOf(opponentCard.hero.id);
-        const humanValue =
+        const humanBase =
           getStat(opponentCard.hero, quality) +
           rafagaBonus(humanAbility, quality) +
           anclaBonus(humanAbility) +
           liderBonus(state.placements[human], slotIndex);
+        const value = withType(baseValue, card, opponentCard);
+        const humanValue = withType(humanBase, opponentCard, card);
         p = value > humanValue ? 1 : value === humanValue ? 0.5 : 0;
       } else {
-        p = estimateWinProbability(value);
+        p = estimateWinProbability(baseValue);
       }
       p = abilityWinProbability(ability, p, opponentCard);
       p = clamp(p + noise[permutation[i]][slotIndex], 0.01, 0.99);
@@ -240,12 +275,13 @@ export function chooseAiMove(
     const slotIndex = planSlots[i];
     const quality = state.qualities[slotIndex];
     const ability = abilityOf(card.hero.id);
-    const value =
+    const baseValue =
       getStat(card.hero, quality) + rafagaBonus(ability, quality) + anclaBonus(ability);
     const opponentCard = state.placements[human][slotIndex];
+    const value = withType(baseValue, card, opponentCard);
     const guaranteed =
       opponentCard !== null &&
-      value > getStat(opponentCard.hero, quality);
+      value > withType(getStat(opponentCard.hero, quality), opponentCard, card);
     const p = pairProbability(bestPermutation[i], slotIndex);
     // Sabotaje quiere un hueco interior y flojo; Líder, el centro.
     const interior = slotIndex > 0 && slotIndex < GAME.duelCount - 1;
