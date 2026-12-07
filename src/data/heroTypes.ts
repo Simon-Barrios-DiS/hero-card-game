@@ -135,6 +135,10 @@ export const HERO_TYPES = group({
     3, // Abin Sur
     632, // Starfire
     633, // Stargirl
+    256, // Fin Fang Foom
+    14, // Alan Scott
+    18, // Alien
+    533, // Q
   ],
   divino: [
     524, // Power Girl
@@ -180,6 +184,9 @@ export const HERO_TYPES = group({
     679, // Ultragirl
     348, // Isis
     315, // Hawkgirl
+    37, // Aqualad
+    607, // Snowbird
+    470, // Moon Knight
   ],
   magico: [
     174, // Cheetah III
@@ -202,6 +209,14 @@ export const HERO_TYPES = group({
     109, // Blackout
     418, // Luke Skywalker
     729, // Yoda
+    472, // Morlun
+    398, // Kylo Ren
+    609, // Solomon Grundy
+    667, // Tigra
+    310, // Harry Potter
+    555, // Rey
+    345, // Iron Fist
+    323, // Hellcat
   ],
   tecnologia: [
     195, // Cyborg Superman
@@ -237,6 +252,22 @@ export const HERO_TYPES = group({
     177, // Citizen Steel
     693, // Vindicator
     526, // Predator
+    551, // Red Tornado
+    215, // Deathlok
+    487, // Nebula
+    78, // Ben 10
+    152, // Captain Cold
+    320, // Heat Wave
+    726, // Yellowjacket
+    118, // Blizzard II
+    87, // Bionic Woman
+    53, // Atom II
+    457, // Mister Freeze
+    392, // Klaw
+    202, // Darkhawk
+    210, // Data
+    591, // Shocker
+    708, // Wasp
   ],
   humano: [
     502, // One Punch Man
@@ -352,6 +383,60 @@ export const HERO_TYPES = group({
     404, // Leonardo
     287, // Godzilla
     389, // King Kong
+    15, // Alex Mercer
+    350, // Jack of Hearts
+    476, // Mr Incredible
+    429, // Man-Wolf
+    483, // Namora
+    528, // Professor Zoom
+    351, // Jack-Jack
+    361, // Jessica Jones
+    543, // Ray
+    666, // Tiger Shark
+    135, // Box IV
+    259, // Firestar
+    296, // Gravity
+    114, // Bling!
+    206, // Darkstar
+    220, // DL Hawkins
+    371, // Jolt
+    376, // Justice
+    522, // Poison Ivy
+    337, // Hydro-Man
+    408, // Lightning Lord
+    437, // Matt Parkman
+    521, // Plastique
+    592, // Shriek
+    647, // Sylar
+    636, // Stephanie Powell
+    387, // Killer Frost
+    692, // Vibe
+    696, // Violet Parr
+    257, // Firebird
+    531, // Purple Man
+    539, // Rachel Pirzad
+    440, // Maya Herrera
+    488, // Negasonic Teenage Warhead
+    493, // Nina Theroux
+    277, // Gary Bell
+    200, // Daphne Powell
+    365, // JJ Powell
+    147, // Cameron Hicks
+    239, // Elle Bishop
+    449, // Micah Sanders
+    84, // Bill Harken
+    97, // Black Canary
+    240, // Elongated Man
+    634, // Static
+    180, // Cloak
+    198, // Dagger
+    7, // Adam Monroe
+    492, // Niki Sanders
+    103, // Black Lightning
+    731, // Zoom
+    139, // Brundlefly
+    469, // Monica Dawson
+    364, // Jim Powell
   ],
 });
 
@@ -379,48 +464,100 @@ interface TypeKeywordRule {
 }
 
 /**
- * Heurística temática. Se evalúa en orden: la primera coincidencia gana.
- * Las palabras cortas van con `\b` para no marcar media palabra.
+ * Pistas de contexto: ocupación, grupo y alias.
+ *
+ * Se evalúan antes que las pistas de nombre porque una pertenencia explícita
+ * («X-Men», «Inhumans», «New Gods») identifica mejor que un alias suelto.
+ * Son frases específicas a propósito: el contexto menciona a otros personajes
+ * («Lex Luthor», «Green Lantern») y las palabras genéricas dan falsos positivos.
  */
-const TYPE_KEYWORDS: readonly TypeKeywordRule[] = [
+const CONTEXT_KEYWORDS: readonly TypeKeywordRule[] = [
+  {
+    type: 'mutante',
+    pattern:
+      /\b(?:x-men|x-force|x-factor|generation x|new mutants|brotherhood of (?:evil )?mutants|marauders|acolytes|morlocks|inhumans?|weapon x|hellfire club|fallen angels|x-corporation|x-statix|mutant|mutants|metahuman|mutate|hulk family)\b/i,
+  },
   {
     type: 'cosmico',
     pattern:
-      /\b(?:cosmic|cosmos|galactus|silver surfer|phoenix|eternity|infinity|celestial|herald|quasar|star-?lord|stardust|air-?walker|beyonder|living tribunal|watcher|anti-?monitor|thanos|annihilus|ego|abraxas|dr\.?\s*manhattan|doctor manhattan|captain atom|sentry|gladiator|starfire|nova|green lantern|black racer|star ?girl|star ?man)\b/i,
+      /\b(?:green lantern corps|nova corps|guardians of the galaxy|herald of galactus|celestial|eternals?|cosmic being|starjammers)\b/i,
   },
   {
     type: 'divino',
     pattern:
-      /\b(?:god|goddess|angel|divine|heaven|holy|olympus|asgard|thor|odin|zeus|apollo|hercules|ares|athena|artemis|spectre|krypton|superman|supergirl|superboy|power girl|shazam|black adam|captain marvel|wonder woman|aquaman|mera|valkyrie|sif|hela|hancock|captain planet|captain britain|beta ray bill|thunderstrike|bloodaxe|destroyer|isis|osiris|goku|vegeta|saiyan|new god|hawkgirl|ultragirl|match)\b/i,
+      /\b(?:asgardians?|olympians?|amazons?|amazonian|themyscira|new gods?|atlantean|pantheon|goddess)\b/i,
   },
   {
     type: 'magico',
     pattern:
-      /\b(?:magic|magician|sorcerer|sorceress|witch|wizard|mage|warlock|demon|devil|hell|inferno|necromancer|druid|shaman|spirit|ghost|phantom|curse|spawn|mephisto|dormammu|loki|enchantress|constantine|zatanna|doctor fate|etrigan|man-?thing|swamp thing|deadman|raven|sauron|juggernaut|chakra|ninja|jedi|sith|darth|yoda|luke skywalker|naruto|hellboy|cheetah|scarlet witch|doctor strange|shadow king|blackout)\b/i,
+      /\b(?:vampire|vampiric|undead|zombie|demonic|infernal|occult|mystic|sorcer(?:er|ess)|slayer|necromancy|witchcraft|hellspawn)\b/i,
   },
   {
     type: 'tecnologia',
     pattern:
-      /\b(?:robot|cyborg|android|machine|mech|tech|iron man|war machine|ultron|brainiac|amazo|vision|kang|lex luthor|metallo|steel|iron monger|doctor octopus|octopus|master chief|terminator|t-\d+|predator|doctor doom|green goblin|hobgoblin|sinestro|hal jordan|kyle rayner|guy gardner|john stewart|kilowog|abin sur|jessica cruz|simon baz|vindicator|citizen steel|mach-iv|forge|blue beetle|booster gold|modok|ant-?man|gamora|warlock|transformer|optimus prime|megatron|robocop|mandarin|moonstone|indigo)\b/i,
+      /\b(?:robot|android|cyborg|artificial intelligence|ai|power(?:ed)? armor|armor suit|supercomputer|nanotech|neural interface)\b/i,
+  },
+];
+
+/**
+ * Pistas de nombre. Solo miran `name` y `fullName`: son listas de personajes
+ * icónicos y comodines temáticos, no vocabulario de ocupación.
+ * Las palabras cortas van con `\b` para no marcar media palabra.
+ */
+const NAME_KEYWORDS: readonly TypeKeywordRule[] = [
+  {
+    type: 'cosmico',
+    pattern:
+      /\b(?:cosmic|cosmos|galactus|silver surfer|phoenix|eternity|infinity|celestial|herald|quasar|star-?lord|stardust|air-?walker|beyonder|living tribunal|watcher|anti-?monitor|thanos|annihilus|ego|abraxas|dr\.?\s*manhattan|doctor manhattan|captain atom|sentry|gladiator|starfire|nova|green lantern|black racer|star ?girl|star ?man|firelord)\b/i,
+  },
+  {
+    type: 'divino',
+    pattern:
+      /\b(?:gods?|goddess|angels?|divine|heaven|holy|olympus|asgard|thor|odin|zeus|apollo|hercules|ares|athena|artemis|spectre|krypton|superman|supergirl|superboy|power girl|shazam|black adam|captain marvel|wonder woman|aquaman|mera|valkyrie|sif|hela|hancock|captain planet|captain britain|beta ray bill|thunderstrike|bloodaxe|destroyer|isis|osiris|goku|vegeta|saiyan|new gods?|hawkgirl|ultragirl|match|ymir)\b/i,
+  },
+  {
+    type: 'magico',
+    pattern:
+      /\b(?:magic|magician|sorcerer|sorceress|witch|wizard|mage|warlock|demon|devil|hell|inferno|necromancer|druid|shaman|spirit|ghost|phantom|curse|spawn|mephisto|dormammu|loki|enchantress|constantine|zatanna|doctor fate|etrigan|man-?thing|swamp thing|deadman|raven|sauron|juggernaut|chakra|ninja|jedi|sith|darth|yoda|luke skywalker|naruto|hellboy|cheetah|scarlet witch|doctor strange|shadow king|blackout|demogoblin|morbius)\b/i,
+  },
+  {
+    type: 'tecnologia',
+    pattern:
+      /\b(?:robot|cyborg|android|machine|mech|tech|iron man|war machine|ultron|brainiac|amazo|vision|kang|lex luthor|metallo|steel|iron monger|doctor octopus|octopus|master chief|terminator|t-\d+|predator|doctor doom|green goblin|hobgoblin|sinestro|hal jordan|kyle rayner|guy gardner|john stewart|kilowog|abin sur|jessica cruz|simon baz|vindicator|citizen steel|mach-iv|forge|blue beetle|booster gold|modok|ant-?man|gamora|warlock|transformer|optimus prime|megatron|robocop|mandarin|moonstone|indigo|red tornado|living brain)\b/i,
   },
   {
     type: 'mutante',
     pattern:
-      /\b(?:mutant|mutate|x-men|xavier|magneto|wolverine|cyclops|jean grey|marvel girl|beast|iceman|colossus|rogue|gambit|jubilee|nightcrawler|shadowcat|kitty pryde|emma frost|sabretooth|deadpool|domino|cable|x-23|namor|black bolt|inhuman|martian|miss martian|flash|kid flash|impulse|dash|quicksilver|gorilla grodd|animal man|beast boy|doomsday|bizarro|clone|savage dragon|king kong|godzilla|maxima|lobo|venom|scarlet spider|toxin|anti-?venom|arachne|giganta|king shark|hulk|she-?hulk|abomination|spider|symbiote|carnage|apocalypse|mister sinister|juggernaut|blob|donatello|leonardo|michelangelo|raphael|splinter|tmnt|elastigirl|mr\.?\s*fantastic|mister fantastic|human torch|invisible woman|franklin richards|firestorm|vixen|bumblebee|luke cage|absorbing man|she-thing|namorita|sandman)\b/i,
+      /\b(?:mutant|mutate|x-men|xavier|magneto|wolverine|cyclops|jean grey|marvel girl|beast|iceman|colossus|rogue|gambit|jubilee|nightcrawler|shadowcat|kitty pryde|emma frost|sabretooth|deadpool|domino|cable|x-23|namor|black bolt|inhuman|martian|miss martian|flash|kid flash|impulse|dash|quicksilver|gorilla grodd|animal man|beast boy|doomsday|bizarro|clone|savage dragon|king kong|godzilla|maxima|lobo|venom|scarlet spider|toxin|anti-?venom|arachne|giganta|king shark|hulk|she-?hulk|abomination|spider|symbiote|carnage|apocalypse|mister sinister|juggernaut|blob|donatello|leonardo|michelangelo|raphael|splinter|tmnt|elastigirl|mr\.?\s*fantastic|mister fantastic|human torch|invisible woman|franklin richards|firestorm|vixen|bumblebee|luke cage|absorbing man|she-thing|namorita|sandman|rhino|lizard|killer croc|man-?bat|sasquatch|electro|molten man|plastic man|swarm)\b/i,
   },
 ];
 
-/** Texto donde busca la heurística. */
-function searchableText(hero: HeroTypeSubject): string {
-  return [
-    hero.name,
-    hero.fullName,
-    hero.occupation,
-    hero.groupAffiliation,
-    ...(hero.aliases ?? []),
-  ]
-    .filter(Boolean)
-    .join(' ');
+function joinFields(parts: (string | undefined)[]): string {
+  return parts.filter(Boolean).join(' ');
+}
+
+/** Nombre y nombre completo: pistas de personaje. */
+function nameText(hero: HeroTypeSubject): string {
+  return joinFields([hero.name, hero.fullName]);
+}
+
+/** Ocupación, grupo y alias: pistas de pertenencia y origen. */
+function contextText(hero: HeroTypeSubject): string {
+  return joinFields([hero.occupation, hero.groupAffiliation, ...(hero.aliases ?? [])]);
+}
+
+function classify(hero: HeroTypeSubject): HeroTypeInfo {
+  const context = contextText(hero);
+  for (const rule of CONTEXT_KEYWORDS) {
+    if (rule.pattern.test(context)) return { type: rule.type, source: 'heuristic' };
+  }
+
+  const name = nameText(hero);
+  for (const rule of NAME_KEYWORDS) {
+    if (rule.pattern.test(name)) return { type: rule.type, source: 'heuristic' };
+  }
+
+  return { type: DEFAULT_HERO_TYPE, source: 'default' };
 }
 
 function hashType(heroId: number, seed: number): HeroType {
@@ -434,8 +571,23 @@ function hashType(heroId: number, seed: number): HeroType {
   return HERO_TYPE_IDS[(value >>> 0) % HERO_TYPE_IDS.length];
 }
 
-const thematicCache = new Map<number, HeroTypeInfo>();
+const heuristicCache = new Map<string, HeroTypeInfo>();
 const randomCache = new Map<string, HeroTypeInfo>();
+
+/**
+ * Clave de caché del modo temático. Incluye el texto clasificable para que una
+ * llamada con solo el nombre y otra con la ficha completa no compartan
+ * resultado. El mapa manual no se cachea: es una búsqueda directa.
+ */
+function heuristicKey(heroId: number, text: string): string {
+  return `${heroId}\u0000${text}`;
+}
+
+/** Vacía las cachés de tipos. Útil para scripts que comparan asignaciones. */
+export function clearHeroTypeCache(): void {
+  heuristicCache.clear();
+  randomCache.clear();
+}
 
 /**
  * Tipo de una carta y de dónde salió. En modo `random` se ignora el mapa y se
@@ -455,27 +607,15 @@ export function heroTypeInfo(
     return info;
   }
 
-  const cached = thematicCache.get(hero.id);
+  const manual = HERO_TYPES[hero.id];
+  if (manual) return { type: manual, source: 'manual' };
+
+  const key = heuristicKey(hero.id, `${nameText(hero)}\u0001${contextText(hero)}`);
+  const cached = heuristicCache.get(key);
   if (cached) return cached;
 
-  const manual = HERO_TYPES[hero.id];
-  if (manual) {
-    const info: HeroTypeInfo = { type: manual, source: 'manual' };
-    thematicCache.set(hero.id, info);
-    return info;
-  }
-
-  const text = searchableText(hero);
-  for (const rule of TYPE_KEYWORDS) {
-    if (rule.pattern.test(text)) {
-      const info: HeroTypeInfo = { type: rule.type, source: 'heuristic' };
-      thematicCache.set(hero.id, info);
-      return info;
-    }
-  }
-
-  const info: HeroTypeInfo = { type: DEFAULT_HERO_TYPE, source: 'default' };
-  thematicCache.set(hero.id, info);
+  const info = classify(hero);
+  heuristicCache.set(key, info);
   return info;
 }
 

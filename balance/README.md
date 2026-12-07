@@ -76,6 +76,42 @@ Asignación (`src/data/heroTypes.ts`): mapa manual para las cartas icónicas, he
 
 `--types-compare` juega los mismos mazos y semillas en varios escenarios y escribe una tabla comparativa: sin tipos, temático con los bonus de `--type-bonuses` (por defecto `2,3,4`) y un control aleatorio con `--type-bonus`. Sirve para separar el efecto de la **tabla** del efecto de la **asignación**.
 
+#### Cobertura y auditoría
+
+`npm run types:audit` cruza `balance/cartas.csv` con el espejo público para clasificar cada carta con la **ficha completa** (nombre real, ocupación, grupo y alias) y, en paralelo, solo con el **nombre** que ve el simulador. Es de solo lectura y cachea el espejo en `%TEMP%/heroes-all.json`.
+
+```bash
+npm run types:audit                 # resumen de distribución, origen y cortes
+npm run types:audit -- --list       # detalla el Humano que cae por defecto
+npm run types:audit -- --top 200    # limita cortes y detalle al top 200
+npm run types:audit -- --json       # salida legible por máquina
+```
+
+Estado actual (563 cartas):
+
+| Vista | MUT | HUM | TEC | DIV | COS | MAG |
+|---|---:|---:|---:|---:|---:|---:|
+| Ficha completa | 226 (40.1 %) | 139 (24.7 %) | 56 (9.9 %) | 52 (9.2 %) | 47 (8.3 %) | 43 (7.6 %) |
+| Solo nombre | 177 (31.4 %) | 195 (34.6 %) | 57 (10.1 %) | 51 (9.1 %) | 43 (7.6 %) | 40 (7.1 %) |
+
+Origen con ficha completa: **manual 329 (58.4 %)**, **heurística 115 (20.4 %)**, **por defecto 119 (21.1 %)**.
+
+Cortes por ranking:
+
+| Corte | Tipos | Origen |
+|---|---|---|
+| Top 100 | DIV 31 · COS 28 · MUT 22 · TEC 13 · MAG 6 · **HUM 0** | 100 % manual |
+| Top 200 | MUT 69 · DIV 44 · COS 36 · TEC 26 · MAG 15 · **HUM 10** | 195 manual · 4 heur. · 1 def. |
+
+Lectura:
+
+- El meta competitivo no depende del `Humano` por defecto: el top 100 es 100 % manual y no tiene ninguna carta Humano.
+- El `Humano` restante es, en su mayoría, correcto: Batman, Green Arrow, Punisher, Black Widow, Nightwing y compañía son humanos excepcionales por definición. La deuda está en la cola larga, no en el meta.
+- Los personajes sin poderes de otros universos (Han Solo, Spock, Stormtrooper) también caen en `Humano`: la tabla no tiene un tipo «alienígena» y `Cósmico` está reservado a poder de escala universal.
+- El simulador solo construye `Hero` con id y nombre, así que su cobertura es la columna **Solo nombre**. El mapa manual es la única vía para que esas cartas lleguen bien clasificadas al A/B.
+
+La caché de clasificación se indexa por `id` **y** texto clasificable, de modo que una llamada con solo el nombre no comparte resultado con otra de ficha completa. `clearHeroTypeCache()` vacía ambas cachés para scripts que comparan asignaciones.
+
 ## Las hojas
 
 - **Instrucciones**: metodología, reglas del juego que afectan al balance y plan por fases.

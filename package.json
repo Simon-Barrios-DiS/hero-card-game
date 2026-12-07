@@ -19,6 +19,7 @@
     "balance:check": "tsx scripts/balance-check.ts",
     "abilities:check": "tsx scripts/verify-abilities.ts",
     "abilities:simulate": "tsx scripts/simulate-abilities.ts",
+    "types:audit": "tsx scripts/types-audit.ts",
     "server:dev": "npm --prefix server run dev",
     "server:deploy": "npm --prefix server run deploy",
     "db:generate": "npm --prefix server run db:generate",
