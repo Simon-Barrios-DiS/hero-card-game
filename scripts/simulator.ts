@@ -14,7 +14,7 @@
  *
  * Los resultados se escriben en `balance/simulador/` (ignorada por git).
  */
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { chooseAiMove } from '../src/game/ai';
@@ -412,7 +412,35 @@ interface CatalogCard {
   power: number;
 }
 
+interface HeroFicha {
+  fullName?: string;
+  occupation?: string;
+  groupAffiliation?: string;
+  aliases?: string[];
+}
+
+/**
+ * Campos de ficha que usa la heurística de tipos. `balance/cartas.csv` no los
+ * trae, así que el snapshot vive en `balance/fichas.json` (npm run balance:fichas).
+ * Si falta el archivo se sigue jugando, pero los tipos caen a nombre y defecto.
+ */
+function loadFichas(): Record<string, HeroFicha> {
+  if (!existsSync('balance/fichas.json')) {
+    console.warn(
+      'Aviso: falta balance/fichas.json; los tipos se clasifican solo con el nombre. Ejecuta npm run balance:fichas.',
+    );
+    return {};
+  }
+  const payload = JSON.parse(readFileSync('balance/fichas.json', 'utf8')) as {
+    heroes?: Record<string, HeroFicha>;
+  };
+  return payload.heroes ?? {};
+}
+
 function loadCatalog(): CatalogCard[] {
+  const fichas = loadFichas();
+  let withFicha = 0;
+
   const text = readFileSync('balance/cartas.csv', 'utf8').replace(/^\uFEFF/, '');
   const lines = text.trim().split(/\r?\n/);
   const header = lines[0].split(';');
@@ -436,10 +464,13 @@ function loadCatalog(): CatalogCard[] {
     const stats = BALANCE_BASELINE[id];
     if (!Number.isInteger(id) || !stats) continue;
 
+    const ficha = fichas[String(id)] ?? {};
+    if (Object.keys(ficha).length > 0) withFicha += 1;
+
     const hero: Hero = {
       id,
       name: cells[nameColumn] ?? `Hero ${id}`,
-      fullName: '',
+      fullName: ficha.fullName ?? '',
       publisher: cells[publisherColumn] ?? 'Independiente',
       alignment: cells[alignmentColumn] ?? 'neutral',
       imageUrl: '',
@@ -452,10 +483,10 @@ function loadCatalog(): CatalogCard[] {
         combat: stats.combat ?? 0,
       },
       firstAppearance: '',
-      aliases: [],
-      occupation: '',
+      aliases: ficha.aliases ?? [],
+      occupation: ficha.occupation ?? '',
       base: '',
-      groupAffiliation: '',
+      groupAffiliation: ficha.groupAffiliation ?? '',
       appearance: {
         gender: '',
         race: '',
@@ -473,6 +504,8 @@ function loadCatalog(): CatalogCard[] {
       power: heroPower(hero),
     });
   }
+
+  console.log(`Ficha de tipos: ${withFicha}/${cards.length} cartas con contexto completo.`);
 
   return cards;
 }

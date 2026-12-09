@@ -1,23 +1,21 @@
 /**
  * Auditoría de cobertura de tipos temáticos.
  *
- * Cruza `balance/cartas.csv` con el espejo público de Superhero API para
- * clasificar cada carta con la ficha completa (nombre, nombre real, ocupación,
- * grupo y alias) y compararla con la clasificación que ve el simulador, que
- * solo tiene id y nombre.
+ * Cruza `balance/cartas.csv` con `balance/fichas.json` (snapshot de nombre
+ * real, ocupación, afiliación y alias) para clasificar cada carta con la ficha
+ * completa y compararla con la clasificación que ve el simulador cuando solo
+ * tiene id y nombre.
+ *
+ * El snapshot se regenera con `npm run balance:fichas`. Es de solo lectura: no
+ * toca la base de datos ni el catálogo.
  *
  * Uso:
  *   npm run types:audit
  *   npm run types:audit -- --list          # detalla el Humano no manual
  *   npm run types:audit -- --top 200       # limita los cortes al top N
  *   npm run types:audit -- --json          # salida legible por máquina
- *
- * El espejo se cachea en `%TEMP%/heroes-all.json`; si no existe se descarga.
- * No toca la base de datos ni el catálogo: es una herramienta de lectura.
  */
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { existsSync, readFileSync } from 'node:fs';
 import {
   HERO_TYPE_DEFINITIONS,
   HERO_TYPE_IDS,
@@ -28,16 +26,14 @@ import {
   type HeroTypeSubject,
 } from '../src/data/heroTypes';
 
-const MIRROR_API = 'https://akabab.github.io/superhero-api/api/all.json';
-const MIRROR_CACHE = join(tmpdir(), 'heroes-all.json');
 const CARDS_CSV = 'balance/cartas.csv';
+const FICHAS_JSON = 'balance/fichas.json';
 
-interface ApiHero {
-  id: number;
-  name: string;
-  biography?: { fullName?: string; aliases?: string[] };
-  work?: { occupation?: string };
-  connections?: { groupAffiliation?: string };
+interface HeroFicha {
+  fullName?: string;
+  occupation?: string;
+  groupAffiliation?: string;
+  aliases?: string[];
 }
 
 interface Card {
@@ -112,27 +108,14 @@ function parseCards(path: string): Card[] {
   return cards;
 }
 
-async function loadMirror(): Promise<ApiHero[]> {
-  if (existsSync(MIRROR_CACHE)) {
-    return JSON.parse(readFileSync(MIRROR_CACHE, 'utf8')) as ApiHero[];
+function loadFichas(): Record<string, HeroFicha> {
+  if (!existsSync(FICHAS_JSON)) {
+    throw new Error(`Falta ${FICHAS_JSON}. Ejecuta npm run balance:fichas.`);
   }
-  console.log(`Descargando espejo de Superhero API en ${MIRROR_CACHE}…`);
-  const response = await fetch(MIRROR_API, { headers: { Accept: 'application/json' } });
-  if (!response.ok) throw new Error(`El espejo respondió HTTP ${response.status}.`);
-  const payload = (await response.json()) as ApiHero[];
-  writeFileSync(MIRROR_CACHE, JSON.stringify(payload));
-  return payload;
-}
-
-function subjectOf(hero: ApiHero): HeroTypeSubject {
-  return {
-    id: hero.id,
-    name: hero.name,
-    fullName: hero.biography?.fullName ?? '',
-    occupation: hero.work?.occupation ?? '',
-    groupAffiliation: hero.connections?.groupAffiliation ?? '',
-    aliases: hero.biography?.aliases ?? [],
+  const payload = JSON.parse(readFileSync(FICHAS_JSON, 'utf8')) as {
+    heroes?: Record<string, HeroFicha>;
   };
+  return payload.heroes ?? {};
 }
 
 function countByType(rows: Row[], pick: (row: Row) => HeroTypeInfo): Record<HeroType, number> {
@@ -231,21 +214,21 @@ function printDefaults(rows: Row[], limit: number | null): void {
 async function main(): Promise<void> {
   const options = parseOptions(process.argv.slice(2));
   const cards = parseCards(CARDS_CSV);
-  const mirror = await loadMirror();
-  const byId = new Map(mirror.map((hero) => [hero.id, hero]));
+  const fichas = loadFichas();
 
   const rows: Row[] = [];
   let missing = 0;
   clearHeroTypeCache();
   for (const card of cards) {
-    const hero = byId.get(card.id);
-    if (!hero) {
+    const ficha = fichas[String(card.id)];
+    if (!ficha) {
       missing += 1;
       continue;
     }
     // El nombre y la ficha completa usan claves de caché distintas, así que
     // ambos resultados conviven sin pisarse.
-    const full = heroTypeInfo(subjectOf(hero));
+    const subject: HeroTypeSubject = { id: card.id, name: card.name, ...ficha };
+    const full = heroTypeInfo(subject);
     const nameOnly = heroTypeInfo({ id: card.id, name: card.name });
     rows.push({ ...card, full, nameOnly });
   }

@@ -1,0 +1,5458 @@
+{
+  "source": "https://akabab.github.io/superhero-api/api/all.json",
+  "note": "Snapshot de los campos que usa la heurística de tipos. Regenerar con npm run balance:fichas.",
+  "heroes": {
+    "1": {
+      "fullName": "Richard Milhouse Jones",
+      "occupation": "Musician, adventurer, author; formerly talk show host",
+      "groupAffiliation": "Hulk Family; Excelsior (sponsor), Avengers (honorary member); formerly partner of the Hulk, Captain America and Captain Marvel; Teen Brigade; ally of Rom",
+      "aliases": [
+        "Rick Jones"
+      ]
+    },
+    "2": {
+      "fullName": "Abraham Sapien",
+      "occupation": "Paranormal Investigator",
+      "groupAffiliation": "Bureau for Paranormal Research and Defense",
+      "aliases": [
+        "Langdon Everett Caul",
+        "Abraham Sapien",
+        "Langdon Caul"
+      ]
+    },
+    "3": {
+      "occupation": "Green Lantern, former history professor",
+      "groupAffiliation": "Green Lantern Corps, Black Lantern Corps",
+      "aliases": [
+        "Lagzia"
+      ]
+    },
+    "4": {
+      "fullName": "Emil Blonsky",
+      "occupation": "Ex-Spy",
+      "groupAffiliation": "former member of the crew of the Andromeda Starship, ally of the Abominations and Forgotten",
+      "aliases": [
+        "Agent R-7",
+        "Ravager of Worlds"
+      ]
+    },
+    "5": {
+      "fullName": "Abraxas",
+      "occupation": "Dimensional destroyer",
+      "groupAffiliation": "Cosmic Beings",
+      "aliases": [
+        "-"
+      ]
+    },
+    "6": {
+      "fullName": "Carl Creel",
+      "occupation": "Professional criminal; former professional boxer",
+      "groupAffiliation": "Masters of Evil, Lethal Legion; formerly Worthy, Frightful Four: former agent of Loki and They Who Wield Power",
+      "aliases": [
+        "Greithoth",
+        "\"Crusher\" Creel",
+        "Rocky Davis",
+        "Dynamite Davis",
+        "Lightningbolt",
+        "Prisoner #24957"
+      ]
+    },
+    "7": {
+      "occupation": "former samurai swordsman, former British mercenary commander, former soldier in the Confederate Army",
+      "groupAffiliation": "-",
+      "aliases": [
+        "Takezo Kensei",
+        "Richard Sanders"
+      ]
+    },
+    "8": {
+      "fullName": "Adam Strange",
+      "occupation": "Adventurer, archaelogist, ambassador",
+      "groupAffiliation": "Omega Men, L.E.G.I.O.N., R.E.B.E.L.S., formerly Seven Soldiers of Victory",
+      "aliases": [
+        "Warrior of Two Worlds",
+        "Savior of Rann"
+      ]
+    },
+    "10": {
+      "fullName": "Bob",
+      "occupation": "Mercenary, janitor; former pirate, terrorist",
+      "groupAffiliation": "A.I.M., Deadpool; formerly Agency X, Hydra",
+      "aliases": [
+        "Bob",
+        "agent of Hydra",
+        "Bob",
+        "agent of A.I.M"
+      ]
+    },
+    "11": {
+      "fullName": "Christoph Nord",
+      "occupation": "Mercenary, former government operative, freedom fighter",
+      "groupAffiliation": "Formerly Weapon X, Weapon Plus, Team X, Cell Six, former bodyguard of Psi-Borg, former agent of Major Barrington",
+      "aliases": [
+        "Maverick"
+      ]
+    },
+    "12": {
+      "fullName": "Gabriel Lan",
+      "occupation": "Former starship captain, Herald of Galactus",
+      "groupAffiliation": "Former member of Nova Corps, Heralds of Galactus",
+      "aliases": [
+        "-"
+      ]
+    },
+    "13": {
+      "fullName": "Francis",
+      "occupation": "-",
+      "groupAffiliation": "Formerly Weapon X",
+      "aliases": [
+        "\"Frankie\"",
+        "the A-Man",
+        "the Attending"
+      ]
+    },
+    "14": {
+      "fullName": "Alan Ladd Wellington Scott",
+      "occupation": "-",
+      "groupAffiliation": "Justice Society of America; Formerly Checkmate; the Sentinels of Magic; Formerly All-Star Squadron",
+      "aliases": [
+        "Green Lantern",
+        "White King",
+        "Sentinal"
+      ]
+    },
+    "15": {
+      "fullName": "Alexander J. Mercer",
+      "occupation": "-",
+      "groupAffiliation": "Gentek, The Infected",
+      "aliases": [
+        "Prototype",
+        "Zues",
+        "Blacklight"
+      ]
+    },
+    "17": {
+      "fullName": "Alfred Thaddeus Crane Pennyworth",
+      "occupation": "Butler; Caretaker, former Actor; Field Medic; Government Agent",
+      "groupAffiliation": "Batman Family, Outsiders",
+      "aliases": [
+        "Alfred Beagle"
+      ]
+    },
+    "18": {
+      "fullName": "Xenomorph",
+      "occupation": "-",
+      "groupAffiliation": "-",
+      "aliases": [
+        "-"
+      ]
+    },
+    "20": {
+      "occupation": "-",
+      "groupAffiliation": "Formerly the Secret Society of Super Villains",
+      "aliases": [
+        "Professor Ivos Amazing Android",
+        "Timazo",
+        "Humazo",
+        "Hourmazo"
+      ]
+    },
+    "23": {
+      "fullName": "Liam",
+      "occupation": "-",
+      "groupAffiliation": "-",
+      "aliases": [
+        "Angelus",
+        "Twilight"
+      ]
+    },
+    "24": {
+      "fullName": "Warren Kenneth Worthington III",
+      "occupation": "Adventurer, chairman & principal stockholder of Worthington Industries, former terrorist",
+      "groupAffiliation": "X-Men, Mutantes Sans Fronti?res, Hellfire Club; formerly Secret Defenders, X-Factor/X-Terminators, Horsemen of Apocalypse, Defenders, Death's champions, Champions of Los Angeles",
+      "aliases": [
+        "Formerly Death",
+        "Dark Angel",
+        "Angel",
+        "Avenging Angel",
+        "Archangel"
+      ]
+    },
+    "25": {
+      "fullName": "Christina",
+      "occupation": "-",
+      "groupAffiliation": "-",
+      "aliases": [
+        "Angel",
+        "Dusty"
+      ]
+    },
+    "26": {
+      "fullName": "Angel Salvadore Bohusk",
+      "occupation": "-",
+      "groupAffiliation": "Formerly New Warriors; Special Class",
+      "aliases": [
+        "Tempest"
+      ]
+    },
+    "28": {
+      "fullName": "Bernhard Baker",
+      "occupation": "-",
+      "groupAffiliation": "Formerly Animal Masters, Forgotten Heroes, Justice League of America, Justice League Europe",
+      "aliases": [
+        "The Human Zoo; A-Man; The Man with Animal Powers"
+      ]
+    },
+    "29": {
+      "fullName": "Annihilus",
+      "occupation": "Conqueror, scavenger",
+      "groupAffiliation": "Sometime ally of Blastaar",
+      "aliases": [
+        "The Living Death That Walks",
+        "Lord of the Negative Zone"
+      ]
+    },
+    "30": {
+      "fullName": "Hank Pym",
+      "occupation": "Adventurer, Biochemist, former manager of Avengers Compound",
+      "groupAffiliation": "Avengers Academy, Secret Avengers; formerly Mighty Avengers, Avengers (founding member), Defenders, Future Iron Man's Team",
+      "aliases": [
+        "Hank Pym",
+        "Doctor Pym",
+        "Ant-Man",
+        "Goliath",
+        "Yellowjacket",
+        "Wasp",
+        "Earth's Scientist Supreme"
+      ]
+    },
+    "31": {
+      "fullName": "Scott Lang",
+      "occupation": "Electronics Technician,",
+      "groupAffiliation": "Ant-Man Security Solutions; formerly Future Foundation (leader), Fantastic Four (leader), Defenders, Avengers, Heroes For Hire, Stark Industries",
+      "aliases": [
+        "Myrmidon",
+        "Scott Edward Harris Lang"
+      ]
+    },
+    "32": {
+      "occupation": "-",
+      "groupAffiliation": "Sinestro Corps, Weaponers of Qward, Thunderers of Qward, Shadow Demons",
+      "aliases": [
+        "Monitor",
+        "Mobius"
+      ]
+    },
+    "34": {
+      "fullName": "Eddie Brock",
+      "occupation": "Vigilante; former journalist for the Daily Globe",
+      "groupAffiliation": "-",
+      "aliases": [
+        "Eddie",
+        "Edwin Brock",
+        "Venom",
+        "Lethal Protector",
+        "White Venom",
+        "998th"
+      ]
+    },
+    "35": {
+      "fullName": "En Sabah Nur",
+      "occupation": "Student; formerly Conqueror; Scientist",
+      "groupAffiliation": "Clan Akkaba, employer of Apocalypse's Horsemen, Dark Riders, former employer of the Alliance of Evil, 198",
+      "aliases": [
+        "The Eternal One",
+        "the High Lord",
+        "Set",
+        "Huitxilopochti",
+        "Sauru",
+        "Kali-Ma"
+      ]
+    },
+    "36": {
+      "fullName": "Arthur Curry, Jr.",
+      "occupation": "-",
+      "groupAffiliation": "Aquaman Family",
+      "aliases": [
+        "-"
+      ]
+    },
+    "37": {
+      "fullName": "Garth",
+      "occupation": "Adventurer; Magician, former Sidekick",
+      "groupAffiliation": "Aquaman Family; formerly Black Lantern Corps, Sentinels of Magic, Teen Titans",
+      "aliases": [
+        "-"
+      ]
+    },
+    "38": {
+      "fullName": "Orin",
+      "occupation": "Protector of the Seas and Oceans, King of Poseidonis",
+      "groupAffiliation": "Justice League, Aquaman Family, Atlantean Royal Family; formerly Black Lantern Corps, Justice League International, Justice League Detroit, U.N.",
+      "aliases": [
+        "Dweller in the Depths",
+        "Swimmer",
+        "Waterbearer",
+        "Mental Man",
+        "Aquaboy",
+        "Water Wraith"
+      ]
+    },
+    "39": {
+      "fullName": "Julia Carpenter",
+      "occupation": "Adventurer, fugitive, former government agent",
+      "groupAffiliation": "Omega Flight, formerly Commission on Superhuman Activities , Freedom Force , Avengers , Secret Defenders , Force Works , Queen?s Vengeance , West Coast Avengers, Secret Avengers (Civil War)",
+      "aliases": [
+        "Spider-Woman",
+        "Madame Web"
+      ]
+    },
+    "40": {
+      "fullName": "Warren Kenneth Worthington III",
+      "occupation": "Adventurer, Chairman & principal stockholder of Worthington Industries, Multi-Millionaire, Heir, former terrorist",
+      "groupAffiliation": "X-Men (founding member); X-Force; Mutantes Sans Fronti?res; Hellfire Club; formerly X-Club (founding member); Death's champions; Secret Defenders; X-Factor/X-Terminators (founding member); Horsemen of Apocalypse; Defenders; Champions of Los Angeles (fou",
+      "aliases": [
+        "War",
+        "Dark Angel",
+        "Death",
+        "Avenging Angel"
+      ]
+    },
+    "41": {
+      "fullName": "Philippa Sontag",
+      "occupation": "Terrorist",
+      "groupAffiliation": "Marauders formerly, 198, Femizons",
+      "aliases": [
+        "-"
+      ]
+    },
+    "42": {
+      "fullName": "Ardina",
+      "occupation": "-",
+      "groupAffiliation": "-",
+      "aliases": [
+        "-"
+      ]
+    },
+    "43": {
+      "occupation": "-",
+      "groupAffiliation": "Avengers, Mighty Avengers, Olympic Pantheon; Warhawks",
+      "aliases": [
+        "God of War",
+        "Mister Talon",
+        "Mars",
+        "Warhawk"
+      ]
+    },
+    "44": {
+      "fullName": "Ariel",
+      "occupation": "Leader, refugee alien; former alien mutant-hunter and hedonist",
+      "groupAffiliation": "X-Men, Formerly Fallen Angels",
+      "aliases": [
+        "-"
+      ]
+    },
+    "45": {
+      "fullName": "Hisako Ichiki",
+      "occupation": "Adventurer, student",
+      "groupAffiliation": "X-Men, formerly: Xavier Institute Student Body, New X-Men",
+      "aliases": [
+        "X-Girl",
+        "Kid"
+      ]
+    },
+    "48": {
+      "fullName": "Erik Josten",
+      "occupation": "Adventurer; former professional criminal, mercenary, dock worker, soldier",
+      "groupAffiliation": "Thunderbolts, formerly Revengers, Defenders (New Jersey Initiative team), Masters of Evil, Maggia, Grim Reaper's Lethal Legion, Mandarin's Minions, Emissaries of Evil; former partner of Citizen V (Dallas Riordan) and Swordsman, Count Nefaria's Lethal Legi",
+      "aliases": [
+        "Power Man",
+        "Smuggler",
+        "Goliath",
+        "Shatterfist",
+        "Intruder from Beyond",
+        "Edward Jantzen"
+      ]
+    },
+    "49": {
+      "occupation": "-",
+      "groupAffiliation": "-",
+      "aliases": [
+        "Atlas the Great",
+        "Atlas the Untamed"
+      ]
+    },
+    "52": {
+      "fullName": "Salu Digby",
+      "occupation": "-",
+      "groupAffiliation": "Legion of Super-Heroes",
+      "aliases": [
+        "Shrinking Violet"
+      ]
+    },
+    "53": {
+      "fullName": "Ray Palmer",
+      "occupation": "Physics Professor",
+      "groupAffiliation": "Justice League of America, formerly; Suicide Squad, Teen Titans",
+      "aliases": [
+        "The Mighty Mite",
+        "the Tiny Titan",
+        "the World's Smallest Hero"
+      ]
+    },
+    "56": {
+      "fullName": "Jeanne-Marie Beaubier",
+      "occupation": "Adventurer; former terrorist, nun, history/geography teacher",
+      "groupAffiliation": "Alpha Flight, Alpha Flight (Space Program), Royal Canadian Mounted Police; formerly Weapon X, ally of the Havok's Brotherhood, Headbangers , Children of the Vault, X-Men (interim member)",
+      "aliases": [
+        "Sister Beaubier"
+      ]
+    },
+    "57": {
+      "occupation": "Leader of the Neyaphem",
+      "groupAffiliation": "-",
+      "aliases": [
+        "Semihazah",
+        "Duma",
+        "Keriel",
+        "Mastema",
+        "Beliar",
+        "Gadreel",
+        "Beelzebub",
+        "Satan"
+      ]
+    },
+    "58": {
+      "fullName": "Michael Washington Lane",
+      "occupation": "Former Police Officer, vigilante",
+      "groupAffiliation": "Order of St. Dumas; formerly Gotham City Police Department; Three Ghosts of Batman",
+      "aliases": [
+        "Bat-Devil; Bat-Ghost"
+      ]
+    },
+    "60": {
+      "occupation": "-",
+      "groupAffiliation": "Suicide Squad, The Secret Society of Super Villains",
+      "aliases": [
+        "-"
+      ]
+    },
+    "61": {
+      "fullName": "Sean Cassidy",
+      "occupation": "Currently founder and director of operation for X-Corps, formerly Adventurer and Headmaster at the Massachusetts Academy, in charge of Generation X, Interpol Inspector and Agent, freelance detective, professional criminal, involuntary operative for Factor",
+      "groupAffiliation": "Currently X-Corps, formerly Generation X, Factor Three, X-Men",
+      "aliases": [
+        "Death"
+      ]
+    },
+    "62": {
+      "fullName": "Roberto Velasquez",
+      "occupation": "Adventurer, boxing trainer, former boxer",
+      "groupAffiliation": "Captain America, Pro-Registration forces",
+      "aliases": [
+        "-"
+      ]
+    },
+    "63": {
+      "fullName": "Barbara Gordon",
+      "occupation": "-",
+      "groupAffiliation": "-",
+      "aliases": [
+        "Oracle",
+        "Bluebelle"
+      ]
+    },
+    "66": {
+      "fullName": "Cassandra Cain",
+      "occupation": "-",
+      "groupAffiliation": "Titans East, League of Assassins, Batman Family, Justice League Elite, Young Justice",
+      "aliases": [
+        "Kasumi",
+        "various mundane persona,"
+      ]
+    },
+    "68": {
+      "fullName": "Stephanie Brown",
+      "occupation": "College student at Gotham University",
+      "groupAffiliation": "The Batman Family, formerly the Birds of Prey, Tim Drake (on-and-off boyfriend)",
+      "aliases": [
+        "Steph",
+        "Robin",
+        "Marion Todd",
+        "Spoiler"
+      ]
+    },
+    "69": {
+      "fullName": "Terry McGinnis",
+      "occupation": "-",
+      "groupAffiliation": "Batman Family, Justice League Unlimited",
+      "aliases": [
+        "Batman II",
+        "The Tomorrow Knight",
+        "The second Dark Knight",
+        "The Dark Knight of Tomorrow",
+        "Batman Beyond"
+      ]
+    },
+    "70": {
+      "fullName": "Bruce Wayne",
+      "occupation": "Businessman",
+      "groupAffiliation": "Batman Family, Batman Incorporated, Justice League, Outsiders, Wayne Enterprises, Club of Heroes, formerly White Lantern Corps, Sinestro Corps",
+      "aliases": [
+        "Insider",
+        "Matches Malone"
+      ]
+    },
+    "71": {
+      "fullName": "Dick Grayson",
+      "occupation": "-",
+      "groupAffiliation": "Justice League Of America, Batman Family",
+      "aliases": [
+        "Dick Grayson"
+      ]
+    },
+    "72": {
+      "fullName": "Lemar Hoskins",
+      "occupation": "Former wrestler, federal operative",
+      "groupAffiliation": "Formerly Wild Pack, Bold Urban Commandos (Buckies), former partner of U.S.Agent, operative of the Commission on Superhuman Activities",
+      "aliases": [
+        "Bucky"
+      ]
+    },
+    "73": {
+      "fullName": "Katherine Rebecca Kane",
+      "occupation": "-",
+      "groupAffiliation": "Batman Family (unofficially), D.E.O, Unknowns",
+      "aliases": [
+        "-"
+      ]
+    },
+    "75": {
+      "fullName": "Henry Philip McCoy",
+      "occupation": "Biochemist, formerly Xavier Institute for Higher Learning science and math Instructor, mutant activist, college lecturer, researcher, professional wrestler",
+      "groupAffiliation": "Secret Avengers, S.W.O.R.D.; formerly X-Men (founding member); X-Club (founding member); Initiative; 198; X-Treme X-Men; Acolytes (while mind-controlled); Queen's Vengeance; X-Factor/X-Terminators (founding member); Rejects; Defenders, Avengers",
+      "aliases": [
+        "Dr. McCoy",
+        "Hanko",
+        "Kreature",
+        "Mutate #666",
+        "Magilla Gorilla",
+        "Golden Armed Boy"
+      ]
+    },
+    "76": {
+      "fullName": "Garfield Mark Logan",
+      "occupation": "Adventurer, Struggling Actor",
+      "groupAffiliation": "Teen Titans; former member of the original Doom Patrol, Titans West",
+      "aliases": [
+        "Changeling",
+        "Beast-Brat",
+        "Green Jeans",
+        "Salad-head",
+        "Sprout",
+        "Tork",
+        "Craig Logan"
+      ]
+    },
+    "78": {
+      "fullName": "Benjamin Kirby Tennyson",
+      "occupation": "-",
+      "groupAffiliation": "-",
+      "aliases": [
+        "Ben Ten"
+      ]
+    },
+    "79": {
+      "fullName": "Beta Ray Bill (translation of his Korbinite name)",
+      "occupation": "Guardian of the Korbinite race",
+      "groupAffiliation": "ally of the Asgardians, Thor Corps, Star Masters",
+      "aliases": [
+        "Beta Ray Thor",
+        "Simon Walters"
+      ]
+    },
+    "80": {
+      "occupation": "Former student",
+      "groupAffiliation": "Was once in a merged form with the Molecule Man but is no longer merged with him.",
+      "aliases": [
+        "Ataxi",
+        "The Beyond Realm",
+        "Frank",
+        "Goblin Force",
+        "Goblin King",
+        "Goblyn King",
+        "Goblin Queen",
+        "The One From Beyond",
+        "God",
+        "Kosmos",
+        "Maker"
+      ]
+    },
+    "81": {
+      "fullName": "Barda Free",
+      "occupation": "-",
+      "groupAffiliation": "Apocalypse, New Gods, Birds of Prey, formerly Female Furies, formerly Justice League of America",
+      "aliases": [
+        "Barda",
+        "the Strongest Woman in the World"
+      ]
+    },
+    "82": {
+      "fullName": "Damon Macready",
+      "occupation": "-",
+      "groupAffiliation": "-",
+      "aliases": [
+        "-"
+      ]
+    },
+    "83": {
+      "fullName": "Frederick Foswell",
+      "occupation": "Reporter, professional criminal",
+      "groupAffiliation": "Daily Bugle, the Enforcers",
+      "aliases": [
+        "Patch"
+      ]
+    },
+    "84": {
+      "occupation": "-",
+      "groupAffiliation": "Alphas",
+      "aliases": [
+        "-"
+      ]
+    },
+    "87": {
+      "fullName": "Jamie Sommers",
+      "occupation": "-",
+      "groupAffiliation": "-",
+      "aliases": [
+        "Clarissa Whyte"
+      ]
+    },
+    "88": {
+      "occupation": "-",
+      "groupAffiliation": "New Mutants, Ani-Mate",
+      "aliases": [
+        "Bird-Boy"
+      ]
+    },
+    "92": {
+      "fullName": "Lucas Bishop",
+      "occupation": "(current) Adventurer, (former) Commander in the XSE (Xavier's Security Enforcers)",
+      "groupAffiliation": "\"Clean City\"; formerly Stryfe; X-Men; X.S.E. (Storm's team); X-Treme X-Men; X.S.E. (Hecate'e's team); The Twelve",
+      "aliases": [
+        "Archbishop"
+      ]
+    },
+    "93": {
+      "fullName": "Bizarro",
+      "occupation": "-",
+      "groupAffiliation": "Superman Revenge Squad; Bizarros of Bizarro World; former associate of the Secret Society of Super-Villains; Joker League of Anarchy; former partner of Batzarro",
+      "aliases": [
+        "-"
+      ]
+    },
+    "95": {
+      "fullName": "Teth-Adam",
+      "occupation": "-",
+      "groupAffiliation": "None; Formerly the Black Marvel Family, Society of Villains, Injustice Society, Justice Society of America",
+      "aliases": [
+        "Hassan Bari",
+        "Theo Adam",
+        "Mighty Adam",
+        "Khem-Adam"
+      ]
+    },
+    "96": {
+      "fullName": "Blackagar Boltagon",
+      "occupation": "King of the Inhumans",
+      "groupAffiliation": "Universal Inhumans; Inhuman Royal Family; formerly Illuminati",
+      "aliases": [
+        "-"
+      ]
+    },
+    "97": {
+      "fullName": "Laurel Lance",
+      "occupation": "Detective/Crime-fighter, Chairperson of the Justice League of America; former florist, judo instructor",
+      "groupAffiliation": "Birds of Prey; formerly Justice League of America, Justice Society of America, Justice League Task Force, Justice League International, Team Arrow",
+      "aliases": [
+        "Dinah Laurel Lance Queen; Dinah Laurel Lance-Windrow"
+      ]
+    },
+    "98": {
+      "fullName": "Dinah Drake Lance",
+      "occupation": "Florist, former private investigator",
+      "groupAffiliation": "Justice Society of America",
+      "aliases": [
+        "-"
+      ]
+    },
+    "99": {
+      "fullName": "Felicia Hardy",
+      "occupation": "Cat burglar; Private investigator, founder of Cat's Eye Investigations.",
+      "groupAffiliation": "Formerly Heroes for Hire",
+      "aliases": [
+        "Felicity Harmon"
+      ]
+    },
+    "100": {
+      "occupation": "-",
+      "groupAffiliation": "-",
+      "aliases": [
+        "Barry Allen",
+        "Flashback",
+        "Slow Lightning",
+        "Black Racer",
+        "Death Flash",
+        "God of Death"
+      ]
+    },
+    "102": {
+      "fullName": "Dane Whitman",
+      "occupation": "Adventurer, scientist; former crusader",
+      "groupAffiliation": "MI-13; formerly Avengers, Masters of Evil (as a mole), Excalibur, Heroes for Hire, Ultraforce (in the Ultraverse), Defenders, Knights of Wundagore, Queen's Vengeance, King Richard's Army",
+      "aliases": [
+        "The Pendragon",
+        "Gann Josin",
+        "Eobar Garrington"
+      ]
+    },
+    "103": {
+      "fullName": "Jefferson Pierce",
+      "occupation": "Crime Fighter, High School teacher, Former gold-medal-winning Olympic Decathlete, formerly Secretary of Education under Presidents Pete Ross and Lex Luthor.",
+      "groupAffiliation": "Justice League of America (current), formerly Presidential Cabinet, The Outsiders (sporadically), Batman's Brother Eye attack group",
+      "aliases": [
+        "-"
+      ]
+    },
+    "104": {
+      "fullName": "Tanya Sealy",
+      "occupation": "Mercenary, professional criminal, former call girl",
+      "groupAffiliation": "Serpent Squad, Serpent Society, BAD Girls",
+      "aliases": [
+        "Tanya Sweet"
+      ]
+    },
+    "105": {
+      "fullName": "David",
+      "occupation": "-",
+      "groupAffiliation": "-",
+      "aliases": [
+        "Devil Ray",
+        "Scourge of the Seven Seas",
+        "Yellow Lantern"
+      ]
+    },
+    "106": {
+      "fullName": "T'Challa",
+      "occupation": "King and Chieftain of Wakanda, scientist; former school teacher",
+      "groupAffiliation": "Formerly Fantastic Four, Secret Avengers, Avengers, Pendragons, Queen's Vengeance, former Fantastic Force financier",
+      "aliases": [
+        "Mr. Okonkwo",
+        "The Man Without Fear",
+        "Luke Charles",
+        "Black Leopard",
+        "the Client",
+        "Coal Tiger",
+        "has impersonated Daredevil and others on occasion"
+      ]
+    },
+    "107": {
+      "fullName": "Natasha Romanoff",
+      "occupation": "Adventurer, Intelligence agent, former ballerina",
+      "groupAffiliation": "Secret Avengers; formerly Thunderbolts (as Yelena Belova), Nick Fury, Mighty Avengers, S.H.I.E.L.D., Avengers, Champions of Los Angeles, Lady Liberators, KGB, \"Marvel Knights\", partner of Daredevil, Hawkeye, Boris Turgenov, Logan",
+      "aliases": [
+        "Yelena Belova",
+        "Natasha Romanoff",
+        "Natasha",
+        "Tasha",
+        "Madame Natasha",
+        "Nancy Rushman",
+        "Laura Matthers",
+        "Nadine Roman",
+        "\"Oktober\"",
+        "Black Pearl",
+        "Ebon Flame"
+      ]
+    },
+    "109": {
+      "occupation": "Assassin, enforcer",
+      "groupAffiliation": "Lilin; Deathwatch; Hood's gang",
+      "aliases": [
+        "-"
+      ]
+    },
+    "110": {
+      "fullName": "Joseph Manfredi",
+      "occupation": "-",
+      "groupAffiliation": "Heavy Mettle; (formerly) Masters of Evil, Skeleton Crew, Circus of Crime; (formerly) division leader of Hydra",
+      "aliases": [
+        "Blackwing",
+        "Joe Manfredi",
+        "Joe Silvermane",
+        "Guiseppi Manfredi"
+      ]
+    },
+    "111": {
+      "fullName": "Lucian",
+      "occupation": "Freedom Fighter",
+      "groupAffiliation": "Underground Legion",
+      "aliases": [
+        "Pelops",
+        "Black Wolf"
+      ]
+    },
+    "112": {
+      "fullName": "Eric Brooks",
+      "occupation": "Vampire hunter, former private investigator.",
+      "groupAffiliation": "Formerly Noah van Helsing's vampire hunters, Nightstalkers, Midnight Sons, the Nine, Quincy Harker's vampire hunters, Ogun Strong's vampire hunters, Bloodshadows gang",
+      "aliases": [
+        "Switchblade",
+        "Frank Blade",
+        "Daywalker"
+      ]
+    },
+    "114": {
+      "fullName": "Roxanne Washington",
+      "occupation": "-",
+      "groupAffiliation": "-",
+      "aliases": [
+        "-"
+      ]
+    },
+    "115": {
+      "fullName": "Clarice Ferguson",
+      "occupation": "Adventurer, freedom fighter",
+      "groupAffiliation": "New Mutants; formerly X-Men, Selene's Inner Circle",
+      "aliases": [
+        "-"
+      ]
+    },
+    "118": {
+      "fullName": "Donald Gill",
+      "occupation": "Adventurer; former mercenary and professional criminal",
+      "groupAffiliation": "Formerly Thunderbolts, Hammer Industries",
+      "aliases": [
+        "-"
+      ]
+    },
+    "119": {
+      "fullName": "Frederick J. Dukes",
+      "occupation": "Former criminal, terrorist, government agent, carnival performer",
+      "groupAffiliation": "X-Cell, formerly X-Corps, Magneto's army, Brotherhood Of Evil Mutants, Freedom Force, Factor Three, former partner of Unus",
+      "aliases": [
+        "-"
+      ]
+    },
+    "120": {
+      "fullName": "Jackie Lukus",
+      "occupation": "Architect, former vigilante",
+      "groupAffiliation": "-",
+      "aliases": [
+        "-"
+      ]
+    },
+    "121": {
+      "fullName": "Lemuel Krug",
+      "occupation": "-",
+      "groupAffiliation": "X-Peditioners, formerly X-Men, Halo City Protectorate, Oasis",
+      "aliases": [
+        "Lemuel Halcon"
+      ]
+    },
+    "126": {
+      "fullName": "Jaime Reyes",
+      "occupation": "Student",
+      "groupAffiliation": "Justice League International,Posse; Teen Titans",
+      "aliases": [
+        "Scooter"
+      ]
+    },
+    "127": {
+      "occupation": "Bounty Hunter",
+      "groupAffiliation": "-",
+      "aliases": [
+        "Teff",
+        "Sava Brek Madak",
+        "Jaster Mereel",
+        "Mandalore",
+        "Mand'alor"
+      ]
+    },
+    "130": {
+      "fullName": "Tabitha Smith",
+      "occupation": "Adventurer, former student, thief",
+      "groupAffiliation": "Formerly Utopians, X-Men (New Charles Xavier School member), X-Force, X-Men, Nextwave, The Underground, Genoshan Mutates, New Mutants, X-Terminators (founding member), X-Factor (trainee), Fallen Angels, Beyonder (associate)",
+      "aliases": [
+        "Time Bomb",
+        "Boomer",
+        "Meltdown",
+        "Tabby",
+        "Firecracker",
+        "Mutate #35",
+        "Nancy Forrester"
+      ]
+    },
+    "135": {
+      "fullName": "Madison Jeffries",
+      "occupation": "Inventor, former soldier",
+      "groupAffiliation": "Alpha Flight, Gamma Flight, Zodiac, Team_Weapon_X",
+      "aliases": [
+        "Gemini",
+        "Jack-In-The-Box"
+      ]
+    },
+    "136": {
+      "fullName": "Vril Dox",
+      "occupation": "-",
+      "groupAffiliation": "Lex Luthor",
+      "aliases": [
+        "Milton Fine"
+      ]
+    },
+    "137": {
+      "fullName": "Querl Dox",
+      "occupation": "-",
+      "groupAffiliation": "Legion of Super-Heroes",
+      "aliases": [
+        "-"
+      ]
+    },
+    "139": {
+      "fullName": "Seth Brundle",
+      "occupation": "Scientist",
+      "groupAffiliation": "-",
+      "aliases": [
+        "The Fly"
+      ]
+    },
+    "140": {
+      "fullName": "Buffy Anne Summers",
+      "occupation": "Slayer ; (formerly) Waitress ; DoubleMeat Palace employee ; Sunnydale High Counselor",
+      "groupAffiliation": "Slayer Army, Scooby Gang, (formerly) The Initiative, Watchers Council",
+      "aliases": [
+        "Anne",
+        "The Chosen One",
+        "The Vampire Slayer",
+        "The Slayer",
+        "Buff",
+        "B",
+        "The Buffster",
+        "Belinda",
+        "Joan"
+      ]
+    },
+    "141": {
+      "fullName": "Lester",
+      "occupation": "Assassin, professional criminal, former mercenary",
+      "groupAffiliation": "Formerly Dark Avengers, Thunderbolts, employee of Kingpin, Purple Man, Eric Slaughter, Mysterio; formerly US Army",
+      "aliases": [
+        "Benjamin Poindexter",
+        "Daredevil",
+        "Punisher",
+        "Bullseye",
+        "Hawkeye",
+        "pitcher"
+      ]
+    },
+    "142": {
+      "fullName": "Karen Beecher",
+      "occupation": "-",
+      "groupAffiliation": "Doom Patrol, S.T.A.R. Labs, Formerly Teen Titans",
+      "aliases": [
+        "-"
+      ]
+    },
+    "144": {
+      "fullName": "Ryuko Orsono",
+      "occupation": "-",
+      "groupAffiliation": "Teen Titans",
+      "aliases": [
+        "-"
+      ]
+    },
+    "145": {
+      "fullName": "Nathan Summers",
+      "occupation": "(current) Adventurer, (former) freedom fighter, United States government agent, mercenary, combat instructor for X-Force",
+      "groupAffiliation": "X-Force, (former) X-Men, Clan Askani, Clan Chosen, Six Pack (formerly Wild Pack II)",
+      "aliases": [
+        "Chosen One",
+        "Soldier X",
+        "Nathan Dayspring",
+        "Askani'son",
+        "Nathan Dayspring Summers",
+        "Nathan Winters",
+        "The Traveller",
+        "The Saviour"
+      ]
+    },
+    "146": {
+      "fullName": "Callisto",
+      "occupation": "-",
+      "groupAffiliation": "Excalibur, Morlocks, Gene Nation",
+      "aliases": [
+        "-"
+      ]
+    },
+    "147": {
+      "occupation": "-",
+      "groupAffiliation": "Alphas",
+      "aliases": [
+        "-"
+      ]
+    },
+    "148": {
+      "fullName": "Samuel Zachery Guthrie",
+      "occupation": "Adventurer, peacekeeper, former student, mercenary, miner",
+      "groupAffiliation": "X-Men, formerly X.S.E., Mutant Liberation Front, X-Treme X-Men, X-Corporation, X-Force, New Mutants, Hellions, Hellfire Club",
+      "aliases": [
+        "Formerly Samson Guthry",
+        "Sam Guthrie",
+        "Jet-Ass"
+      ]
+    },
+    "149": {
+      "fullName": "Steve Rogers",
+      "occupation": "Adventurer, federal official, intelligence operative; former soldier, Hydra agent, liaison between S.H.I.E.L.D. and the Avengers, police officer, teacher, sparring partner.",
+      "groupAffiliation": "Secret Avengers (Black OPS Unit Formerly,The Avengers, Secret Avengers (Civil War), New Avengers, formerly The Invaders, Secret Defenders The Redeemers; formerly partner of Bucky, Golden Girl, Rick Jones, Falcon, Demolition-Man and Nomad (Jack Monroe)",
+      "aliases": [
+        "Nomad",
+        "The Captain"
+      ]
+    },
+    "150": {
+      "fullName": "Nathaniel Adam",
+      "occupation": "Former Soldier",
+      "groupAffiliation": "Justice League, Extreme Justice, Super Buddies, Living Assault Weapons, Monarch's Army, United States Air Force",
+      "aliases": [
+        "Monarch",
+        "Allen Adam",
+        "Cameron Scott"
+      ]
+    },
+    "151": {
+      "fullName": "Brian Braddock",
+      "occupation": "Adventurer, formerly King of Otherworld, scientist",
+      "groupAffiliation": "Braddock Academy, Captain Britain Corps, MI-13; formerly Excalibur, Hellfire Club (London Branch), Secret Avengers, Court of Otherworld, Knights of Pendragon's ally, Future Iron Man's Team",
+      "aliases": [
+        "Britannic",
+        "Black Bishop",
+        "Jungle Man",
+        "King of Otherworld",
+        "Merlinson"
+      ]
+    },
+    "152": {
+      "fullName": "Leonard Snart",
+      "occupation": "Professional Criminal",
+      "groupAffiliation": "Justice League, Rogues; formerly Secret Society of Super-Villains, Injustice League",
+      "aliases": [
+        "Citizen Cold",
+        "Kid Kold",
+        "Len Snart",
+        "Leonard Snart",
+        "Leonards Wynters",
+        "The Man Who Mastered Absolute Zero"
+      ]
+    },
+    "154": {
+      "fullName": "Jack Brolin",
+      "occupation": "Former Superhero; News Reporter",
+      "groupAffiliation": "-",
+      "aliases": [
+        "-"
+      ]
+    },
+    "156": {
+      "fullName": "Billy Batson",
+      "occupation": "-",
+      "groupAffiliation": "Marvel Family, Justice Society of America",
+      "aliases": [
+        "The World's Mightiest Mortal",
+        "The Big Red Cheese",
+        "Captain Thunder",
+        "Shazam"
+      ]
+    },
+    "157": {
+      "fullName": "Carol Danvers",
+      "occupation": "Former National Aeronautics and Space Administration security Chief, former magazine editor, former freelance writer, former military intelligence officer.",
+      "groupAffiliation": "currently Avengers, former companion to the X-Men (as Carol Danvers), former member of the Starjammers (as Binary), Former Avenger (as Ms. Marvel)",
+      "aliases": [
+        "Ace",
+        "Binary",
+        "Lady Marvel",
+        "Warbird",
+        "others used during her espionage career"
+      ]
+    },
+    "158": {
+      "fullName": "Frederick Christopher Freeman",
+      "occupation": "Adventurer",
+      "groupAffiliation": "Marvel Family, formerly Outsiders and Teen Titans.",
+      "aliases": [
+        "Captain Marvel Jr.",
+        "CM3"
+      ]
+    },
+    "160": {
+      "occupation": "-",
+      "groupAffiliation": "The Planeteers",
+      "aliases": [
+        "The Captain",
+        "CP",
+        "Planet"
+      ]
+    },
+    "162": {
+      "fullName": "Cletus Kasady",
+      "occupation": "-",
+      "groupAffiliation": "Maximum Carnage: (Carrion, Shriek, Demogoblin, Doppelganger)",
+      "aliases": [
+        "Mass Carnage",
+        "999th"
+      ]
+    },
+    "165": {
+      "fullName": "Selina Kyle",
+      "occupation": "Thief",
+      "groupAffiliation": "Batman Family, Outsiders; formerly Birds of Prey, Injustice League, Secret Society of Super-Villains",
+      "aliases": [
+        "The Cat",
+        "Irena Dubrovna",
+        "Elva Barr",
+        "Sadie Kelowski",
+        "Madame Moderne",
+        "Marguerite Tone"
+      ]
+    },
+    "167": {
+      "occupation": "Tracker, adventurer",
+      "groupAffiliation": "Force Works",
+      "aliases": [
+        "-"
+      ]
+    },
+    "169": {
+      "fullName": "Jonothon Evan Starsmore",
+      "occupation": "Adventurer",
+      "groupAffiliation": "X-Men; formerly New Warriors; Clan Akkaba; Weapon X; Generation X",
+      "aliases": [
+        "Decibel",
+        "Jono",
+        "Jono Hex"
+      ]
+    },
+    "170": {
+      "fullName": "Dmitri Anatoly Smerdyakov Kravinoff",
+      "occupation": "-",
+      "groupAffiliation": "The Exterminators; formerly Sinister Six, Sinister Twelve",
+      "aliases": [
+        "Dr. Ashley Kafka",
+        "Dr. Turner",
+        "J. Jonah Jameson",
+        "Torpedo",
+        "Rick Jones",
+        "Dr. Henry Pym",
+        "Peter Parker",
+        "Captain George Stacy",
+        "Dr. Robert Bruce Banner",
+        "General"
+      ]
+    },
+    "171": {
+      "fullName": "Kevin Sidney",
+      "occupation": "Former substitute teacher, adventurer, subversive",
+      "groupAffiliation": "Formerly X-Humed, X-Men, Factor Three",
+      "aliases": [
+        "Professor X",
+        "Professor Charles Xavier"
+      ]
+    },
+    "172": {
+      "fullName": "Priscilla Rich",
+      "occupation": "-",
+      "groupAffiliation": "Villainy Inc",
+      "aliases": [
+        "Kay Carlton",
+        "The Cheetah"
+      ]
+    },
+    "174": {
+      "fullName": "Barbara Minerva",
+      "occupation": "Archaeologist, Anthropologist",
+      "groupAffiliation": "The Society, Injustice League",
+      "aliases": [
+        "Barbara Minerva",
+        "Bride of Urzkartaga",
+        "Priscilla Rich",
+        "Deborah Domaine",
+        "Sabrina Ballesteros"
+      ]
+    },
+    "176": {
+      "fullName": "Carlos Ray Norris",
+      "occupation": "-",
+      "groupAffiliation": "-",
+      "aliases": [
+        "Chuck"
+      ]
+    },
+    "177": {
+      "fullName": "Nathan Heywood",
+      "occupation": "Adventurer, former Professional Football Player",
+      "groupAffiliation": "Justice Society of America",
+      "aliases": [
+        "Buckeye",
+        "Uncle Nate",
+        "Uncle Nathan"
+      ]
+    },
+    "178": {
+      "fullName": "Claire Bennet",
+      "occupation": "High school student, cheerleader",
+      "groupAffiliation": "-",
+      "aliases": [
+        "Vivian Lewis",
+        "Claire Butler"
+      ]
+    },
+    "180": {
+      "fullName": "Tyrone Johnson",
+      "occupation": "Vigilante",
+      "groupAffiliation": "Cloak and Dagger, New Warriors, Marvel Knights",
+      "aliases": [
+        "-"
+      ]
+    },
+    "181": {
+      "fullName": "William Tockman",
+      "occupation": "-",
+      "groupAffiliation": "Clockwatchers, Justice League Antarctica, Suicide Squad, Time Foes",
+      "aliases": [
+        "Tempus Fugit"
+      ]
+    },
+    "185": {
+      "fullName": "Piotr Nikolaievitch Rasputin",
+      "occupation": "(current) Adventurer, student, (former) Artist",
+      "groupAffiliation": "X-Men; formerly Excalibur, Acolytes, Defender",
+      "aliases": [
+        "Pete",
+        "Peter Nicholas",
+        "The Proletarian",
+        "Little Brother"
+      ]
+    },
+    "186": {
+      "fullName": "Vanessa Carlysle",
+      "occupation": "-",
+      "groupAffiliation": "Weapon X/Weapon Plus and Six Pack (as Copycat), X-Force and New Mutants (as Domino)",
+      "aliases": [
+        "Nurse Veronica",
+        "Patricia Muggins",
+        "Titania",
+        "Garrison Kane",
+        "Christina Valentino",
+        "Domino",
+        "Cheryl Marks",
+        "Debbie",
+        "Marguerite",
+        "Amy"
+      ]
+    },
+    "188": {
+      "fullName": "Burchell Clemens",
+      "occupation": "Professional criminal",
+      "groupAffiliation": "Serpent Society",
+      "aliases": [
+        "Quincy McIver"
+      ]
+    },
+    "191": {
+      "fullName": "Crystallia Amaquelin",
+      "occupation": "Mother, adventuress",
+      "groupAffiliation": "Inhumans (Royal Family); formerly Fantastic Four, Avengers, Queen's Vengeance",
+      "aliases": [
+        "Crys",
+        "Exquisite Elemental"
+      ]
+    },
+    "194": {
+      "fullName": "Victor Stone",
+      "occupation": "Adventurer, Teen Titan",
+      "groupAffiliation": "Justice League; formerly Teen Titans, Titans, Titans East, New Teen Titans",
+      "aliases": [
+        "Cyberion Technis",
+        "Omegadrome",
+        "Planet Cyberion"
+      ]
+    },
+    "195": {
+      "fullName": "Henry Henshaw",
+      "occupation": "-",
+      "groupAffiliation": "Alpha Lantern Corps, Manhunters, Warworld, formerly Apokolips and Sinestro Corps",
+      "aliases": [
+        "Grandmaster of the Manhunters",
+        "Herald of the Anti-Monitor",
+        "Alpha-Prime of the Alpha Lanterns"
+      ]
+    },
+    "196": {
+      "fullName": "Scott Summers",
+      "occupation": "Leader of mutant race, adventurer, headmaster, former student, radio announcer",
+      "groupAffiliation": "X-Men (leader, founding member); formerly X-Force (founder); Corsairs (squad leader); The Twelve; X-Factor/X-Terminators (founding member); 198",
+      "aliases": [
+        "Scotty",
+        "Cyke",
+        "Slim",
+        "Fearless Leader",
+        "One-Eye",
+        "Erik the Red",
+        "Slym Dayspring",
+        "Mutate 007",
+        "Apocalypse"
+      ]
+    },
+    "198": {
+      "fullName": "Tandy Bowen",
+      "occupation": "Vigilante",
+      "groupAffiliation": "Cloak and Dagger, Defenders, League of Losers, Marvel Knights, New Warriors, Secret Avengers",
+      "aliases": [
+        "Lady Light"
+      ]
+    },
+    "200": {
+      "fullName": "Daphne Powell",
+      "occupation": "Student",
+      "groupAffiliation": "-",
+      "aliases": [
+        "-"
+      ]
+    },
+    "201": {
+      "fullName": "Matt Murdock",
+      "occupation": "Adventurer, vigilante, Attorney at Law",
+      "groupAffiliation": "none; Formerly: partner of Black Widow (Natasha Romanoff), Defenders, S.H.I.E.L.D., Marvel Knights, Secret Avengers (Civil War), Hand leader.",
+      "aliases": [
+        "Matt",
+        "Jack Batlin",
+        "Kingpin of Crime",
+        "Laurent LeVasseur",
+        "Michael \"Mike\" Murdock",
+        "Scarlet Swashbuckler",
+        "Nameless One",
+        "Kingpin of Hell's Kitchen",
+        "The Man Without Fear",
+        "The Guardian Devil",
+        "DD",
+        "Red",
+        "Hornhead",
+        "Cooper Peyton",
+        "Captain Universe"
+      ]
+    },
+    "202": {
+      "fullName": "Christopher Powell",
+      "occupation": "Retired Superhero",
+      "groupAffiliation": "formerly Loners, New Warriors, Avengers West Coast (reservist), Secret Defenders (founder)",
+      "aliases": [
+        "Bucket-Head",
+        "Edge-Man",
+        "Powell"
+      ]
+    },
+    "203": {
+      "fullName": "Peyton Westlake",
+      "occupation": "Scientist",
+      "groupAffiliation": "-",
+      "aliases": [
+        "-"
+      ]
+    },
+    "204": {
+      "fullName": "Uxas",
+      "occupation": "Dictator of Apokolips",
+      "groupAffiliation": "New Gods of Apokolips(ruler), Secret Society of Supervillains",
+      "aliases": [
+        "Dark God"
+      ]
+    },
+    "206": {
+      "fullName": "Laynia Petrovna",
+      "occupation": "Occupation unknown",
+      "groupAffiliation": "(at death)X-Corps (formerly) Champions, Winter Guard, Soviet Super Soldiers",
+      "aliases": [
+        "Tyomni Zvesda"
+      ]
+    },
+    "207": {
+      "occupation": "-",
+      "groupAffiliation": "-",
+      "aliases": [
+        "Sith",
+        "Master Of The Double-Bladed Lightsaber"
+      ]
+    },
+    "208": {
+      "fullName": "Anakin Skywalker",
+      "occupation": "Sith Lord, Supreme Commander of the Imperial Fleet",
+      "groupAffiliation": "Sith, Galactic Empire",
+      "aliases": [
+        "Lord Vader"
+      ]
+    },
+    "209": {
+      "fullName": "Dashiell Robert Parr",
+      "occupation": "-",
+      "groupAffiliation": "Incredible Family (genetic member), National Supers Agency (ties), Edna Mode (receives costumes and gadgets from her), Frozone (long-time friend), Mirage (ally)",
+      "aliases": [
+        "The Fastest Kid on Earth",
+        "The Dash"
+      ]
+    },
+    "210": {
+      "fullName": "Data",
+      "occupation": "Lieutenant commander",
+      "groupAffiliation": "-",
+      "aliases": [
+        "B-4"
+      ]
+    },
+    "211": {
+      "fullName": "Alison Blaire",
+      "occupation": "Adventurer, singer, former actress, model, revolutionary",
+      "groupAffiliation": "Formerly Excalibur, X-Babies (guardian), Mojoverse Rebellion, X-Men, Cat's Laughing, Gladiators",
+      "aliases": [
+        "Ali",
+        "The Disco Dazzler",
+        "Songbird",
+        "Dazz",
+        "Kimberly Schau",
+        "Ally"
+      ]
+    },
+    "212": {
+      "fullName": "Boston Brand",
+      "occupation": "Wandering Spirit, Former Circus Aerialist",
+      "groupAffiliation": "White Lantern Corps, formerly Sentinels of Magic, Seven Soldiers of Victory, Justice League of Apostles",
+      "aliases": [
+        "-"
+      ]
+    },
+    "213": {
+      "fullName": "Wade Wilson",
+      "occupation": "Mercenary; former enforcer, government operative, sumo wrestler, soldier, assassin, anti-hero, others",
+      "groupAffiliation": "Thunderbolts (Strike Team), shares body with Agent Preston; formerly X-Force, Deadpool Corps, Agency X, S.H.I.E.L.D.; Code Red, Six Pack, One World Church, DP Inc., Weapon X, Weapon Plus, Heroes for Hire, Secret Defenders, Frightful Four, Team Deadpool, L",
+      "aliases": [
+        "Wade Wilson",
+        "Jack",
+        "Chiyonosake (\"the Wolf of the Rice Wine\")",
+        "Rhodes",
+        "Corpus",
+        "Lopez",
+        "Hobgoblin",
+        "Thom Cruz",
+        "Peter Parker"
+      ]
+    },
+    "214": {
+      "fullName": "Floyd Lawton",
+      "occupation": "-",
+      "groupAffiliation": "-",
+      "aliases": [
+        "Man Who Never Misses",
+        "Worlds Finest Assassin",
+        "Orlando Furioso"
+      ]
+    },
+    "215": {
+      "fullName": "Luther Manning",
+      "occupation": "-",
+      "groupAffiliation": "Former member of the CIA, Project: Alpha-Mech, US Army, ally of Godwulf's Redeemers",
+      "aliases": [
+        "Demolisher"
+      ]
+    },
+    "216": {
+      "fullName": "Slade Joseph Wilson",
+      "occupation": "Mercenary; Former Soldier, Big-Game Hunter",
+      "groupAffiliation": "The Society, Titans; Formerly Tartarus, The Injustice League",
+      "aliases": [
+        "Slade Wilson",
+        "Deathstroke the Terminator",
+        "Batman"
+      ]
+    },
+    "217": {
+      "occupation": "Demonic Redeemer",
+      "groupAffiliation": "-",
+      "aliases": [
+        "Jason Macendale Jr"
+      ]
+    },
+    "218": {
+      "occupation": "-",
+      "groupAffiliation": "-",
+      "aliases": [
+        "-"
+      ]
+    },
+    "219": {
+      "fullName": "Willis Stryker",
+      "occupation": "Criminal",
+      "groupAffiliation": "Syndicate, formerly Bloods",
+      "aliases": [
+        "-"
+      ]
+    },
+    "220": {
+      "fullName": "Daniel Lawrence Hawkins",
+      "occupation": "Construction worker, Firefighter",
+      "groupAffiliation": "-",
+      "aliases": [
+        "-"
+      ]
+    },
+    "221": {
+      "fullName": "Leonard Samson",
+      "occupation": "Psychiatrist, teacher, adventurer, former special consultant to Gamma Base",
+      "groupAffiliation": "-",
+      "aliases": [
+        "-"
+      ]
+    },
+    "222": {
+      "fullName": "Victor von Doom",
+      "occupation": "Monarch",
+      "groupAffiliation": "Future Foundation; Formerly Cabal, Knights of the Atomic Table, Acts of Vengeance Prime Movers, partner of Namor, employer of the Terrible Trio, Fantastic Four (leader)",
+      "aliases": [
+        "The Master",
+        "Invincible Man"
+      ]
+    },
+    "224": {
+      "fullName": "Kent Nelson",
+      "occupation": "-",
+      "groupAffiliation": "Formerly All-Star Squadron, Justice Society of America, Justice League International, Black Lantern Corps",
+      "aliases": [
+        "Nabu"
+      ]
+    },
+    "225": {
+      "fullName": "Otto Octavius",
+      "occupation": "Former atomic-research consultant, criminal mastermind",
+      "groupAffiliation": "Thunderbolts Army; Former leader of the Sinister Six and the Masters of Evil V; Former partner of Green Goblin",
+      "aliases": [
+        "Doctor Octopus",
+        "Doc Ock",
+        "The Master Planner",
+        "The Master Programmer",
+        "Peter Benjamin Parker",
+        "Superior Spider-Man",
+        "Venom",
+        "Superior Venom"
+      ]
+    },
+    "226": {
+      "fullName": "Stephen Strange",
+      "occupation": "Sorcerer Supreme, retired neurosurgeon",
+      "groupAffiliation": "Defenders, underground Avengers; formerly the Order, Midnight Sons; former disciple of the Ancient One",
+      "aliases": [
+        "Sorcerer Supreme",
+        "Master of the Mystic Arts",
+        "Stephen Sanders",
+        "Captain Universe",
+        "Vincent Stevens"
+      ]
+    },
+    "227": {
+      "fullName": "Neena Thurman",
+      "occupation": "-",
+      "groupAffiliation": "X-Men; formerly X-Force; 198; X-Corporation; The Underground; X-Force; Six Pack",
+      "aliases": [
+        "Dom",
+        "Samantha Wu",
+        "Tamara Winter",
+        "Elena Vladescu",
+        "Jessica Marie Costello",
+        "Luisa Mendoza",
+        "Beatrice",
+        "Christina Elizabeth Alioso",
+        "Priscilla Sutherland",
+        "Hope Eldridge"
+      ]
+    },
+    "228": {
+      "occupation": "-",
+      "groupAffiliation": "-",
+      "aliases": [
+        "Don",
+        "Donnie"
+      ]
+    },
+    "230": {
+      "fullName": "Doomsday",
+      "occupation": "Destroyer",
+      "groupAffiliation": "Secret Society of Super Villains, Suicide Squad, Apokolips",
+      "aliases": [
+        "The Ultimate Lifeform"
+      ]
+    },
+    "231": {
+      "occupation": "-",
+      "groupAffiliation": "Formerly Carnage Family; Magus' doppelgangers; operative of Demogoblin",
+      "aliases": [
+        "The Spider-Man Doppelganger",
+        "Spider-Doppelganger",
+        "Mindless One"
+      ]
+    },
+    "232": {
+      "fullName": "Dormammu",
+      "occupation": "Despot, conqueror",
+      "groupAffiliation": "Lords of the Splinter Realms, Lords of the Netherworlds; allied with Umar, Loki, Doctor Doom, Underchild, others",
+      "aliases": [
+        "The Dread One",
+        "Eater of Souls",
+        "Lord of Chaos",
+        "Lord of Darkness",
+        "the Great Enigma",
+        "Flyx"
+      ]
+    },
+    "233": {
+      "fullName": "Jonathan Osterman",
+      "occupation": "Scientist",
+      "groupAffiliation": "Watchmen, Crimebusters",
+      "aliases": [
+        "Jon Osterman",
+        "Doctor Manhattan"
+      ]
+    },
+    "234": {
+      "fullName": "Arthur Sampson Douglas",
+      "occupation": "-",
+      "groupAffiliation": "Guardians of the Galaxy; formerly Infinity Watch, Secret Defenders, United Front, Selects of the Phalanx",
+      "aliases": [
+        "-"
+      ]
+    },
+    "235": {
+      "fullName": "Ego",
+      "occupation": "Inapplicable",
+      "groupAffiliation": "-",
+      "aliases": [
+        "The Living Planet"
+      ]
+    },
+    "236": {
+      "fullName": "Helen Parr",
+      "occupation": "-",
+      "groupAffiliation": "Incredible Family (co-leader), National Supers Agency (ties), Edna Mode (receives costumes and gadgets from her), Frozone (long-time friend), Mirage (ally), Snug Porter (receives aircraft from him)",
+      "aliases": [
+        "Mrs Incredible"
+      ]
+    },
+    "237": {
+      "fullName": "Maxwell Dillon",
+      "occupation": "Professional criminal",
+      "groupAffiliation": "Sinister Six formerly Emissaries of Evil, Frightful Four and Sinister Twelve",
+      "aliases": [
+        "-"
+      ]
+    },
+    "238": {
+      "fullName": "Elektra Natchios",
+      "occupation": "Assassin, adventurer, mercenary, former student, dancer",
+      "groupAffiliation": "S.H.I.E.L.D.; formerly Thunderbolts, Hand, Chaste, Heroes For Hire, Code Red, partner of Daredevil and Deadpool",
+      "aliases": [
+        "Erynys (evil self)"
+      ]
+    },
+    "239": {
+      "occupation": "Agent of the Company",
+      "groupAffiliation": "-",
+      "aliases": [
+        "Cindy"
+      ]
+    },
+    "240": {
+      "fullName": "Ralph Dibny",
+      "occupation": "Detective",
+      "groupAffiliation": "Justice League of America, Justice League Europe, Super Buddies, Outsiders, Croatoans, Black Lantern Corps",
+      "aliases": [
+        "Alvin Burgson; Molder"
+      ]
+    },
+    "241": {
+      "fullName": "Emma Frost",
+      "occupation": "-",
+      "groupAffiliation": "Active member of the X-Men, Instructor for Generation X, The Inner Circle of the Hellfire Club",
+      "aliases": [
+        "Storm",
+        "White Queen"
+      ]
+    },
+    "242": {
+      "fullName": "June Moone",
+      "occupation": "Artist; Magician",
+      "groupAffiliation": "Forgotten Villains, Sentinels of Magic, Shadowpact, Suicide Squad",
+      "aliases": [
+        "Anita Soulfeeda",
+        "Soulsinger"
+      ]
+    },
+    "245": {
+      "fullName": "Ethan Hunt",
+      "occupation": "IMF Agent, Training Officer (former), Field Agent, Field Team Leader",
+      "groupAffiliation": "Formerly: United States Army",
+      "aliases": [
+        "-"
+      ]
+    },
+    "246": {
+      "fullName": "Jason Blood",
+      "occupation": "-",
+      "groupAffiliation": "Formerly Justice League of America, Spirit Squad",
+      "aliases": [
+        "Demon"
+      ]
+    },
+    "247": {
+      "fullName": "Wade Wilson",
+      "occupation": "Mercenary, Assasin",
+      "groupAffiliation": "Evil Deadpool Corps",
+      "aliases": [
+        "Dreadpool"
+      ]
+    },
+    "248": {
+      "fullName": "Dargin Bokk",
+      "occupation": "Crimelord",
+      "groupAffiliation": "-",
+      "aliases": [
+        "-"
+      ]
+    },
+    "249": {
+      "fullName": "Bennet du Paris",
+      "occupation": "Terrorist, would-be conqueror, Former leader of the Acolytes, Crusader",
+      "groupAffiliation": "Acolytes, formerly Brotherhood and Marauders",
+      "aliases": [
+        "Paris Bennet"
+      ]
+    },
+    "251": {
+      "fullName": "Sam Wilson",
+      "occupation": "Crimefighter, (former) freelance artist",
+      "groupAffiliation": "Mighty Avengers, Avengers, S.H.I.E.L.D.; partner of Redwing; formerly Heroes For Hire, partner of Captain America, Secret Avengers, S.H.I.E.L.D. Super-Agents (leader), Defenders, ally of Secret Warriors , Defenders for a Day",
+      "aliases": [
+        "Sam Wilson",
+        "(formerly) Captain America",
+        "Blackbird",
+        "Blackwing",
+        "Brother Superhero"
+      ]
+    },
+    "252": {
+      "occupation": "-",
+      "groupAffiliation": "Heralds of Galactus",
+      "aliases": [
+        "-"
+      ]
+    },
+    "253": {
+      "fullName": "Faora Hu-Ul",
+      "occupation": "Serial killer",
+      "groupAffiliation": "Phantom Zone Criminals",
+      "aliases": [
+        "Katie"
+      ]
+    },
+    "254": {
+      "fullName": "Maria Callasantos",
+      "occupation": "Formerly Adventurer, Terrorist",
+      "groupAffiliation": "Formerly Morlocks, X-Force, Mutant Liberation Front",
+      "aliases": [
+        "-"
+      ]
+    },
+    "256": {
+      "occupation": "-",
+      "groupAffiliation": "Affiliation \"Fin Fang Four,\" former ally of the Mandarin, pawn of Doctor Vault, member of starship crew",
+      "aliases": [
+        "He Whose Limbs Shatter Mountains and Whose Back Scrapes the Sun (translation)"
+      ]
+    },
+    "257": {
+      "fullName": "Bonita Juarez",
+      "occupation": "Social worker, adventurer",
+      "groupAffiliation": "Catholic Church; formerly the Rangers, provisional member of the Avengers West Coast, Queen's Vengeance",
+      "aliases": [
+        "Pajaro Del Fuego",
+        "La Espirita",
+        "Firemaiden"
+      ]
+    },
+    "258": {
+      "fullName": "Pyreus Kril",
+      "occupation": "Former starship captain, former herald of Galactus",
+      "groupAffiliation": "Formerly Nova Corps, Guardians of the Galaxy (in an alternate future)",
+      "aliases": [
+        "Nova Centurion"
+      ]
+    },
+    "259": {
+      "fullName": "Angelica Jones",
+      "occupation": "Student",
+      "groupAffiliation": "New Warriors Reservist, Avengers Reservist, and Former Hellion and student of the White Queen",
+      "aliases": [
+        "Angel",
+        "Anj",
+        "Lady Comet"
+      ]
+    },
+    "260": {
+      "fullName": "Jason Rusch",
+      "occupation": "University student; former food server at Bryson's Family Treat; former mascot at Ho-Ho Charlie's Chicken Shack; former intern at S.T.A.R. Labs",
+      "groupAffiliation": "Justice League of America, formerly Lexcorp",
+      "aliases": [
+        "The Nuclear Man"
+      ]
+    },
+    "261": {
+      "fullName": "Ronald Raymond",
+      "occupation": "Adventurer; former employee of Bun 'n Run",
+      "groupAffiliation": "Firestorm Matrix, Justice League,formerly Black Lantern Corps, Power Company, White Lantern Corps",
+      "aliases": [
+        "Ronnie",
+        "Roy",
+        "Ronald Rockwell",
+        "Flamehead"
+      ]
+    },
+    "263": {
+      "fullName": "Jay Garrick",
+      "occupation": "Research Scientist, part-time Director of Garrick Laboratories",
+      "groupAffiliation": "Justice Society of America, Flash Family; formerly All-Star Squadron",
+      "aliases": [
+        "Jay Garrick",
+        "Siegfreid the Speedster"
+      ]
+    },
+    "265": {
+      "fullName": "Barry Allen",
+      "occupation": "Forensic Scientist",
+      "groupAffiliation": "Flash Family, Justice League of America; formerly Blue Lantern Corps",
+      "aliases": [
+        "The Scarlet Speedster",
+        "the Fastest Man Alive",
+        "the Monarch of Motion",
+        "the Sultan of Speed"
+      ]
+    },
+    "266": {
+      "fullName": "Wally West",
+      "occupation": "Adventurer, Mechanic for the KCPD",
+      "groupAffiliation": "Flash Family, Justice League of America, Titans; formerly Teen Titans",
+      "aliases": [
+        "The Fastest Man Alive",
+        "The Scarlet Speedster; formerly",
+        "Kid Flash I"
+      ]
+    },
+    "267": {
+      "fullName": "Bartholomew Allen II",
+      "occupation": "Police trainee",
+      "groupAffiliation": "Flash Family, Teen Titans, Legion of Super-Heroes; formerly Young Justice",
+      "aliases": [
+        "Impulse",
+        "Kid Flash II"
+      ]
+    },
+    "268": {
+      "occupation": "Inventor working for the U.S. government, former soldier",
+      "groupAffiliation": "X-Factor",
+      "aliases": [
+        "The Maker",
+        "Cheyenne"
+      ]
+    },
+    "269": {
+      "fullName": "Franklin  Richards",
+      "occupation": "Student",
+      "groupAffiliation": "Future Foundation; formerly Power Pack, Generation X, Daydreamers",
+      "aliases": [
+        "Franklin Benjamin",
+        "Tattletale",
+        "Psi-Lord",
+        "Ego-Spawn",
+        "Avatar"
+      ]
+    },
+    "270": {
+      "fullName": "Dr. Franklin Storm",
+      "occupation": "Surgeon",
+      "groupAffiliation": "-",
+      "aliases": [
+        "Franklin Storm was erroneously believed to be the first Invincible Man"
+      ]
+    },
+    "271": {
+      "fullName": "Joanna Cargill",
+      "occupation": "Mercenary",
+      "groupAffiliation": "Acolytes, formerly Alliance of Evil; temporarily X-Men while controlled by Jean Grey, Femizons",
+      "aliases": [
+        "-"
+      ]
+    },
+    "273": {
+      "fullName": "Galan",
+      "occupation": "Planet Devourer, Third Force of the Universe - balance between Eternity and Death, Nullifying Abraxas' Influence on the Multiverse, Third Face of the Living Tribunal - representing Equity",
+      "groupAffiliation": "Heralds of Galactus; formerly God Squad",
+      "aliases": [
+        "Maker",
+        "Devourer of Worlds",
+        "Eater-of-Worlds",
+        "Ravager of Worlds"
+      ]
+    },
+    "274": {
+      "fullName": "Remy Etienne LeBeau",
+      "occupation": "Jean Grey School for Higher Learning, Salem Center, Westchester County, New York; formerly Utopia, San Francisco Bay, California; Xavier Institute, Salem Center, Westchester County, New York; New Orleans; Paris; Cairo; Illinois",
+      "groupAffiliation": "X-Men (Team Wolverine); formerly Marauders, Horsemen of Apocalypse, Chevaliers, X-Treme X-Men, Thieves & Unified Guild's of New Orleans, Crimson Pirates",
+      "aliases": [
+        "Death",
+        "Le Diable Blanc",
+        "formerly Robert Lord",
+        "Cajun"
+      ]
+    },
+    "275": {
+      "fullName": "Gamora Zen Whoberi Ben Titan",
+      "occupation": "Assassin, mercenary, adventurer",
+      "groupAffiliation": "Guardians of the Galaxy ; formerly Phalanx's Selects, Graces (Leader), Infinity Watch ; United Front ; former minion of Thanos; ally of Adam Warlock and Pip the Troll",
+      "aliases": [
+        "The Deadliest Woman In The Universe",
+        "The Most Dangerous Woman in the Galaxy"
+      ]
+    },
+    "277": {
+      "fullName": "Gary Bell",
+      "occupation": "-",
+      "groupAffiliation": "Alphas",
+      "aliases": [
+        "-"
+      ]
+    },
+    "278": {
+      "fullName": "Dru-Zod",
+      "occupation": "-",
+      "groupAffiliation": "Phantom Zone criminals; former member of the Kryptonian Defense Council",
+      "aliases": [
+        "Dru-Zod (possible first name)"
+      ]
+    },
+    "280": {
+      "fullName": "Johnny Blaze",
+      "occupation": "Former stunt motorcyclist",
+      "groupAffiliation": "Quentin Carnival Formerly Midnight Sons, Legion of Monsters, The Champions",
+      "aliases": [
+        "-"
+      ]
+    },
+    "284": {
+      "fullName": "Doris Zuel",
+      "occupation": "Criminal, former Scientist, Professor at Ivy University",
+      "groupAffiliation": "The Injustice League, formerly The Society, Villainy, Inc., The Legion of Doom",
+      "aliases": [
+        "-"
+      ]
+    },
+    "285": {
+      "fullName": "Kallark",
+      "occupation": "Majestor of the Shi'ar Empire; Former Praetor of the Imperial Guard; possibly former Herald of Galactus",
+      "groupAffiliation": "Galactic Council, Annihilators; formerly Imperial Guard; possibly Heralds of Galactus",
+      "aliases": [
+        "Majestor",
+        "Praetor",
+        "Captain Universe"
+      ]
+    },
+    "286": {
+      "fullName": "Madelyne Jennifer Pryor",
+      "occupation": "-",
+      "groupAffiliation": "Former ally of X-Men, partner of N'Astirh",
+      "aliases": [
+        "Anodyne",
+        "Maddie",
+        "Lyne",
+        "Red",
+        "Madelyne Pryor-Summers"
+      ]
+    },
+    "287": {
+      "fullName": "Gojira",
+      "occupation": "-",
+      "groupAffiliation": "-",
+      "aliases": [
+        "Legendary Godzilla",
+        "King of the Monsters",
+        "Gigantis",
+        "Monster Zero-One",
+        "God of Destruction",
+        "Alpha Predator"
+      ]
+    },
+    "288": {
+      "occupation": "-",
+      "groupAffiliation": "Sinister Six",
+      "aliases": [
+        "Nephut-Sha",
+        "Hassan Kareem"
+      ]
+    },
+    "289": {
+      "fullName": "Kakarot",
+      "occupation": "-",
+      "groupAffiliation": "Saiyajin, Son family, Z-Fighters",
+      "aliases": [
+        "Ultimate Defender",
+        "Sayain Monkey",
+        "Super Sayain",
+        "Z-Fighter",
+        "Son-Goku",
+        "Lower-Class Sayain",
+        "Goku Son"
+      ]
+    },
+    "294": {
+      "fullName": "Grodd",
+      "occupation": "-",
+      "groupAffiliation": "-",
+      "aliases": [
+        "William Dawson",
+        "King Grodd",
+        "Gorilla Grodd",
+        "Grodd-Son"
+      ]
+    },
+    "296": {
+      "fullName": "Greg Willis",
+      "occupation": "Student",
+      "groupAffiliation": "Young Allies; Formerly Great Lakes Initiative, Heavy Hitters",
+      "aliases": [
+        "Protector of the Universe"
+      ]
+    },
+    "297": {
+      "fullName": "Greedo",
+      "occupation": "Bounty Hunter",
+      "groupAffiliation": "-",
+      "aliases": [
+        "-"
+      ]
+    },
+    "298": {
+      "fullName": "Oliver Queen",
+      "occupation": "Professional Crime-fighter; Multi-Billionaire",
+      "groupAffiliation": "Justice League Reserve, Connor Hawke, Mia Dearden,  Arsenal, Green Arrows of the World, Black Canary, Green Lantern Hal Jordan, Shado, Eddie Fyers, Justice League Elite, Seven Soldiers of Victory, All-Star Squadron",
+      "aliases": [
+        "The Emerald Archer",
+        "Battling Bowman"
+      ]
+    },
+    "299": {
+      "fullName": "Norman Osborn",
+      "occupation": "Professional criminal, owner and president of Osborn Industries",
+      "groupAffiliation": "H.A.M.M.E.R., leader of the Dark Avengers; formerly Thunderbolts, The Cabal; Former leader of the Sinister Twelve, partner of Mendell Stromm, Crime Master, employer of the Enforcers, Hellfire Club",
+      "aliases": [
+        "Normie",
+        "Green Goblin",
+        "Goblin Lord",
+        "Overlord",
+        "the Goblin",
+        "\"Gobby\"",
+        "Scrier",
+        "Commander Osborn",
+        "Director Osborn",
+        "Iron Patriot"
+      ]
+    },
+    "300": {
+      "fullName": "Harold Osborn",
+      "occupation": "-",
+      "groupAffiliation": "-",
+      "aliases": [
+        "-"
+      ]
+    },
+    "303": {
+      "fullName": "Groot",
+      "occupation": "-",
+      "groupAffiliation": "Guardians of the Galaxy, Unnamed Kree covert ops team, formerly Galactic Council, Howling Commandos",
+      "aliases": [
+        "The Monster from Planet X; His Divine Majesty King Groot the 23rd",
+        "Monarch of Planet X",
+        "custodian of the branch worlds",
+        "ruler of all the shades",
+        "Flora colossus Information-silk"
+      ]
+    },
+    "305": {
+      "fullName": "Guy Gardner",
+      "occupation": "Former High School gym teacher; former bar owner; currently Honor guard of the Green Lantern Corps",
+      "groupAffiliation": "Green Lantern Corps, Formerly Justice League of America",
+      "aliases": [
+        "Green Lantern",
+        "Red Lantern",
+        "Warrior"
+      ]
+    },
+    "306": {
+      "fullName": "Hal Jordan",
+      "occupation": "Adventurer, Air Force Test Pilot",
+      "groupAffiliation": "Green Lantern Corps, Justice League of America, Justice League Europe, frequently teamed with the second Flash and the original Green Arrow",
+      "aliases": [
+        "Parallax",
+        "Spectre",
+        "Green Lantern"
+      ]
+    },
+    "307": {
+      "fullName": "Han Solo",
+      "occupation": "-",
+      "groupAffiliation": "-",
+      "aliases": [
+        "-"
+      ]
+    },
+    "308": {
+      "fullName": "John Hancock",
+      "occupation": "-",
+      "groupAffiliation": "-",
+      "aliases": [
+        "-"
+      ]
+    },
+    "309": {
+      "fullName": "Harley Quinn",
+      "occupation": "Psychiatrist",
+      "groupAffiliation": "Formerly The Quintets, The Joker, Poison Ivy, Secret Six",
+      "aliases": [
+        "Harleen Quinzel",
+        "Harl",
+        "Cupid of Crime",
+        "Jane Wisakedjak",
+        "Elise Archer",
+        "Pumpkin Pooh"
+      ]
+    },
+    "310": {
+      "fullName": "Harry James Potter",
+      "occupation": "Head of the Department of Magical Law Enforcement[",
+      "groupAffiliation": "-",
+      "aliases": [
+        "Triwizard Champion",
+        "Seeker",
+        "Quidditch Captain",
+        "Leader of Dumbledore's Army",
+        "Master of Death"
+      ]
+    },
+    "311": {
+      "fullName": "Alexander Summers",
+      "occupation": "Currently Adventurer, formerly Graduate student in geophysics",
+      "groupAffiliation": "Uncanny Avengers; formerly X-Men, Starjammers, X-Factor Investigations, Six , Brotherhood, X-Factor, Dark Descendants, Genoshan Magistrates, Defenders for a Day",
+      "aliases": [
+        "Mutant X",
+        "Goblin Prince"
+      ]
+    },
+    "312": {
+      "fullName": "Henry Hall",
+      "occupation": "-",
+      "groupAffiliation": "Black Lantern Corps, Teen Titans, Hawk and Dove, Titans West",
+      "aliases": [
+        "Monarch",
+        "Extant"
+      ]
+    },
+    "313": {
+      "fullName": "Clint Barton",
+      "occupation": "Adventurer",
+      "groupAffiliation": "Avengers, Thunderbolts, Avengers West Coast, Great Lakes Avengers, Shadows, Chain Gang, former partner of the Black Widow",
+      "aliases": [
+        "Ronin",
+        "Goliath",
+        "Golden Archer",
+        "the Marksman",
+        "Father Time",
+        "Longbow"
+      ]
+    },
+    "314": {
+      "fullName": "Katherine Elizabeth Bishop",
+      "occupation": "Student; Adventurer; Fugitive",
+      "groupAffiliation": "Young Avengers, partner of Hawkeye (Clint Barton); formerly Secret Avengers",
+      "aliases": [
+        "Kate Bishop"
+      ]
+    },
+    "315": {
+      "fullName": "Kendra Saunders",
+      "occupation": "Adventurer, Film School Student, Temp Curator of the Stonechat Museum",
+      "groupAffiliation": "Justice League of America, formerly a member of the JSA, Birds of Prey",
+      "aliases": [
+        "Chay-Ara; Sheila Carr; Lady Celia Penbrook",
+        "Kate Manser; Shiera Sanders"
+      ]
+    },
+    "320": {
+      "fullName": "Mick Rory",
+      "occupation": "Professional Criminal",
+      "groupAffiliation": "Rogues; formerly Secret Society of Super-Villains, Legion of Doom",
+      "aliases": [
+        "Rory Calhoun"
+      ]
+    },
+    "321": {
+      "occupation": "Asgardian Goddess of Death, former Ruler of Hel and Niffleheim",
+      "groupAffiliation": "-",
+      "aliases": [
+        "Goddess of Death"
+      ]
+    },
+    "322": {
+      "fullName": "Anung Un Rama",
+      "occupation": "-",
+      "groupAffiliation": "Abe Sapien, Liz Sherman, Roger the Homunculus, Savage Dragon, the Goon, Batman, Starman, Ghost, Painkiller Jane, Lobster Johnson, Torch of Liberty",
+      "aliases": [
+        "World Destroyer",
+        "The Great Beast"
+      ]
+    },
+    "323": {
+      "fullName": "Patricia Walker",
+      "occupation": "Housemaker, model, adventurer, supernatural investigator",
+      "groupAffiliation": "Formerly Alaskan-based Initiative agent, Lady Liberators, Avengers, Defenders, Legion of the Unliving",
+      "aliases": [
+        "Patsy Walker",
+        "Patricia Hellstrom",
+        "The Cat"
+      ]
+    },
+    "325": {
+      "fullName": "Heracles",
+      "occupation": "Adventurer, Olympian God of Strength and Labor, later Olympian God of Heroes",
+      "groupAffiliation": "Formerly God Squad, Council of Godheads, Olympia Corp., Mighty Avengers, Renegades, Secret Avengers, Avengers, Champions of Los Angeles, Defenders, Heroes for Hire, Damage Control, Olympian Gods, Argonauts, Defenders for a Day",
+      "aliases": [
+        "Spider-Herc",
+        "The Lion of Olympus",
+        "The Defender of Olympus",
+        "The Scion of Olympus",
+        "Prince of Power",
+        "Alcaeus",
+        "Herakles",
+        "Herc",
+        "Harry Cleese",
+        "Victor Tegler",
+        "Agent 74"
+      ]
+    },
+    "327": {
+      "fullName": "Mindy McCready",
+      "occupation": "-",
+      "groupAffiliation": "-",
+      "aliases": [
+        "Hit Girl",
+        "Hitgirl"
+      ]
+    },
+    "330": {
+      "fullName": "Hope Summers",
+      "occupation": "-",
+      "groupAffiliation": "X-Men, formerly Cable",
+      "aliases": [
+        "Mutant Messiah",
+        "Messiah Child",
+        "Hub",
+        "Throat Slicer",
+        "Little Girl",
+        "Little Momma"
+      ]
+    },
+    "332": {
+      "fullName": "Bruce Banner",
+      "occupation": "Nuclear physicist, Agent of S.H.I.E.L.D.",
+      "groupAffiliation": "Defenders, former leader of the new Hulkbusters, member of the Avengers, Pantheon, Titans Three, the Order, Hulkbusters of Counter-Earth-Franklin, alternate Fantastic Four",
+      "aliases": [
+        "Annihilator",
+        "Captain Universe",
+        "Joe Fixit",
+        "Mr. Fixit",
+        "Mechano",
+        "Professor",
+        "Jade Jaws",
+        "Golly Green Giant"
+      ]
+    },
+    "333": {
+      "fullName": "Johnny Storm",
+      "occupation": "Adventurer",
+      "groupAffiliation": "Fantastic Four",
+      "aliases": [
+        "Matchstick Johnny",
+        "Doug Brown"
+      ]
+    },
+    "334": {
+      "fullName": "Helena Rosa Bertinelli",
+      "occupation": "Vigilante; High school English teacher",
+      "groupAffiliation": "Batman Family, Birds of Prey, formerly Checkmate, Justice League of America, Outsiders",
+      "aliases": [
+        "Batgirl",
+        "Sicilian",
+        "Mafia Princess"
+      ]
+    },
+    "335": {
+      "fullName": "Paige Elisabeth Guthrie",
+      "occupation": "Adventurer; formerly student, activist",
+      "groupAffiliation": "X-Men, X-Corp, Generation X",
+      "aliases": [
+        "Hayseed"
+      ]
+    },
+    "336": {
+      "fullName": "Scott Washington",
+      "occupation": "-",
+      "groupAffiliation": "New Warriors, Guardsmen, NYPD",
+      "aliases": [
+        "Guardsman Number Six",
+        "Terror of Brooklyn",
+        "Riot ,Phage",
+        "Lasher",
+        "Agony"
+      ]
+    },
+    "337": {
+      "fullName": "Morris Bench",
+      "occupation": "Professional Criminal; former crewman of cargo ship",
+      "groupAffiliation": "Member of the Masters of Evil; formerly Sinister Syndicate; Frightful Four, Sinister Six, Sinister Twelve",
+      "aliases": [
+        "Morrie"
+      ]
+    },
+    "338": {
+      "fullName": "Mark Milton",
+      "occupation": "Adventurer; (Formerly) Cartoonist, government agent",
+      "groupAffiliation": "Squadron Supreme, (Formerly) Star Masters, ally of Exiles",
+      "aliases": [
+        "Mark Milton",
+        "Zhib-Ran",
+        "Mr. Kant",
+        "Marcus Milton"
+      ]
+    },
+    "339": {
+      "fullName": "Bobby Drake",
+      "occupation": "Adventurer, formerly teacher, accountant, student",
+      "groupAffiliation": "X-Men (Jean Grey School member, founding member); formerly Murder Circus (brainwashed), Excelsiors (squad leader), The Twelve, X-Factor/X-Terminators (founding member), Chosen (Dualers), Secret Defenders, Defenders, Champions (founder and founding member)",
+      "aliases": [
+        "Bobby Drake",
+        "Mister Friese",
+        "Drake Roberts",
+        "Rampage",
+        "Frozen One",
+        "Iceface"
+      ]
+    },
+    "340": {
+      "fullName": "Bartholomew Allen II",
+      "occupation": "Adventurer, Student",
+      "groupAffiliation": "Flash Family, Teen Titans, formerly Legion of Super-Heroes, Young Justice",
+      "aliases": [
+        "Flash IV",
+        "Kid Flash II"
+      ]
+    },
+    "341": {
+      "fullName": "Indiana Jones",
+      "occupation": "Archaeologist",
+      "groupAffiliation": "-",
+      "aliases": [
+        "Indy"
+      ]
+    },
+    "342": {
+      "fullName": "Iroque",
+      "occupation": "Leader of the Indigo Tribe",
+      "groupAffiliation": "Indigo Tribe; formerly the New Guardians",
+      "aliases": [
+        "Indigo-1"
+      ]
+    },
+    "343": {
+      "fullName": "Eric Gitter",
+      "occupation": "-",
+      "groupAffiliation": "Formerly X-Men, Young X-Men",
+      "aliases": [
+        "-"
+      ]
+    },
+    "344": {
+      "fullName": "Susan Storm Richards",
+      "occupation": "Member of the Fantastic Four, financial manager for Fantastic Four Inc, occasional model and actress",
+      "groupAffiliation": "Fantastic Four, formerly; Secret Avengers, Avengers, Brides of Set, Pawns of Death",
+      "aliases": [
+        "Invisible Girl"
+      ]
+    },
+    "345": {
+      "fullName": "Danny Rand",
+      "occupation": "Adventurer; formerly co-owner of Rand-Meachum, Inc., bodyguard, private investigator, research assistant, warrior",
+      "groupAffiliation": "New Avengers, Heroes for Hire, Inc., Secret Defenders, Defenders, Misty Knight, Luke Cage",
+      "aliases": [
+        "Daredevil",
+        "Daniel Thomas Rand",
+        "the Living Weapon",
+        "Young Dragon",
+        "Danny Rand"
+      ]
+    },
+    "346": {
+      "fullName": "Tony Stark",
+      "occupation": "Inventor, Industrialist; former United States Secretary of Defense",
+      "groupAffiliation": "Avengers, Illuminati, Stark Resilient; formerly S.H.I.E.L.D., leader of Stark Enterprises, the Pro-Registration Superhero Unit, New Avengers, Mighty Avengers, Hellfire Club, Force Works, Avengers West Coast, United States Department of Defense.",
+      "aliases": [
+        "Iron Knight",
+        "Hogan Potts",
+        "Spare Parts Man",
+        "Cobalt Man II",
+        "Crimson Dynamo",
+        "Ironman"
+      ]
+    },
+    "347": {
+      "fullName": "Obadiah Stane",
+      "occupation": "CEO Stane International",
+      "groupAffiliation": "Stane International",
+      "aliases": [
+        "-"
+      ]
+    },
+    "348": {
+      "fullName": "Adrianna Tomaz",
+      "occupation": "Adventurer, formerly First Lady of Kahndaq, former slave",
+      "groupAffiliation": "Black Marvel Family",
+      "aliases": [
+        "-"
+      ]
+    },
+    "350": {
+      "fullName": "Jonathan Hart",
+      "occupation": "Adventurer",
+      "groupAffiliation": "Avengers, Defenders for a Day",
+      "aliases": [
+        "-"
+      ]
+    },
+    "351": {
+      "fullName": "Jack-Jack Parr",
+      "occupation": "-",
+      "groupAffiliation": "Incredible Family (genetic member), National Supers Agency (ties), Edna Mode (receives costumes and gadgets from her), Frozone (long-time friend)",
+      "aliases": [
+        "-"
+      ]
+    },
+    "352": {
+      "fullName": "James Bond",
+      "occupation": "00 Agent",
+      "groupAffiliation": "Secret Intelligence Service, MI6, C.I.A., Royal Navy",
+      "aliases": [
+        "007",
+        "Commander Bond"
+      ]
+    },
+    "353": {
+      "fullName": "James T. Kirk",
+      "occupation": "Captain",
+      "groupAffiliation": "Federation, Starfleet",
+      "aliases": [
+        "Jim",
+        "Captain Kirk"
+      ]
+    },
+    "354": {
+      "fullName": "Jar Jar Binks",
+      "occupation": "-",
+      "groupAffiliation": "-",
+      "aliases": [
+        "-"
+      ]
+    },
+    "355": {
+      "fullName": "Jason Bourne",
+      "occupation": "-",
+      "groupAffiliation": "-",
+      "aliases": [
+        "-"
+      ]
+    },
+    "356": {
+      "fullName": "Jean Grey",
+      "occupation": "Adventurer",
+      "groupAffiliation": "Formerly X-Men (founding member); Clan Rebellion, Muir Island X-Men; X-Factor/X-Terminators (founding member); Brides of Set",
+      "aliases": [
+        "Redd Dayspring",
+        "Marvel Girl"
+      ]
+    },
+    "357": {
+      "fullName": "Jean-Luc Picard",
+      "occupation": "Commanding officer USS Enterprise (NCC-1701-E)",
+      "groupAffiliation": "-",
+      "aliases": [
+        "Locutus"
+      ]
+    },
+    "358": {
+      "fullName": "Jennifer Kale",
+      "occupation": "Sorceress, student",
+      "groupAffiliation": "Witches, Legion of the Night",
+      "aliases": [
+        "Wendy the Good Little Witch"
+      ]
+    },
+    "360": {
+      "fullName": "Jessica Cruz",
+      "occupation": "-",
+      "groupAffiliation": "-",
+      "aliases": [
+        "Green Lantern",
+        "Power Ring"
+      ]
+    },
+    "361": {
+      "fullName": "Jessica Campbell Jones Cage",
+      "occupation": "Special Consultant to \"The Pulse\", a Daily Bugle supplement; formerly private investigator, adventurer, short-time vigilante",
+      "groupAffiliation": "Formerly New Avengers, Daily Bugle, Alias Investigations",
+      "aliases": [
+        "Knightress",
+        "Madeline",
+        "Jewel",
+        "Power Woman"
+      ]
+    },
+    "364": {
+      "fullName": "Jim Powell",
+      "occupation": "Police Sketch Artist",
+      "groupAffiliation": "-",
+      "aliases": [
+        "-"
+      ]
+    },
+    "365": {
+      "fullName": "JJ Powell",
+      "occupation": "Student",
+      "groupAffiliation": "-",
+      "aliases": [
+        "-"
+      ]
+    },
+    "367": {
+      "fullName": "John Constantine",
+      "occupation": "-",
+      "groupAffiliation": "Justice League Dark, Justice League",
+      "aliases": [
+        "Hellblazer"
+      ]
+    },
+    "369": {
+      "fullName": "John Wraith",
+      "occupation": "Former Spy, Government Operative, Mercenary, Soldier",
+      "groupAffiliation": "Weapon X Program, Team X, C.I.A.",
+      "aliases": [
+        "Wraith-Man",
+        "Kestrel",
+        "Expediter",
+        "Guardian",
+        "Vindicator"
+      ]
+    },
+    "370": {
+      "fullName": "Jack Napier",
+      "occupation": "-",
+      "groupAffiliation": "Black Glove, Injustice Gang, Injustice League, Joker League of Anarchy",
+      "aliases": [
+        "Red Hood I",
+        "Clown Prince of Crime",
+        "Harlequin of Hate",
+        "Jack Napier",
+        "Joe Kerr",
+        "Mr. J"
+      ]
+    },
+    "371": {
+      "fullName": "Helen Takahama",
+      "occupation": "Adventurer",
+      "groupAffiliation": "Young Allies; formerly Redeemers, Thunderbolts",
+      "aliases": [
+        "Holly Tsuruta",
+        "Hallie Shimosato"
+      ]
+    },
+    "372": {
+      "fullName": "Jubilation Lee",
+      "occupation": "Student, Adventurer",
+      "groupAffiliation": "Currently Generation X, formerly X-Men",
+      "aliases": [
+        "Jubes"
+      ]
+    },
+    "373": {
+      "fullName": "Joseph Dredd",
+      "occupation": "Mega-City Judge",
+      "groupAffiliation": "-",
+      "aliases": [
+        "The Dead Man",
+        "Joe"
+      ]
+    },
+    "374": {
+      "fullName": "Cain Marko",
+      "occupation": "Adventurer formerly Professional criminal, mercenary, soldier",
+      "groupAffiliation": "Formerly Worthy, Thunderbolts, X-Men, Excalibur, Black Tom Cassidy (partner), Exemplars, Brotherhood of Evil Mutants, New World Order, Exiles, U.S. Army",
+      "aliases": [
+        "Kuurth",
+        "Captain Universe"
+      ]
+    },
+    "375": {
+      "occupation": "Mercenary; Former member of S.H.I.E.L.D.",
+      "groupAffiliation": "Former member of X-Men, former member of S.H.I.E.L.D.",
+      "aliases": [
+        "-"
+      ]
+    },
+    "376": {
+      "fullName": "Vance Astrovik",
+      "occupation": "Adventurer",
+      "groupAffiliation": "New Warriors; formerly Avengers Academy, Initiative, partner of Firestar, Avengers, Triune Understanding, Unlimited Class Wrestling Federation, Taskmaster's Circus, Secret Avengers (Civil War)",
+      "aliases": [
+        "Marvel Boy",
+        "Manglin' John Mahoney",
+        "Astounding Astrovik",
+        "Superhuman Penitentiary Prisoner 344678",
+        "\"Super Tights\""
+      ]
+    },
+    "379": {
+      "fullName": "Nathaniel Richards",
+      "occupation": "-",
+      "groupAffiliation": "Formerly the Council of Kangs, Cross-Time Kangs",
+      "aliases": [
+        "Blue Man",
+        "Victor Timely",
+        "Blue Totem",
+        "Scarlet Centurion",
+        "Rama-Tut",
+        "King of Kings",
+        "Master of Men",
+        "Lord of the Seven Suns"
+      ]
+    },
+    "380": {
+      "fullName": "Kathryn Janeway",
+      "occupation": "Fleet Commander",
+      "groupAffiliation": "-",
+      "aliases": [
+        "-"
+      ]
+    },
+    "381": {
+      "fullName": "Katniss Everdeen",
+      "occupation": "-",
+      "groupAffiliation": "-",
+      "aliases": [
+        "-"
+      ]
+    },
+    "382": {
+      "fullName": "Kevin Ethan Levin",
+      "occupation": "-",
+      "groupAffiliation": "-",
+      "aliases": [
+        "Kevin 11,000",
+        "Curtis",
+        "Osmosian",
+        "Kev",
+        "Kevin Ethan",
+        "Levin",
+        "Ultimate Kevin",
+        "Doofus",
+        "An Empty Shell",
+        "Kevin E. Levin"
+      ]
+    },
+    "383": {
+      "fullName": "Dave Lizewski",
+      "occupation": "Student",
+      "groupAffiliation": "-",
+      "aliases": [
+        "Kickass"
+      ]
+    },
+    "384": {
+      "fullName": "Wallace Rudolph West",
+      "occupation": "-",
+      "groupAffiliation": "Flash Family, Teen Titans, New Teen Titans",
+      "aliases": [
+        "Kid Lantern"
+      ]
+    },
+    "386": {
+      "fullName": "Waylon Jones",
+      "occupation": "-",
+      "groupAffiliation": "Secret Society of Super-Villains",
+      "aliases": [
+        "-"
+      ]
+    },
+    "387": {
+      "fullName": "Caitlin Snow",
+      "occupation": "Scientist",
+      "groupAffiliation": "-",
+      "aliases": [
+        "-"
+      ]
+    },
+    "388": {
+      "occupation": "-",
+      "groupAffiliation": "Green Lantern Corps; formerly New Guardians, Justice League International",
+      "aliases": [
+        "Kilo Wog",
+        "Green Lantern 674.1",
+        "Dark Lantern",
+        "The Green Lantern drill sergeant",
+        "\"Poozer\"",
+        "Lantern"
+      ]
+    },
+    "389": {
+      "fullName": "King Kong",
+      "occupation": "-",
+      "groupAffiliation": "-",
+      "aliases": [
+        "the 8th Wonder of the World",
+        "King of Skull Island"
+      ]
+    },
+    "390": {
+      "fullName": "Nanaue",
+      "occupation": "Professional Criminal",
+      "groupAffiliation": "-",
+      "aliases": [
+        "-"
+      ]
+    },
+    "391": {
+      "fullName": "Wilson Grant Fisk",
+      "occupation": "Criminal organizer and mastermind, president and owner of legitimate businesses",
+      "groupAffiliation": "Leader of The Hand, leader of a coalition of East Coast non-Maggia criminal organizations; former director of Las Vegas HYDRA faction.",
+      "aliases": [
+        "The Brain Washer",
+        "Harold Howard",
+        "Wilbur"
+      ]
+    },
+    "392": {
+      "fullName": "Ulysses Klaw",
+      "occupation": "Criminal, former Scientist",
+      "groupAffiliation": "Former member of the Masters of Evil, Fearsome Foursome, and Frightful Four; Former ally of Solarr, Molecule Man, and Doctor Doom",
+      "aliases": [
+        "-"
+      ]
+    },
+    "393": {
+      "occupation": "-",
+      "groupAffiliation": "-",
+      "aliases": [
+        "Pitcher Man"
+      ]
+    },
+    "394": {
+      "fullName": "Alyosha Kravinoff",
+      "occupation": "-",
+      "groupAffiliation": "Formerly the Sinister Six",
+      "aliases": [
+        "-"
+      ]
+    },
+    "395": {
+      "fullName": "Sergei Kravinoff",
+      "occupation": "Professional game hunter, mercenary",
+      "groupAffiliation": "(formerly) The Sinister Six",
+      "aliases": [
+        "Kraven the Hunter",
+        "World's Greatest Hunter",
+        "the Grim Hunter"
+      ]
+    },
+    "396": {
+      "fullName": "Krypto the Superdog",
+      "occupation": "-",
+      "groupAffiliation": "Superman",
+      "aliases": [
+        "-"
+      ]
+    },
+    "397": {
+      "fullName": "Kyle Rayner",
+      "occupation": "Green Lantern, Adventurer, Artist",
+      "groupAffiliation": "Green Lantern Corps, New Guardians, formerly Challengers From Beyond, Sinestro Corps, Justice League of America, Blue Lantern Corps, Titans",
+      "aliases": [
+        "Ion",
+        "Kyle Vasquez",
+        "Parallax",
+        "Torch Bearer",
+        "Honor Guard",
+        "The Last Green Lantern"
+      ]
+    },
+    "398": {
+      "fullName": "Ben Solo",
+      "occupation": "-",
+      "groupAffiliation": "-",
+      "aliases": [
+        "-"
+      ]
+    },
+    "400": {
+      "fullName": "Yuriko Oyama",
+      "occupation": "-",
+      "groupAffiliation": "Ally of Reverend William Stryker, former employee of Sabretooth, formerly Reavers",
+      "aliases": [
+        "Ana Cortes"
+      ]
+    },
+    "401": {
+      "fullName": "Samuel Sterns",
+      "occupation": "-",
+      "groupAffiliation": "Leader of Freehold",
+      "aliases": [
+        "-"
+      ]
+    },
+    "402": {
+      "occupation": "Survivor, former student",
+      "groupAffiliation": "198; formerly Generation X, Daydreamers, Morlocks, X-Factor (trainee)",
+      "aliases": [
+        "-"
+      ]
+    },
+    "403": {
+      "fullName": "David Haller",
+      "occupation": "Adventurer, Student",
+      "groupAffiliation": "Formerly X-Men, Muir Island X-Men",
+      "aliases": [
+        "Jack Wayne",
+        "Cyndi",
+        "Jemail Karami",
+        "Daniel Lucas Haller",
+        "Daniel Haller",
+        "Rodney",
+        "Ian",
+        "Lucas",
+        "Fanya",
+        "Boris",
+        "Zachary",
+        "Sylvester",
+        "God-Mutant"
+      ]
+    },
+    "404": {
+      "fullName": "Leonardo",
+      "occupation": "Ninja",
+      "groupAffiliation": "-",
+      "aliases": [
+        "Leo",
+        "Ghost of the Jungle",
+        "Splinter Jr."
+      ]
+    },
+    "405": {
+      "fullName": "Lex Luthor",
+      "occupation": "Owner of LexCorp",
+      "groupAffiliation": "Injustice Gang, Injustice League, Society of Supervillains",
+      "aliases": [
+        "-"
+      ]
+    },
+    "406": {
+      "fullName": "Ayla Ranzz",
+      "occupation": "-",
+      "groupAffiliation": "Legion of Super-Heroes, formerly the Wanderers",
+      "aliases": [
+        "-"
+      ]
+    },
+    "407": {
+      "fullName": "Garth Ranzz",
+      "occupation": "Legionnaire",
+      "groupAffiliation": "Legion of Super-Heroes",
+      "aliases": [
+        "Lightning Boy",
+        "Live Wire"
+      ]
+    },
+    "408": {
+      "fullName": "Mekt Ranzz",
+      "occupation": "-",
+      "groupAffiliation": "The Wanderers, former ally of the Legion of Super-Heroes.",
+      "aliases": [
+        "-"
+      ]
+    },
+    "409": {
+      "occupation": "Robot",
+      "groupAffiliation": "-",
+      "aliases": [
+        "-"
+      ]
+    },
+    "410": {
+      "occupation": "-",
+      "groupAffiliation": "-",
+      "aliases": [
+        "Living Trinity",
+        "Magistrate",
+        "High Judge of The Multiverse",
+        "Sir"
+      ]
+    },
+    "412": {
+      "fullName": "Curtis Connors",
+      "occupation": "Research biologist",
+      "groupAffiliation": "-",
+      "aliases": [
+        "-"
+      ]
+    },
+    "413": {
+      "fullName": "Lobo",
+      "occupation": "Assassin, Bounty Hunter, Priest",
+      "groupAffiliation": "Formerly LEGION, Young Justice; First Celestial Church of the Triple Fish-God",
+      "aliases": [
+        "The Main Man",
+        "The 'Bo",
+        "Master Frag",
+        "Mister Machete",
+        "Popebo; He-Who-Devours-Your-Entrails-And-Thoroughly-Enjoys-It"
+      ]
+    },
+    "414": {
+      "fullName": "Loki Laufeyson",
+      "occupation": "God of evil; former god of mischief and madness",
+      "groupAffiliation": "Asgardians, Karnilla, Enchantress, Skurge the Executioner, Cobra, Mister Hyde, Absorbing Man, Igron, Tyr, Lorelei, Hela, Ulik, Frost Giants, Storm Giants (former), Dormammu, \"Acts of Vengeance\" prime movers (Dr. Doom, Magneto, Red Skull, Mandari",
+      "aliases": [
+        "God of Mischief",
+        "Gem-Keeper",
+        "Walter Lawson",
+        "Lester",
+        "Loren Olsen",
+        "Tyfon",
+        "Father Williams",
+        "Willie",
+        "Tso Zhung; has also impersonated hundreds of others."
+      ]
+    },
+    "415": {
+      "occupation": "freedom fighter, stuntman rebel, adventurer",
+      "groupAffiliation": "X-Factor Investigations; rebel forces on his homeworld; formerly Exiles; X-Men",
+      "aliases": [
+        "The Lost Messiah",
+        "The Lucky One"
+      ]
+    },
+    "416": {
+      "fullName": "Luke Cage",
+      "occupation": "Adventurer, bar owner, bodyguard, mercenary; formerly theater owner, private investigator, various odd jobs",
+      "groupAffiliation": "Underground Avengers (formerly Daredevil's Unnamed Super-Hero Team), Secret Defenders, Heroes for Hire, Nightwing Restorations, Fantastic Four, Defenders, Bloods",
+      "aliases": [
+        "Carl Lucas",
+        "Power Man",
+        "Mark Lucas",
+        "Hero for Hire",
+        "Ace of Spades"
+      ]
+    },
+    "418": {
+      "fullName": "Luke Skywalker",
+      "occupation": "-",
+      "groupAffiliation": "Alliance to Restore the Republic, Jedi Order, Alliance of Free Planets, Bright Tree Village, New Republic, New Jedi Order",
+      "aliases": [
+        "General Skywalker",
+        "Master Luke",
+        "Jedi"
+      ]
+    },
+    "419": {
+      "fullName": "Luna Maximoff",
+      "occupation": "-",
+      "groupAffiliation": "-",
+      "aliases": [
+        "-"
+      ]
+    },
+    "421": {
+      "fullName": "Abner Jenkins",
+      "occupation": "Adventurer; former master mechanic, professional criminal, mercenary",
+      "groupAffiliation": "formerly Thunderbolts, Masters of Evil, Sinister Syndicate, Justin Hammer's Hit Squad, Maggia, Sinister Seven, Commission on Superhuman Activities, Defenders impersonators, Burton Canyon Police Department",
+      "aliases": [
+        "Beetle",
+        "MACH-I",
+        "MACH-II",
+        "MACH-III",
+        "Matthew"
+      ]
+    },
+    "422": {
+      "fullName": "X-51, Aaron Stack",
+      "occupation": "Insurance Investigator",
+      "groupAffiliation": "Avengers",
+      "aliases": [
+        "Sir McHinery",
+        "Mister Machine.Machine Man"
+      ]
+    },
+    "423": {
+      "fullName": "Erik Magnus Lensherr",
+      "occupation": "Currently Revolutionary and Conqueror, formerly Volunteer Orderly, Secret Agent",
+      "groupAffiliation": "Currently None, formerly Brotherhood of Evil Mutants I and II, X-Men, teacher of the New Mutants, Lords Cardinal of the Hellfire Club, leader of the Acolytes",
+      "aliases": [
+        "The Creator",
+        "Erik Magnus Lehnsherr",
+        "Michael Xavier",
+        "White Pilgrim",
+        "Erik the RedThe Master of Magnetism"
+      ]
+    },
+    "424": {
+      "fullName": "David Reid",
+      "occupation": "-",
+      "groupAffiliation": "formerly Justice Society of America, formerally United States Marine Corps",
+      "aliases": [
+        "-"
+      ]
+    },
+    "425": {
+      "occupation": "Ruler of the Technarchy",
+      "groupAffiliation": "-",
+      "aliases": [
+        "Warlock's Father"
+      ]
+    },
+    "426": {
+      "occupation": "-",
+      "groupAffiliation": "-",
+      "aliases": [
+        "Mother Of Existence"
+      ]
+    },
+    "427": {
+      "fullName": "Robert Kirkland Langstrom",
+      "occupation": "Zoologist",
+      "groupAffiliation": "Formerly Spirit Squad, The Network",
+      "aliases": [
+        "Kirk Langstrom"
+      ]
+    },
+    "428": {
+      "fullName": "Dr. Theodore Sallis",
+      "occupation": "-",
+      "groupAffiliation": "Thunderbolts, Legion of Monsters, Daydreamers",
+      "aliases": [
+        "the Vagornus Koth; the Swamp Walker; Mr. Salad; Walking Mulch Heap"
+      ]
+    },
+    "429": {
+      "fullName": "John Jameson",
+      "occupation": "Employed by Dept. of Social Services, Queens; former astronaut, test pilot, security chief for Ravenscroft Institute",
+      "groupAffiliation": "Ravencroft Insitute Staff, Avengers Support Crew, NASA, USAF",
+      "aliases": [
+        "Stargod",
+        "Vanwolf",
+        "Skywolf"
+      ]
+    },
+    "430": {
+      "fullName": "Khan",
+      "occupation": "Would-be conqueror; former janitor, businessman and crimelord, government administrator",
+      "groupAffiliation": "current CEO of Prometheus Corporation; has employed the Avatars, Living Laser, Power Man, Swordsman, Enchantress, Executioner, Sandman, and Ladykiller.",
+      "aliases": [
+        "Tem Borjigin",
+        "Gene Kahn",
+        "Master Khan",
+        "Zhang Tong",
+        "Mandy"
+      ]
+    },
+    "431": {
+      "occupation": "Celestial Madonna, former adventuress, former bar-maid/prostitute/exotic dancer",
+      "groupAffiliation": "-",
+      "aliases": [
+        "Celestial Madonna",
+        "Willow",
+        "Lorelei",
+        "Mandy Celestine",
+        "This One (in referring to herself)"
+      ]
+    },
+    "432": {
+      "fullName": "J'onn J'onzz",
+      "occupation": "-",
+      "groupAffiliation": "Darkstars, Justice League of Aliens, Justice League Of America, Justice League Task Force, Justice League Unlimited, Martians, Outsiders",
+      "aliases": [
+        "ohn Jones; J'Onn J'Onzz (alternate spelling); Big Green Buddy; J.J.; Jolly Green Giant; Light to the Light; Manhunter; Manhunter from Mars; Son of Mars; Bronze Wraith",
+        "Bloodwynd",
+        "many others"
+      ]
+    },
+    "433": {
+      "fullName": "Rachel Anne Summers",
+      "occupation": "Adventurer",
+      "groupAffiliation": "Starjammers, formerly X-Men, former servant of Elias Bogan, formerly Clan Askani (leader), Excalibur, former servant of Ahab",
+      "aliases": [
+        "Rachel Grey",
+        "formerly Phoenix",
+        "Mother Askani",
+        "Bright Lady",
+        "Aly'zrn Summerset"
+      ]
+    },
+    "435": {
+      "fullName": "John-117",
+      "occupation": "Master Chief Petty Officer of the Navy",
+      "groupAffiliation": "United Nations Space Command, Navy",
+      "aliases": [
+        "Blue 1",
+        "Sierra 117",
+        "Spartan 117",
+        "Demon"
+      ]
+    },
+    "436": {
+      "fullName": "Kent Connor",
+      "occupation": "-",
+      "groupAffiliation": "Titans East, the Agenda, Project Cadmus",
+      "aliases": [
+        "Superboy",
+        "Superman"
+      ]
+    },
+    "437": {
+      "fullName": "Matthew Parkman",
+      "occupation": "NYPD detective",
+      "groupAffiliation": "-",
+      "aliases": [
+        "-"
+      ]
+    },
+    "438": {
+      "fullName": "Christopher Bradley",
+      "occupation": "Mercenary; former adventurer, student",
+      "groupAffiliation": "(As Maverick) Formerly Gene Nation, Cable?s Underground; (as Bolt) formerly New Warriors",
+      "aliases": [
+        "Chris",
+        "Bolt"
+      ]
+    },
+    "439": {
+      "occupation": "Adventurer, Queen of the Almerac Empire",
+      "groupAffiliation": "Justice League Task Force, Extreme Justice",
+      "aliases": [
+        "Queen Maxima",
+        "Empress of the Almeracian Empire"
+      ]
+    },
+    "440": {
+      "fullName": "Maya Herrera",
+      "occupation": "-",
+      "groupAffiliation": "-",
+      "aliases": [
+        "-"
+      ]
+    },
+    "441": {
+      "fullName": "Medusalith Amaquelin Boltagon",
+      "occupation": "Queen, Royal interpreter",
+      "groupAffiliation": "Inhumans, Fantastic Four",
+      "aliases": [
+        "Madam Medusa",
+        "Queen Medusa"
+      ]
+    },
+    "442": {
+      "fullName": "Tabitha Smith",
+      "occupation": "Adventurer, former student, thief",
+      "groupAffiliation": "Formerly Nextwave, X-Force, Genoshan Mutates, New Mutants, X-Terminators, X-Factor (trainee), Fallen Angels",
+      "aliases": [
+        "Boom-Boom",
+        "Boomer",
+        "Meltdown",
+        "Mutate #35",
+        "Time Bomb",
+        "Nancy Forrester"
+      ]
+    },
+    "443": {
+      "occupation": "Lord of a realm of Hell",
+      "groupAffiliation": "Hell-lords, Lords of the Splinter Realms; formerly manipulator of the Six-Fingered Hand",
+      "aliases": [
+        "Satan; Mephistopheles",
+        "Lord of Evil",
+        "Prince of Devils",
+        "Prince of Lies",
+        "Lord of the Lower Depths",
+        "Satan",
+        "Beelzebub",
+        "the Devil",
+        "Maya",
+        "Lucifer",
+        "Nick Scratch",
+        "the Friend",
+        "Legion",
+        "numerous others; impersonated Don Blake",
+        "many others"
+      ]
+    },
+    "444": {
+      "fullName": "Mera",
+      "occupation": "Former queen of Atlantis; Former queen of Dimension Aqua",
+      "groupAffiliation": "Aquaman Family; formerly Red Lantern Corps",
+      "aliases": [
+        "Queen of Atlantis",
+        "Aquawoman",
+        "Aquagirl",
+        "Water-Woman"
+      ]
+    },
+    "445": {
+      "fullName": "John Corben",
+      "occupation": "Professional criminal",
+      "groupAffiliation": "Superman Revenge Squad",
+      "aliases": [
+        "-"
+      ]
+    },
+    "448": {
+      "fullName": "Metron",
+      "occupation": "Scientist, seeker of knowledge",
+      "groupAffiliation": "New Gods",
+      "aliases": [
+        "-"
+      ]
+    },
+    "449": {
+      "fullName": "Micah Sanders",
+      "occupation": "Elementary school student",
+      "groupAffiliation": "-",
+      "aliases": [
+        "MicahSanders500"
+      ]
+    },
+    "450": {
+      "occupation": "-",
+      "groupAffiliation": "-",
+      "aliases": [
+        "Mike",
+        "Mikey",
+        "Mikester",
+        "Michaelangelo"
+      ]
+    },
+    "451": {
+      "fullName": "Gim Allon",
+      "occupation": "-",
+      "groupAffiliation": "Legion of Super-Heroes",
+      "aliases": [
+        "Colossal Boy (mostly known as Colossal Boy",
+        "although he dislikes that name himself)"
+      ]
+    },
+    "452": {
+      "fullName": "Calvin Montgomery Rankin",
+      "occupation": "-",
+      "groupAffiliation": "Formerly Brotherhood Of Mutants, Excalibur, X-Men, former agent of Onslaught and Sledge",
+      "aliases": [
+        "Cal",
+        "Wolverine",
+        "Calvin Rankin"
+      ]
+    },
+    "454": {
+      "fullName": "Charlotte Gage-Radcliffe",
+      "occupation": "-",
+      "groupAffiliation": "Birds of Prey",
+      "aliases": [
+        "Batgirl"
+      ]
+    },
+    "455": {
+      "fullName": "M'gann M'orzz",
+      "occupation": "Adventurer",
+      "groupAffiliation": "Teen Titans",
+      "aliases": [
+        "Megan Morse; M'Gann M'Orzz (alternate spelling); Martian Girlhunter; Martian Manhunter (Titans Tomorrow alias)",
+        "Star-Spangled Kid"
+      ]
+    },
+    "456": {
+      "fullName": "Reed Richards",
+      "occupation": "Scientist, adventurer",
+      "groupAffiliation": "Fantastic Four",
+      "aliases": [
+        "Mr Fantastic"
+      ]
+    },
+    "457": {
+      "fullName": "Victor Fries",
+      "occupation": "-",
+      "groupAffiliation": "Assorted Batman rogues, The Society",
+      "aliases": [
+        "Mister Zero",
+        "Doctor Zero",
+        "Doctor Schimmell"
+      ]
+    },
+    "458": {
+      "fullName": "J'son",
+      "occupation": "Crimelord; former emperor, prince",
+      "groupAffiliation": "Slaughter Lords (leader); formerly Galactic Council, ruler of the Spartoi Empire",
+      "aliases": [
+        "Jason of Spartax",
+        "Jason of Sparta",
+        "Star-Lord",
+        "Mr Knife"
+      ]
+    },
+    "459": {
+      "fullName": "Mr. Mxyzptlk",
+      "occupation": "-",
+      "groupAffiliation": "-",
+      "aliases": [
+        "-"
+      ]
+    },
+    "460": {
+      "fullName": "Nathaniel Essex",
+      "occupation": "Geneticist, Criminal, biologist and mutant-supremacist",
+      "groupAffiliation": "Marauders (founder), Nasty Boys (founder); formerly Weapon X, Third Reich",
+      "aliases": [
+        "Sinister",
+        "Robert Windsor",
+        "Arnold Bocklin",
+        "Mike Milbury",
+        "Apocalypse",
+        "Steven Shaffran",
+        "Edmond Atkinson",
+        "Nate",
+        "Administrator Pearson",
+        "Nosferatu",
+        "Nathan Milbury",
+        "Pale Man"
+      ]
+    },
+    "461": {
+      "fullName": "Victor Zsasz",
+      "occupation": "Serial Killer",
+      "groupAffiliation": "-",
+      "aliases": [
+        "Mr Zsasz"
+      ]
+    },
+    "462": {
+      "fullName": "Barbara Morse",
+      "occupation": "Adventurer; former counter-terrorist agent, private investigator, government operative, S.H.I.E.L.D. agent, biologist",
+      "groupAffiliation": "World Counterterrorism Agency; formerly Secret Avengers, New Avengers, West Coast Avengers, Avengers, Great Lakes Avengers, S.H.I.E.L.D.; partner of Hawkeye; associate of Dr. Wilma Calvin",
+      "aliases": [
+        "Barbara Morse-Barton",
+        "Roberta Morse",
+        "Agent 19",
+        "Huntress",
+        "Bobbi Van Dyne; once posed as Shooting Star"
+      ]
+    },
+    "463": {
+      "fullName": "George Tarleton",
+      "occupation": "Would-be conqueror, AIM leader, terrorist; former AIM agent, technician",
+      "groupAffiliation": "-",
+      "aliases": [
+        "M.O.D.O.K.",
+        "Mental Organism Designed Only for Killing"
+      ]
+    },
+    "467": {
+      "fullName": "Mark Raxton",
+      "occupation": "Security guard for Osborn industries, former criminal, lab assistant",
+      "groupAffiliation": "Exterminators",
+      "aliases": [
+        "-"
+      ]
+    },
+    "469": {
+      "fullName": "Monica Dawson",
+      "occupation": "Fast food service",
+      "groupAffiliation": "-",
+      "aliases": [
+        "-"
+      ]
+    },
+    "470": {
+      "fullName": "Marc Spector",
+      "occupation": "Adventurer, entrepreneur; former prize fighter, spy, soldier, mercenary, cab driver",
+      "groupAffiliation": "Secret Avengers; formerly: US Marine Corps, Central Intelligence Agency (CIA), partner of Jean-Paul du Champ, partner of Raoul Bushman, partner of Midnight, West Coast Avengers, Marvel Knights, Defenders",
+      "aliases": [
+        "Jake Lockley",
+        "Steven Grant",
+        "Yitzak Topol",
+        "Fist of Khonshu",
+        "Crescent Crusader",
+        "Lunar Legionnaire"
+      ]
+    },
+    "471": {
+      "fullName": "Karla Sofen",
+      "occupation": "former Adventurer, Psychiatrist",
+      "groupAffiliation": "Dark Avengers, Formerly; Thunderbolts, Femizons, Masters of Evil, Doctor Faustus, the Corporation, former partner of Blackout (Marcus Daniels)",
+      "aliases": [
+        "Meteorite",
+        "Kate Sorenson"
+      ]
+    },
+    "472": {
+      "fullName": "Morlun",
+      "occupation": "-",
+      "groupAffiliation": "-",
+      "aliases": [
+        "-"
+      ]
+    },
+    "474": {
+      "fullName": "Moses Magnum",
+      "occupation": "Terrorist, president of Magnum Munitions; former ruler of Canaan",
+      "groupAffiliation": "Magnum Force (leader), agent of Apocalypse; former agent of They Who Wield Power",
+      "aliases": [
+        "Magnum Force,"
+      ]
+    },
+    "475": {
+      "fullName": "Craig Hollis",
+      "occupation": "-",
+      "groupAffiliation": "-",
+      "aliases": [
+        "-"
+      ]
+    },
+    "476": {
+      "fullName": "Robert Parr",
+      "occupation": "-",
+      "groupAffiliation": "Incredible Family",
+      "aliases": [
+        "Mr. I",
+        "The Hero's Hero",
+        "Bob Parr"
+      ]
+    },
+    "477": {
+      "fullName": "Sharon Ventura",
+      "occupation": "Wanderer, former adventurer, wrestler, stunt woman, scuba diver, motorcycle performer",
+      "groupAffiliation": "Former member of the Fantastic Four, Frightful Four, Unlimited Class Wrestling Federation, Thunderiders",
+      "aliases": [
+        "She-Thing"
+      ]
+    },
+    "478": {
+      "fullName": "James Arthur",
+      "occupation": "Private investigator (formerly) Farmer, Adventurer",
+      "groupAffiliation": "X-Factor Investigations (formerly) X-Factor, Fallen Angels, X-Corps, X-Corporation",
+      "aliases": [
+        "-"
+      ]
+    },
+    "479": {
+      "fullName": "Quentin Beck",
+      "occupation": "Criminal; former Hollywood special effects designer and stunt man",
+      "groupAffiliation": "None; Former Sinister Six",
+      "aliases": [
+        "Nicholas Macabes",
+        "Rudolph Hines",
+        "Gerdes",
+        "Doctor Ludwig Rinehart"
+      ]
+    },
+    "480": {
+      "fullName": "Raven Darkholme",
+      "occupation": "Special operative for Germany and the United States governments, (former) German Freedom Fighter, special operative in the Weapon X Project Team",
+      "groupAffiliation": "Founder and leader of the third Brotherhood of Evil Mutants, now known as Freedom Force; X-Factor, X-Men",
+      "aliases": [
+        "Mallory Brickman"
+      ]
+    },
+    "481": {
+      "fullName": "Namor McKenzie",
+      "occupation": "King of Atlantis, Adventurer; former warrior, commando, CEO",
+      "groupAffiliation": "Cabal (founder), Invaders, Atlantis; formerly Illuminati, X-Men, Extinction Team, Phoenix Five, Defenders, Osborn's X-Men, Osborn's Cabal, Avengers, All-Winners Squad, Titans Three, Fantastic Four, Oracle Inc., Order, Deep Six (founder and leader); ally o",
+      "aliases": [
+        "Imperius Rex",
+        "Dr. G.W. Falton",
+        "Sub-Mariner",
+        "\"Subby\"",
+        "Namor the First",
+        "Avenging Son",
+        "Old Man",
+        "Rex",
+        "Joe Pierre",
+        "Lord of the Seven Seas",
+        "the Scion of the Deep",
+        "Phoenix"
+      ]
+    },
+    "483": {
+      "fullName": "Aquaria Nautica Neptunia",
+      "occupation": "-",
+      "groupAffiliation": "Agents of Atlas, Long-time ally of Namor; Monster Hunters, Invaders, All Winners Squad; At one time or another was partnered with FBI Agent Jimmy Woo, Sun Girl, Venus, Golden Girl, Hulk",
+      "aliases": [
+        "Sub-Mariner",
+        "Avenging Daughter",
+        "the Sea Beauty"
+      ]
+    },
+    "484": {
+      "fullName": "Namorita Prentiss",
+      "occupation": "Superhero, formerly Leader of Atlantis",
+      "groupAffiliation": "Formerly Council of Three, New Warriors, Fantastic Four, Soldiers of Misfortune, Water Children",
+      "aliases": [
+        "Kymaera",
+        "Hard"
+      ]
+    },
+    "485": {
+      "occupation": "-",
+      "groupAffiliation": "Team 7",
+      "aliases": [
+        "-"
+      ]
+    },
+    "487": {
+      "occupation": "-",
+      "groupAffiliation": "Graces, United Front, former leader of a mercenary band",
+      "aliases": [
+        "-"
+      ]
+    },
+    "488": {
+      "fullName": "Ellie Phimister",
+      "occupation": "-",
+      "groupAffiliation": "-",
+      "aliases": [
+        "Warhead"
+      ]
+    },
+    "489": {
+      "fullName": "Nicholas Joseph Fury",
+      "occupation": "S.H.I.E.L.D. director; former S.H.I.E.L.D. agent, intelligence agent, soldier and commando leader, parachuting instructor, stunt flyer",
+      "groupAffiliation": "Secret Avengers, SHIELD (both incarnations); formerly Team Valkyrie, C.I.A., liaison to MI-5, O.S.S., Howling Commandos, U.S. Army",
+      "aliases": [
+        "Doyle",
+        "The Mystery in the Mask",
+        "Patch",
+        "Scorpio"
+      ]
+    },
+    "490": {
+      "fullName": "Kurt Wagner",
+      "occupation": "Adventurer, Teacher",
+      "groupAffiliation": "X-Men, formerly Excalibur",
+      "aliases": [
+        "-"
+      ]
+    },
+    "491": {
+      "fullName": "Dick Grayson",
+      "occupation": "Vigilante and detective, former police officer, former Circus Acrobat",
+      "groupAffiliation": "Batman Family and the JLA; formerly the Teen Titans, the New Titans, the Titans and the Outsiders",
+      "aliases": [
+        "Freddie Dinardo",
+        "Freddy Loyd",
+        "The Target",
+        "Renegade",
+        "The Worlds Greatest Acrobat",
+        "The Aerial Avenger",
+        "Pixie Boots",
+        "The Boy / Teen Wonder",
+        "The Worlds Greatest Detective",
+        "The Caped Crusader"
+      ]
+    },
+    "492": {
+      "fullName": "Nicole Sanders",
+      "occupation": "Former casino worker and online webcam operator; currently an agent of the Company",
+      "groupAffiliation": "-",
+      "aliases": [
+        "Jessica",
+        "Gina"
+      ]
+    },
+    "493": {
+      "occupation": "-",
+      "groupAffiliation": "Alphas",
+      "aliases": [
+        "-"
+      ]
+    },
+    "495": {
+      "fullName": "Jean-Paul Beaubier",
+      "occupation": "Former terrorist, adventurer, teacher, businessman, novelist, professional skier, trapeze artist, thief",
+      "groupAffiliation": "None, formerly Hydra, Xavier Institute Faculty/Alpha Squadron (teacher/advisor), X-Men, Alpha Flight, Front de Lib?ration du Qu?bec/Cell Combattre",
+      "aliases": [
+        "Jean-Paul Martin"
+      ]
+    },
+    "496": {
+      "fullName": "Richard Rider",
+      "occupation": "Superhero, also works parttime at Marvel Burger",
+      "groupAffiliation": "Nova Corps formely United Front (Leader), New Warriors, Champions of Xandar, Secret Defenders, Defender for a day",
+      "aliases": [
+        "Rich",
+        "Bucket-Head",
+        "Human Rocket",
+        "Kid Nova",
+        "Nova Prime",
+        "Quasar"
+      ]
+    },
+    "497": {
+      "fullName": "Frankie Raye",
+      "occupation": "-",
+      "groupAffiliation": "Defenders (Valkyrior), formerly Heralds of Galactus, Fantastic Four",
+      "aliases": [
+        "Frances Hyatt",
+        "Human Torch"
+      ]
+    },
+    "498": {
+      "fullName": "Odin Borson",
+      "occupation": "Deity, Monarch of Asgard, Asgardian God of the Sky, Wind, Wisdom, Crafts, Time, and the Dead, Warrior",
+      "groupAffiliation": "Asgardians, Council of Godheads",
+      "aliases": [
+        "All-Father,Sky-Father",
+        "Atum-Re",
+        "Woden",
+        "Wotan",
+        "Oden",
+        "Orrin",
+        "Harbard",
+        "King of Asgard"
+      ]
+    },
+    "499": {
+      "fullName": "Luke O'Brian",
+      "occupation": "-",
+      "groupAffiliation": "-",
+      "aliases": [
+        "Ernie McDunnagh",
+        "Plastic Lad"
+      ]
+    },
+    "502": {
+      "fullName": "Saitama",
+      "occupation": "Superhero, Sensei",
+      "groupAffiliation": "-",
+      "aliases": [
+        "Caped Baldy"
+      ]
+    },
+    "503": {
+      "occupation": "-",
+      "groupAffiliation": "-",
+      "aliases": [
+        "One Above All"
+      ]
+    },
+    "504": {
+      "fullName": "Onslaught",
+      "occupation": "Would-be destroyer",
+      "groupAffiliation": "-",
+      "aliases": [
+        "Charlie Silus",
+        "Sir David The Great",
+        "Charles Xavier",
+        "Magneto",
+        "That Which Shall Survive",
+        "the Entity",
+        "Dark Xavier"
+      ]
+    },
+    "505": {
+      "fullName": "Barbara Gordon",
+      "occupation": "Computer hacker and Coordinator of the Birds of Prey; Former student; former librarian; former vigilante",
+      "groupAffiliation": "Birds of Prey, Batman Family, Seven Soldiers of Victory, Suicide Squad, Justice League",
+      "aliases": [
+        "Batgirl",
+        "Babs; Barbie Doll; O; The Masked Maiden; the Dark Knight Damsel"
+      ]
+    },
+    "506": {
+      "fullName": "Amon Tomaz",
+      "occupation": "-",
+      "groupAffiliation": "-",
+      "aliases": [
+        "-"
+      ]
+    },
+    "508": {
+      "fullName": "Adrian Veidt",
+      "occupation": "-",
+      "groupAffiliation": "Formerly The Crimebusters",
+      "aliases": [
+        "The World's Smartest Man"
+      ]
+    },
+    "509": {
+      "occupation": "-",
+      "groupAffiliation": "Darkseid",
+      "aliases": [
+        "-"
+      ]
+    },
+    "510": {
+      "fullName": "Paul Blart",
+      "occupation": "-",
+      "groupAffiliation": "-",
+      "aliases": [
+        "Mall Cop"
+      ]
+    },
+    "514": {
+      "fullName": "Oswald Chesterfield Cobblepot",
+      "occupation": "Trader",
+      "groupAffiliation": "-",
+      "aliases": [
+        "-"
+      ]
+    },
+    "516": {
+      "fullName": "Tinya Wazzo",
+      "occupation": "-",
+      "groupAffiliation": "-",
+      "aliases": [
+        "-"
+      ]
+    },
+    "517": {
+      "fullName": "Jean Grey",
+      "occupation": "Adventurer",
+      "groupAffiliation": "Formerly X-Men (founding member); Clan Rebellion, Muir Island X-Men; X-Factor/X-Terminators (founding member); Brides of Set",
+      "aliases": [
+        "Redd Dayspring",
+        "Marvel Girl"
+      ]
+    },
+    "518": {
+      "fullName": "Samuel Smithers",
+      "occupation": "Professional Criminal, formerly Gardner",
+      "groupAffiliation": "Formerly Thunderbolts (as Blackheath), Crime Wave, Defenders (Villains) , New Enforcers, former associate of the Maggia under Count Nefaria, ally of Wizard.",
+      "aliases": [
+        "Blackheath"
+      ]
+    },
+    "520": {
+      "fullName": "Patrick O'Brian",
+      "occupation": "Government Agent",
+      "groupAffiliation": "The FBI; formerly the Justice League of America; the All-Star Squadron and the Freedom Fighters",
+      "aliases": [
+        "-"
+      ]
+    },
+    "521": {
+      "fullName": "Bette Sans Souci",
+      "occupation": "Government Agent, former Terrorist, Mercenary",
+      "groupAffiliation": "Suicide Squad, formerly Bomb Squad, Extreme Justice",
+      "aliases": [
+        "-"
+      ]
+    },
+    "522": {
+      "fullName": "Pamela Isley",
+      "occupation": "Criminal, Botanist",
+      "groupAffiliation": "Formerly Injustice Gang, Suicide Squad, Harley Quinn, Secret Society of Super Villains, Joker League of Anarchy",
+      "aliases": [
+        "-"
+      ]
+    },
+    "523": {
+      "fullName": "Lorna Dane",
+      "occupation": "Adventurer, former U.S. government operative, former graduate student in geophysics",
+      "groupAffiliation": "X-Factor (Serval Industries); formerly X-Factor Investigations, Starjammers, X-Men, Horsemen of Apocalypse, Genoshan Cabinet, X-Factor (Government), The Twelve, Acolytes, Muir Island X-Men, Defenders for a Day, Marauders (possessed by Malice)",
+      "aliases": [
+        "Pestilence",
+        "formerly Malice",
+        "Polarity",
+        "Magnetrix",
+        "M-2",
+        "Magneto the Second"
+      ]
+    },
+    "524": {
+      "fullName": "Kara Zor-L",
+      "occupation": "-",
+      "groupAffiliation": "Justice Society of America, Justice League Europe, Infinity, Inc., Sovereign Seven",
+      "aliases": [
+        "Karen Starr",
+        "Nightwing"
+      ]
+    },
+    "526": {
+      "fullName": "Yautja",
+      "occupation": "-",
+      "groupAffiliation": "-",
+      "aliases": [
+        "Hunters",
+        "Yautja",
+        "Hish"
+      ]
+    },
+    "527": {
+      "fullName": "Charles Francis Xavier",
+      "occupation": "Mutant leader, mutant rights activist, geneticist, teacher, adventurer, heir, formerly headmaster, soldier (US Army)",
+      "groupAffiliation": "Formerly X-Men (founder; formerly teacher & leader), Illuminati, Genoshan Excalibur, Brotherhood of Evil Mutants (leader), Cadre K, Generation X (founder), Starjammers, The Twelve, New Mutants (founder, teacher & leader), United States Army, X-Corporation",
+      "aliases": [
+        "Prof",
+        "Dr. X",
+        "Professor Xavier",
+        "formerly Prisoner M-13"
+      ]
+    },
+    "528": {
+      "fullName": "Eobard Thawne",
+      "occupation": "-",
+      "groupAffiliation": "Formerly Secret Society of Super-Villains, Black Lantern Corps, White Lantern Corps",
+      "aliases": [
+        "Reverse Flash",
+        "Black Flash",
+        "Adrian Zoom",
+        "Mister Zyx"
+      ]
+    },
+    "529": {
+      "fullName": "Elizabeth Braddock",
+      "occupation": "Adventurer, formerly a STRIKE operative, fashion model",
+      "groupAffiliation": "X-Men, formerly agent of S.T.R.I.K.E., ally of R.C.X., partner of Captain U.K.",
+      "aliases": [
+        "Betsy",
+        "Captain Britain",
+        "Lady Mandarin"
+      ]
+    },
+    "530": {
+      "fullName": "Frank Castle",
+      "occupation": "Former United States Marine turned professional vigilante",
+      "groupAffiliation": "None; Formerly Secret Avengers, Daredevil's Unnamed Super-Hero Team, Green Berets, U.S. Marine Corps",
+      "aliases": [
+        "Big Nothing",
+        "Major Bateman",
+        "Ted Bishop",
+        "Cliff Callador",
+        "Castigo",
+        "Chaloner",
+        "Fred D'Amato",
+        "Eastman",
+        "Charles Fort",
+        "Frank Loomis",
+        "McRook",
+        "Melchior",
+        "Joe Rainey",
+        "Frank Rook",
+        "Richard Rook",
+        "Tony Knowlen Ross",
+        "Francis Stronghold",
+        "Johnny Tower",
+        "Dmitri Velikoff",
+        "Fra"
+      ]
+    },
+    "531": {
+      "fullName": "Zebediah Killgrave",
+      "occupation": "Professional criminal, Megalomaniac, Former spy",
+      "groupAffiliation": "Formerly Purple Children (leader and father), Villains for Hire, Hood's gang, partner of Electro, his own band of criminals",
+      "aliases": [
+        "Kilgrave"
+      ]
+    },
+    "532": {
+      "fullName": "St. John Allerdyce",
+      "occupation": "Former government agent, terrorist, bodyguard, novelist, journalist",
+      "groupAffiliation": "Formerly Freedom Force, Brotherhood of Evil Mutants",
+      "aliases": [
+        "-"
+      ]
+    },
+    "533": {
+      "fullName": "Q",
+      "occupation": "-",
+      "groupAffiliation": "-",
+      "aliases": [
+        "Q Continuum"
+      ]
+    },
+    "535": {
+      "fullName": "Charles Victor Szasz",
+      "occupation": "Former Television Investigative Journalist",
+      "groupAffiliation": "Formerly L.A.W., JLA, Black Lantern Corps",
+      "aliases": [
+        "Vic Sage"
+      ]
+    },
+    "536": {
+      "fullName": "Pietro Django Maximoff",
+      "occupation": "(current) Adventurer, (former) Terrorist, officer of the Inhumans militia, United States government operative",
+      "groupAffiliation": "Avengers, unofficial member of the Royal Family of the Inhumans, (former) Brotherhood of Evil Mutants I, X-Factor II",
+      "aliases": [
+        "Pietro Frank",
+        "Gypsy Davey",
+        "Mateo Maximoff"
+      ]
+    },
+    "537": {
+      "fullName": "Maxwell Jordan",
+      "occupation": "-",
+      "groupAffiliation": "Corsairs",
+      "aliases": [
+        "Max"
+      ]
+    },
+    "538": {
+      "fullName": "Ra's Al Ghul",
+      "occupation": "Eco Terrorist, Businessman, Cult Leader",
+      "groupAffiliation": "League of Assassins",
+      "aliases": [
+        "Demon's Head"
+      ]
+    },
+    "539": {
+      "occupation": "-",
+      "groupAffiliation": "Alphas",
+      "aliases": [
+        "-"
+      ]
+    },
+    "540": {
+      "fullName": "John Rambo",
+      "occupation": "United States Army soldier (former)",
+      "groupAffiliation": "United States Army (former)",
+      "aliases": [
+        "Raven",
+        "Lone Wolf"
+      ]
+    },
+    "541": {
+      "occupation": "-",
+      "groupAffiliation": "-",
+      "aliases": [
+        "-"
+      ]
+    },
+    "542": {
+      "fullName": "Rachel Roth",
+      "occupation": "Adventurer, high school student",
+      "groupAffiliation": "Teen Titans, formerly Sentinels of Magic",
+      "aliases": [
+        "Pride",
+        "Dark Raven"
+      ]
+    },
+    "543": {
+      "fullName": "Ray Terrill",
+      "occupation": "Freelance Computer Programmer and Software Designer",
+      "groupAffiliation": "Freedom Fighters, formerly Justice League of America, Justice League Task Force, Young Justice, JSA Reserves, Forgotten Heroes, Justice League Internationa",
+      "aliases": [
+        "-"
+      ]
+    },
+    "545": {
+      "fullName": "Roy Harper",
+      "occupation": "Adventurer; intelligence agent; musician",
+      "groupAffiliation": "Titans, Justice League of America, formerly Outsiders, Teen Titans, Checkmate, Central Bureau of Investigations",
+      "aliases": [
+        "Arsenal",
+        "Speedy"
+      ]
+    },
+    "546": {
+      "fullName": "Jason Todd",
+      "occupation": "Mercenary, Vigilante",
+      "groupAffiliation": "formerly Batman Family, Teen Titans",
+      "aliases": [
+        "Robin",
+        "Red Robin",
+        "Batman",
+        "Nightwing",
+        "Arkham Knight"
+      ]
+    },
+    "547": {
+      "fullName": "Thaddeus E. Ross",
+      "occupation": "Lieutenant general in US Air Force",
+      "groupAffiliation": "Code Red, AIM; Formerly Offenders",
+      "aliases": [
+        "Rulk",
+        "Hulk",
+        "Thunderbolt",
+        "General Ross"
+      ]
+    },
+    "548": {
+      "fullName": "Chris Genovese",
+      "occupation": "-",
+      "groupAffiliation": "-",
+      "aliases": [
+        "The Red Mist"
+      ]
+    },
+    "549": {
+      "fullName": "Tim Drake",
+      "occupation": "-",
+      "groupAffiliation": "Teen Titans, Batman Family, Batman Inc., Wayne Enterprises; formerly Young Justice",
+      "aliases": [
+        "Alvin Draper",
+        "Batman",
+        "Robin",
+        "Timothy Wayne",
+        "Time Drake"
+      ]
+    },
+    "550": {
+      "fullName": "Johann Shmidt",
+      "occupation": "-",
+      "groupAffiliation": "Special operative in the government of Germany's Third Reich, former leader of most currently active Nazi subversives throughout the world, former ally of THEM and A.I.M., former leader of the Nevada-based fragment of Hydra, leader of the People's Militia",
+      "aliases": [
+        "Dell Rusk",
+        "Bettman P. Lyles",
+        "the Agent of a Thousand Faces",
+        "The Man",
+        "Cyrus Fenton",
+        "Teacher",
+        "Tod March",
+        "John Smith",
+        "Aleksander Lukin."
+      ]
+    },
+    "551": {
+      "fullName": "John Smith",
+      "occupation": "-",
+      "groupAffiliation": "Justice League of America, formerly Parliament of Vapors, T.O. Morrow, Justice Society of America, Young Justice, Primal Force, Leymen, Donna Troy",
+      "aliases": [
+        "Ulthoon",
+        "Tornado Tyrant of Rann",
+        "Tornado Champion",
+        "Tornado Man Dreaming",
+        "\"Reddy\""
+      ]
+    },
+    "555": {
+      "occupation": "Scavenger",
+      "groupAffiliation": "Resistence",
+      "aliases": [
+        "-"
+      ]
+    },
+    "556": {
+      "fullName": "Aleksei Mikhailovich Sytsevich",
+      "occupation": "Professional Criminal ,Henchman of the Russian Mafia",
+      "groupAffiliation": "Sinister Syndicate",
+      "aliases": [
+        "Alex O'Hirn",
+        "Mecha-Rhino"
+      ]
+    },
+    "557": {
+      "fullName": "Richard Rogers Flag",
+      "occupation": "Government Agent, Covert Ops field Commander",
+      "groupAffiliation": "Suicide Squad, Task Force X",
+      "aliases": [
+        "-"
+      ]
+    },
+    "558": {
+      "fullName": "Edward Nigma",
+      "occupation": "-",
+      "groupAffiliation": "-",
+      "aliases": [
+        "E. Nigma",
+        "Edward E. Nigma"
+      ]
+    },
+    "559": {
+      "fullName": "Richard Hunter",
+      "occupation": "-",
+      "groupAffiliation": "Formerly leader of the Time Masters; former member of the Forgotten Heroes; former member of the Linear Men, Booster Gold International (BGI)",
+      "aliases": [
+        "Time Lord",
+        "Time Master",
+        "Boppy",
+        "Dr. Hunter",
+        "Mr",
+        "Hunter",
+        "Carter"
+      ]
+    },
+    "561": {
+      "fullName": "Dick Grayson",
+      "occupation": "-",
+      "groupAffiliation": "Batman Family, Batman Incorporated, Justice League; formerly Teen Titans, Outsiders, Bludhaven Police Department, Secret Society of Super-Villains",
+      "aliases": [
+        "Renegade",
+        "The Target",
+        "Freddie Dinardo"
+      ]
+    },
+    "562": {
+      "fullName": "Jason Todd",
+      "occupation": "-",
+      "groupAffiliation": "Batman Family, Teen Titans, Challengers from Beyond",
+      "aliases": [
+        "Red Hood",
+        "Red Robin",
+        "Batman",
+        "Nightwing",
+        "Wingman",
+        "Jaybird",
+        "Arkham Knight"
+      ]
+    },
+    "563": {
+      "fullName": "Tim Drake",
+      "occupation": "High School Student",
+      "groupAffiliation": "Teen Titans, Batman Family, Batman Inc., Wayne Enterprises; formerly Young Justice",
+      "aliases": [
+        "Alvin Draper",
+        "Batman",
+        "Robin",
+        "Timothy Wayne"
+      ]
+    },
+    "564": {
+      "fullName": "Damian Wayne",
+      "occupation": "-",
+      "groupAffiliation": "Batman Family, Batman Inc., Wayne Enterprises; formerly Teen Titans, League of Assassins",
+      "aliases": [
+        "Batman",
+        "Damian al Ghul",
+        "Ibn al Xu'ffasch",
+        "Redbird"
+      ]
+    },
+    "565": {
+      "fullName": "Carrie Kelley",
+      "occupation": "-",
+      "groupAffiliation": "-",
+      "aliases": [
+        "-"
+      ]
+    },
+    "566": {
+      "fullName": "Rocket Raccoon",
+      "occupation": "Law enforcement officer, security guard, member of the Guardians of the Galaxy",
+      "groupAffiliation": "Guardians of the Galaxy; Formerly Star-Lord's unnamed commando team",
+      "aliases": [
+        "Sharpshooting Space Racoon",
+        "Rocky Raccoon",
+        "Ranger Rocket"
+      ]
+    },
+    "567": {
+      "fullName": "Anna Marie",
+      "occupation": "Adventurer, former mechanic, waitress, terrorist",
+      "groupAffiliation": "X-Men, formerly X-Treme Sanctions Executive, X-Treme X-Men, Brotherhood of Evil Mutants",
+      "aliases": [
+        "Anna Raven",
+        "Doctor Kellogg",
+        "Mutate 9602",
+        "Irene Adler",
+        "Miss Smith"
+      ]
+    },
+    "568": {
+      "fullName": "Clint Barton",
+      "occupation": "Outlaw adventurer, revolutionary; former professional super hero, fugitive, unnoficial S.H.I.E.L.D. operative, federal inmate, CTE security chief, ranch hand, archery tutor, carnival performer, roustabout, butcher shop worker",
+      "groupAffiliation": "Avengers; formerly founding member of Avengers West Coast and first chairman, Thunderbolts, S.H.I.E.L.D. (unofficial), Chain Gang 421-011, Shadows, Great Lakes Avengers, Cross Technological Enterprises, Defenders, Carson Carnival of Traveling Wonders, Ti",
+      "aliases": [
+        "Formerly Hawkeye",
+        "the Marksman",
+        "'Br'er Hawkeye'",
+        "Superhuman Cellblock Prisoner 334556",
+        "Longbow",
+        "Goliath",
+        "Father Time",
+        "Louis",
+        "Robin Hood",
+        "the Hawkeye Kid",
+        "Golden Archer",
+        "'Purple Man'; impersonated Constrictor & Dreadknight"
+      ]
+    },
+    "569": {
+      "fullName": "Walter Joseph Kovacs",
+      "occupation": "Vigilante, former garment worker",
+      "groupAffiliation": "Crimebusters",
+      "aliases": [
+        "-"
+      ]
+    },
+    "570": {
+      "fullName": "Victor Creed",
+      "occupation": "mercenary, professional criminal, assassin, serial killer",
+      "groupAffiliation": "Weapon X, Marauders, Brotherhood of Evil Mutants",
+      "aliases": [
+        "Slasher",
+        "El Tigre"
+      ]
+    },
+    "571": {
+      "fullName": "Tessa",
+      "occupation": "Former Soldier",
+      "groupAffiliation": "Excalibur, formerly X-Men, X-Treme Sanctions Executive, X-Treme X-Men, Hellfire Club",
+      "aliases": [
+        "-"
+      ]
+    },
+    "572": {
+      "fullName": "William Baker",
+      "occupation": "Professional Criminal",
+      "groupAffiliation": "(Formerly) Sinister Twelve, the Sinister Six, the Frightful Four, the Outlaws and the Wild Pack, reserve member of the Avengers",
+      "aliases": [
+        "Flint Marko",
+        "Sylvester Mann",
+        "Quarryman"
+      ]
+    },
+    "573": {
+      "fullName": "Walter Langkowski",
+      "occupation": "Adventurer, bio-physicist, government operative; former college lecturer, professional football player",
+      "groupAffiliation": "Omega Flight; formerly Alpha Flight, Beta Flight, Gamma Flight, Howling Commandos",
+      "aliases": [
+        "Box",
+        "Wanda Langkowski"
+      ]
+    },
+    "574": {
+      "fullName": "Sauron",
+      "occupation": "-",
+      "groupAffiliation": "-",
+      "aliases": [
+        "Annatar",
+        "Gorthaur the Cruel",
+        "Sauron the Dark",
+        "The Necromancer",
+        "Dark Lord of Mordor",
+        "Lord of the Rings",
+        "The Great Eye"
+      ]
+    },
+    "575": {
+      "fullName": "Kurr",
+      "occupation": "-",
+      "groupAffiliation": "Liberty League, Chicago Police Department, Special Operations Strikeforce (S.O.S.)",
+      "aliases": [
+        "-"
+      ]
+    },
+    "576": {
+      "fullName": "Jonathan Crane",
+      "occupation": "Special Professional Criminal",
+      "groupAffiliation": "Injustice Gang",
+      "aliases": [
+        "-"
+      ]
+    },
+    "577": {
+      "fullName": "Benjamin Reilly",
+      "occupation": "Crime-fighter",
+      "groupAffiliation": "None; formerly New Warriors",
+      "aliases": [
+        "Spider-Clone",
+        "Spider-Man"
+      ]
+    },
+    "578": {
+      "fullName": "Kaine Parker",
+      "occupation": "Fugitive",
+      "groupAffiliation": "-",
+      "aliases": [
+        "Tarantula",
+        "Kaine",
+        "Ara?a Escarlata"
+      ]
+    },
+    "579": {
+      "fullName": "Wanda Maximoff",
+      "occupation": "Adventurer; formerly witchcraft tutor, housewife, terrorist",
+      "groupAffiliation": "None, Formerly Avengers, Avengers West Coast, Force Works, Queen's Vengeance, Secret Defenders, Lady Liberators, Brotherhood of Evil Mutants",
+      "aliases": [
+        "Wanda Frank",
+        "Wanda Magnus",
+        "Ana Maximoff",
+        "Gypsy Witch",
+        "The Witch"
+      ]
+    },
+    "580": {
+      "fullName": "Elaine Coll",
+      "occupation": "Professional criminal",
+      "groupAffiliation": "Hells Kitchen Mob; formerly Sinister Seven, allied with Silvermane",
+      "aliases": [
+        "-"
+      ]
+    },
+    "581": {
+      "fullName": "MacDonald Gargan",
+      "occupation": "U.S. government agent; former professional criminal, assassin, private detective",
+      "groupAffiliation": "Avengers (Osborn's team); formerly Thunderbolts, Masters of Evil, \"Spider-Man Revenge League\"; Sinister Twelve; formerly partners with Mister Hyde and Delilah",
+      "aliases": [
+        "Venom",
+        "Spider-Man"
+      ]
+    },
+    "582": {
+      "fullName": "Sebastian Hiram Shaw",
+      "occupation": "-",
+      "groupAffiliation": "-",
+      "aliases": [
+        "-"
+      ]
+    },
+    "583": {
+      "fullName": "Robert Reynolds",
+      "occupation": "-",
+      "groupAffiliation": "Formerly Horsemen of Death, Osborn's Avengers, Mighty Avengers, New Avengers, partner of Scout",
+      "aliases": [
+        "Void",
+        "Bob",
+        "Golden Guardian of Good",
+        "John Victor Williams",
+        "Scout"
+      ]
+    },
+    "584": {
+      "fullName": "Amahl Farouk",
+      "occupation": "-",
+      "groupAffiliation": "Shadow Mob; former head of the Gladiators and the Cairo?s Thieves Quarter",
+      "aliases": [
+        "Professor X",
+        "Ananasi",
+        "Amahl Farouk",
+        "Evil One",
+        "Master of the Games; he also impersonated the following mind-controlled subjects (in chronological order): Alexander Flynn",
+        "Karma",
+        "Cypher",
+        "Jacob Reisz",
+        "Donald Pierce and probably others"
+      ]
+    },
+    "585": {
+      "fullName": "Tasmia Mallor",
+      "occupation": "-",
+      "groupAffiliation": "-",
+      "aliases": [
+        "-"
+      ]
+    },
+    "586": {
+      "fullName": "Kitty Pryde",
+      "occupation": "Teacher, Adventurer, former student",
+      "groupAffiliation": "X-Men (New Charles Xavier School member), X-Men (Past) (tutor); formerly X-Men, Murder Circus (brainwashed), Lights (liaison), Paladins Squad, S.H.I.E.L.D., Gladiators, Excalibur (founding member), New Mutants, Knights of Wundagore",
+      "aliases": [
+        "Kitty Pryde",
+        "Ariel",
+        "Sprite",
+        "Cat"
+      ]
+    },
+    "587": {
+      "fullName": "Shang-Chi",
+      "occupation": "-",
+      "groupAffiliation": "MI-5, MI-6, \"Marvel Knights\", Heroes For Hire, Freelance Restorations, Si-Fan, Secret Avengers",
+      "aliases": [
+        "The Master of Kung Fu; The Rising and Advancing of the Spirit; Chinaman (by Jack Tarr)"
+      ]
+    },
+    "588": {
+      "fullName": "Gaveedra Seven",
+      "occupation": "Warrior",
+      "groupAffiliation": "X-Force, Blood Cadre Alliance (former member)",
+      "aliases": [
+        "Benjamin Russell"
+      ]
+    },
+    "589": {
+      "fullName": "Jennifer Walters",
+      "occupation": "Lawyer, Magistra of the Living Tribunal",
+      "groupAffiliation": "Goodman, Lieber, Kurtzberg, & Holliway; formerly Avengers, Fantastic Four, Heroes for Hire",
+      "aliases": [
+        "Jade Giantess"
+      ]
+    },
+    "590": {
+      "fullName": "Sharon Ventura",
+      "occupation": "Prisoner, former adventurer, wrestler, stuntwoman, scuba diver, motorcycle performer",
+      "groupAffiliation": "Frightful Four; formerly Fantastic Four, Unlimited Class Wrestling Federation, Thunderiders",
+      "aliases": [
+        "Thing",
+        "Ms Marvel"
+      ]
+    },
+    "591": {
+      "fullName": "Herman Schultz",
+      "occupation": "Professional thief, hired assassin",
+      "groupAffiliation": "Formerly Masters of Evil, Sinister Syndicate, Sinister Seven, Sinister Twelve",
+      "aliases": [
+        "-"
+      ]
+    },
+    "592": {
+      "fullName": "Frances Louise Barrison",
+      "occupation": "Former partner of Carnage, Carrion (Malcolm McBride), Demogoblin and Doppelganger). Before she became Shriek, she was a rock band groupie and drug dealer.",
+      "groupAffiliation": "Formerly Carnage Family",
+      "aliases": [
+        "Sandra Deel"
+      ]
+    },
+    "594": {
+      "fullName": "Sif",
+      "occupation": "-",
+      "groupAffiliation": "The Gods of Asgard",
+      "aliases": [
+        "Lady Sif",
+        "Erika Velez",
+        "Mrs. Chambers",
+        "Sybil"
+      ]
+    },
+    "595": {
+      "fullName": "Cindy Moon",
+      "occupation": "Vigilante, intern at Fact Channel News, adventurer; former student",
+      "groupAffiliation": "Black Cat's Gang, Fact Channel News; formerly Spider-Army, partner of Spider-Man, Ezekiel Sims",
+      "aliases": [
+        "-"
+      ]
+    },
+    "598": {
+      "fullName": "Norrin Radd",
+      "occupation": "Adventurer, formerly Galactus' Herald",
+      "groupAffiliation": "Former member of Defenders, former member of the Star Masters",
+      "aliases": [
+        "-"
+      ]
+    },
+    "599": {
+      "fullName": "Maria de Guadalupe Santiago",
+      "occupation": "University student, adventurer",
+      "groupAffiliation": "The Secret Avengers, formerly reserve member of the Avengers",
+      "aliases": [
+        "La Garra Argentado",
+        "Daughter of the Volcano God,"
+      ]
+    },
+    "600": {
+      "fullName": "Simoon Baz",
+      "occupation": "-",
+      "groupAffiliation": "-",
+      "aliases": [
+        "Green Lantern",
+        "White Lantern"
+      ]
+    },
+    "601": {
+      "fullName": "Thaal Sinestro",
+      "occupation": "-",
+      "groupAffiliation": "Sinestro Corps, formerly Green Lantern Corps, Secret Society, Injustice League",
+      "aliases": [
+        "Green Lantern",
+        "White Lantern",
+        "Yellow Lantern",
+        "Parallax",
+        "Indigo Lantern"
+      ]
+    },
+    "602": {
+      "fullName": "Hila",
+      "occupation": "-",
+      "groupAffiliation": "-",
+      "aliases": [
+        "-"
+      ]
+    },
+    "604": {
+      "fullName": "Theresa Rourke Cassidy",
+      "occupation": "(current) Adventurer (former) Professional Criminal",
+      "groupAffiliation": "(Current) X-Factor (former) Ally of Black Tom and the Juggernaut, Fallen Angels, X-Force",
+      "aliases": [
+        "Theresa Rourke"
+      ]
+    },
+    "605": {
+      "occupation": "Warrior",
+      "groupAffiliation": "-",
+      "aliases": [
+        "Savior",
+        "Son of Hulk",
+        "WorldBreaker",
+        "Long Hair",
+        "Little Monster",
+        "Conan"
+      ]
+    },
+    "607": {
+      "fullName": "Narya",
+      "occupation": "Goddess, adventurer, former records officer",
+      "groupAffiliation": "God Squad; formerly Alpha Flight, Eskimo Gods, Royal Canadian Mounted Police, The Flight",
+      "aliases": [
+        "Anne McKenzie-Thompson"
+      ]
+    },
+    "608": {
+      "fullName": "Yurrd the Unknown",
+      "occupation": "-",
+      "groupAffiliation": "Black Marvel Family, Four Horsemen",
+      "aliases": [
+        "Sobek the Talking Crocodile; The Unknown in Formless Time Before Time; Famine"
+      ]
+    },
+    "609": {
+      "fullName": "Cyrus Gold",
+      "occupation": "-",
+      "groupAffiliation": "Formerly, Injustice Society, Injustice League, the Society, Infinity, Inc; Injustice Unlimited, Black Lantern Corps",
+      "aliases": [
+        "Marshland Monster"
+      ]
+    },
+    "610": {
+      "fullName": "Melissa Joan Gold",
+      "occupation": "Adventurer; former criminal and wrestler",
+      "groupAffiliation": "Formerly Thunderbolts, Masters of Evil, Unlimited Class Wrestling Federation, Grapplers",
+      "aliases": [
+        "Screaming Mimi",
+        "Mimi Schwartz",
+        "Margie Green"
+      ]
+    },
+    "611": {
+      "fullName": "Thaddeus Bach",
+      "occupation": "-",
+      "groupAffiliation": "Galactic Heroes",
+      "aliases": [
+        "Ted Ghostel",
+        "Tad Ghostal"
+      ]
+    },
+    "612": {
+      "fullName": "Al Simmons",
+      "occupation": "-",
+      "groupAffiliation": "Eighth Circle of Hell; formerly (as Al Simmons) CIA (U.S. Security Service), U.S. Secret Service, U.S. Marine Corps",
+      "aliases": [
+        "The One",
+        "Hellspawn"
+      ]
+    },
+    "613": {
+      "fullName": "Aztar",
+      "occupation": "-",
+      "groupAffiliation": "-",
+      "aliases": [
+        "Spirit of Vengeance",
+        "Wrath of God",
+        "Spirit of Redemption",
+        "Raguel",
+        "James Corrigan",
+        "Hal Jordan",
+        "Cripus Allen"
+      ]
+    },
+    "615": {
+      "fullName": "Thea Queen",
+      "occupation": "Nightclub Owner",
+      "groupAffiliation": "Team Arrow",
+      "aliases": [
+        "Thea Merlyn",
+        "Mia",
+        "Red Arrow"
+      ]
+    },
+    "618": {
+      "fullName": "May 'Mayday' Parker",
+      "occupation": "-",
+      "groupAffiliation": "-",
+      "aliases": [
+        "-"
+      ]
+    },
+    "619": {
+      "fullName": "Gwen Stacy",
+      "occupation": "-",
+      "groupAffiliation": "Warriors of the Great Web; formerly Mary Janes, Spider-Army",
+      "aliases": [
+        "Spider-Woman"
+      ]
+    },
+    "620": {
+      "fullName": "Peter Parker",
+      "occupation": "Freelance photographer, teacher",
+      "groupAffiliation": "Member of the Avengers, formerly member of Outlaws, alternate Fantastic Four",
+      "aliases": [
+        "Spiderman",
+        "Bag-Man",
+        "Black Marvel",
+        "Captain Universe",
+        "Dusk",
+        "Green Hood",
+        "Hornet",
+        "Mad Dog 336",
+        "Peter Palmer",
+        "Prodigy",
+        "Ricochet",
+        "Scarlet Spider",
+        "Spider-Boy",
+        "Spider-Hulk",
+        "Spider-Morphosis"
+      ]
+    },
+    "623": {
+      "fullName": "Jessica Drew",
+      "occupation": "Form agent of HYDRA, former bounty hunter, private investigator, adventurer",
+      "groupAffiliation": "Former agent of HYDRA",
+      "aliases": [
+        "Arachne",
+        "Ariadne Hyde",
+        "Dark Angel",
+        "Dark Angel of San Francisco"
+      ]
+    },
+    "625": {
+      "fullName": "Martha Franklin",
+      "occupation": "-",
+      "groupAffiliation": "Formerly Gathering of the Five",
+      "aliases": [
+        "-"
+      ]
+    },
+    "627": {
+      "fullName": "S'chn T'gai Spock",
+      "occupation": "-",
+      "groupAffiliation": "-",
+      "aliases": [
+        "-"
+      ]
+    },
+    "628": {
+      "fullName": "Evan Daniels",
+      "occupation": "-",
+      "groupAffiliation": "Morlocks; Formerly: X-Men",
+      "aliases": [
+        "Porcupine",
+        "Armadillo"
+      ]
+    },
+    "630": {
+      "fullName": "Peter Jason Quill",
+      "occupation": "Adventurer; Royal Prince of Spartax",
+      "groupAffiliation": "Guardians of the Galaxy (leader); formerly unnamed commando team, United Front, Imperial Guard, partner of Ship, NASA",
+      "aliases": [
+        "Starlord"
+      ]
+    },
+    "631": {
+      "occupation": "Herald of Galactus",
+      "groupAffiliation": "Heralds of Galactus ; Formerly United Front",
+      "aliases": [
+        "Entity Lambda-Zero"
+      ]
+    },
+    "632": {
+      "fullName": "Koriand'r",
+      "occupation": "Model",
+      "groupAffiliation": "Formerly R.E.B.E.L.S., Justice League of America, Teen Titans, Outsiders",
+      "aliases": [
+        "Princess Koriand'r",
+        "Kory Anders",
+        "Nova"
+      ]
+    },
+    "633": {
+      "fullName": "Courtney Whitmore",
+      "occupation": "-",
+      "groupAffiliation": "Justice Society of America",
+      "aliases": [
+        "Star-Spangled Kid",
+        "Star",
+        "Stars"
+      ]
+    },
+    "634": {
+      "fullName": "Virgil Hawkins",
+      "occupation": "Student",
+      "groupAffiliation": "Shadow Cabinet, Heroes, Teen Titans",
+      "aliases": [
+        "Sparky",
+        "Virg",
+        "V",
+        "V-Man"
+      ]
+    },
+    "635": {
+      "fullName": "John Henry Irons",
+      "occupation": "Weapons designer, former steelworker",
+      "groupAffiliation": "Reserve member of the Justice League of America",
+      "aliases": [
+        "Man of Steel",
+        "Henry Johnson"
+      ]
+    },
+    "636": {
+      "fullName": "Stephanie Powell",
+      "occupation": "Executive Vice President of Research at Global Tech",
+      "groupAffiliation": "-",
+      "aliases": [
+        "-"
+      ]
+    },
+    "637": {
+      "occupation": "-",
+      "groupAffiliation": "-",
+      "aliases": [
+        "Steppenwulf"
+      ]
+    },
+    "638": {
+      "fullName": "Ororo Munroe",
+      "occupation": "Adventurer",
+      "groupAffiliation": "X-Men (Jean Grey School member, leader); formerly X-Force (Strike Team); Murder Circus (brainwashed), Extinction Team, Avengers[3], Fantastic Four, X.S.E., X-Treme X-Men, Tokyo Arena, The Twelve, Seven Brides of Set, Hellfire Club (Inner Circle), Morlocks",
+      "aliases": [
+        "Ororo Iqadi T'Challa",
+        "Queen Ororo",
+        "Ororo Komo Wakandas,White Queen",
+        "Weather Witch",
+        "Windrider",
+        "Goddess",
+        "Mistress of the Elements",
+        "Princess of N'Dare",
+        "High Priestess Windrider",
+        "Goddess",
+        "Mistress of the Elements",
+        "Princess of N'Dare",
+        "High Priestess"
+      ]
+    },
+    "639": {
+      "occupation": "-",
+      "groupAffiliation": "-",
+      "aliases": [
+        "-"
+      ]
+    },
+    "640": {
+      "fullName": "Roberto DaCosta",
+      "occupation": "Adventurer, businessman",
+      "groupAffiliation": "Avengers; formerly X-Men, New Mutants, Young X-Men, X-Corporation (Los Angeles branch), MLF, X-Force, Fallen Angels, Hellfire Club, Bratpack",
+      "aliases": [
+        "Robert DaCosta",
+        "Bobby; Black Rook",
+        "Black King",
+        "Reignfire"
+      ]
+    },
+    "641": {
+      "fullName": "Kon-El / Conner Kent",
+      "occupation": "-",
+      "groupAffiliation": "Teen Titans, Legion of Super-Heroes, Team Superman; Formerly Young Justice, Project Cadmus, Ravers",
+      "aliases": [
+        "Experiment 13; Superman; Project: Superman; Carl Krummett; Project: Lionel Luthor; The Metropolis Kid",
+        "Superman"
+      ]
+    },
+    "642": {
+      "fullName": "Kal-El",
+      "occupation": "-",
+      "groupAffiliation": "Formerly Black Lantern Corps, Legion of Super-Villains, Sinestro Corps",
+      "aliases": [
+        "Superman-Prime; Prime; Superboy; Clark Kent; Clarkie; Time Trapper"
+      ]
+    },
+    "643": {
+      "fullName": "Kara Zor-El",
+      "occupation": "Intern, Adventurer, Student, Crime-Fighter",
+      "groupAffiliation": "Formerly Justice League of America, Supermen of America, Justice League of Amazons, Kent Family, Superman Family, Kryptonian Science Guild, Teen Titans, Legion of Super-Heroes, Outsiders",
+      "aliases": [
+        "Linda Lang",
+        "Kara-El",
+        "Kara Kent",
+        "Flamebird",
+        "Trinity Child",
+        "Teen of Tomorrow",
+        "The Girl of Steel",
+        "The Maid of Might",
+        "The Princess of Power",
+        "Mighty Maid",
+        "Claire Connors",
+        "Bluebird"
+      ]
+    },
+    "644": {
+      "fullName": "Clark Kent",
+      "occupation": "Reporter for the Daily Planet and novelist",
+      "groupAffiliation": "Justice League of America, The Legion of Super-Heroes (pre-Crisis as Superboy); Justice Society of America (pre-Crisis Earth-2 version); All-Star Squadron (pre-Crisis Earth-2 version)",
+      "aliases": [
+        "Clark Joseph Kent",
+        "The Man of Steel",
+        "the Man of Tomorrow",
+        "the Last Son of Krypton",
+        "Big Blue",
+        "the Metropolis Marvel",
+        "the Action Ace"
+      ]
+    },
+    "645": {
+      "fullName": "Alec Holland",
+      "occupation": "Planet Elemental, former Biochemist",
+      "groupAffiliation": "formerly (Parliament of Trees; Parliament of Stones, Parliament of Flames, Parliament of Waves, and Parliament of Vapors), The Parliament of Worlds",
+      "aliases": [
+        "Green Man",
+        "Swampy",
+        "the Weed",
+        "Le Bon Gumbo",
+        "Smalsh-Yegger (on Rann)"
+      ]
+    },
+    "646": {
+      "fullName": "Fritz von Meyer",
+      "occupation": "Ph.D. in toxicology & entomology",
+      "groupAffiliation": "Leader of the All-New Sinister Six; formerly Exterminators, Nazi Party",
+      "aliases": [
+        "-"
+      ]
+    },
+    "647": {
+      "fullName": "Gabriel Gray",
+      "occupation": "Timepiece restorer",
+      "groupAffiliation": "-",
+      "aliases": [
+        "Gabriel Sylar",
+        "Drew O'Grady",
+        "Dr. Suresh",
+        "Zane Taylor",
+        "Isaac Mendez"
+      ]
+    },
+    "648": {
+      "fullName": "Everett Thomas",
+      "occupation": "Student",
+      "groupAffiliation": "Generation X",
+      "aliases": [
+        "-"
+      ]
+    },
+    "649": {
+      "fullName": "Cyberdyne Systems Series 1000 Terminator",
+      "occupation": "-",
+      "groupAffiliation": "Skynet",
+      "aliases": [
+        "T-1001",
+        "T-1002"
+      ]
+    },
+    "650": {
+      "fullName": "Cyberdyne Systems Series 800 Terminator Model 101",
+      "occupation": "Assassin",
+      "groupAffiliation": "Skynet",
+      "aliases": [
+        "Terminator"
+      ]
+    },
+    "651": {
+      "fullName": "Cyberdyne Systems Series 850 Terminator",
+      "occupation": "Assassin",
+      "groupAffiliation": "Skynet",
+      "aliases": [
+        "Terminator"
+      ]
+    },
+    "652": {
+      "fullName": "Cyberdyne Systems Series X Terminator",
+      "occupation": "Assassin / Genesis Overseer",
+      "groupAffiliation": "Skynet",
+      "aliases": [
+        "-"
+      ]
+    },
+    "653": {
+      "fullName": "Tony Masters",
+      "occupation": "Sheriff, Assassin, Mercenary; formerly Military Trainer, Combat Instructor, Head of Initiative training camp",
+      "groupAffiliation": "-",
+      "aliases": [
+        "-"
+      ]
+    },
+    "654": {
+      "fullName": "Angel Salvadore Bohusk",
+      "occupation": "-",
+      "groupAffiliation": "Formerly New Warriors; Special Class",
+      "aliases": [
+        "-"
+      ]
+    },
+    "655": {
+      "fullName": "Thanos",
+      "occupation": "Conqueror, worshiper of Death",
+      "groupAffiliation": "Zodiac (ally); formerly Infinity Watch, Defenders",
+      "aliases": [
+        "The Mad Titan",
+        "Masterlord",
+        "The Overmaster",
+        "Chins"
+      ]
+    },
+    "656": {
+      "fullName": "Vince Faraday",
+      "occupation": "-",
+      "groupAffiliation": "-",
+      "aliases": [
+        "Cape"
+      ]
+    },
+    "657": {
+      "fullName": "Edward Morgen Blake",
+      "occupation": "Former Adventurer; Government Agent",
+      "groupAffiliation": "Formerly Crimebusters, Minutemen",
+      "aliases": [
+        "Eddie Blake"
+      ]
+    },
+    "658": {
+      "fullName": "Ben Grimm",
+      "occupation": "Adventurer, former Air Force test pilot",
+      "groupAffiliation": "Fantastic Four formerly Avengers West Coast, Unlimited Class Wrestling Federation, Thunderiders",
+      "aliases": [
+        "Blackbeard the Pirate",
+        "Grim Ben",
+        "Dr. Josiah Verpoorteen"
+      ]
+    },
+    "659": {
+      "fullName": "Thor Odinson",
+      "occupation": "King of Asgard; formerly EMS Technician; Physician",
+      "groupAffiliation": "Avengers",
+      "aliases": [
+        "Donald Blake",
+        "Sigurd Jarlson",
+        "Jake Olsen",
+        "Donar the Mighty"
+      ]
+    },
+    "660": {
+      "fullName": "Tarene",
+      "occupation": "-",
+      "groupAffiliation": "Ally of the Asgardians",
+      "aliases": [
+        "Asgard Lass",
+        "the Designate",
+        "the Destroyer",
+        "Hammerette",
+        "Hammer Girl",
+        "Hammer Lass",
+        "Tara Olson",
+        "Spirit of the Jewel",
+        "the Supreme",
+        "Thoreta",
+        "Thorita",
+        "Thor Lass"
+      ]
+    },
+    "661": {
+      "fullName": "John Proudstar",
+      "occupation": "Former adventurer, student, Marine",
+      "groupAffiliation": "X-Men, formerly US Marine Corp",
+      "aliases": [
+        "-"
+      ]
+    },
+    "664": {
+      "fullName": "Eric Kevin Masterson",
+      "occupation": "(as Thunderstrike) Adventurer, crimefighter, (as Masterson) Architect",
+      "groupAffiliation": "(At time of death) Avengers; (Formerly) Legion of the Unliving, Thor Corps",
+      "aliases": [
+        "Thor"
+      ]
+    },
+    "665": {
+      "fullName": "Thundra",
+      "occupation": "Ruler, warrior",
+      "groupAffiliation": "Lady Liberators; Empress of the Sisterhood; formerly Frightful Four, Fantastic Four, former agent of Roxxon Oil Corporation",
+      "aliases": [
+        "-"
+      ]
+    },
+    "666": {
+      "fullName": "Todd Arliss",
+      "occupation": "-",
+      "groupAffiliation": "Villains for Hire, Lethal Legion, Dr. Dorcas; Masters of Evil; Namor's Deep Six; Attuma's Deep Six; Offenders",
+      "aliases": [
+        "Arlys Tigershark"
+      ]
+    },
+    "667": {
+      "fullName": "Greer Grant Nelson",
+      "occupation": "Laboratory assistant, model, adventurer, NYC police",
+      "groupAffiliation": "Avengers",
+      "aliases": [
+        "The Cat",
+        "Greer Sorenson"
+      ]
+    },
+    "668": {
+      "fullName": "Phineas Mason",
+      "occupation": "Inventor and technician serving the underworld",
+      "groupAffiliation": "-",
+      "aliases": [
+        "-"
+      ]
+    },
+    "670": {
+      "fullName": "Mortimer Toynbee",
+      "occupation": "Former criminal",
+      "groupAffiliation": "198; (formerly) Brotherhood of Evil Mutants, Misfits; (formerly) associate of Gideon, Emma Frost",
+      "aliases": [
+        "The Terrible Toad-King"
+      ]
+    },
+    "671": {
+      "fullName": "Patrick Mulligan",
+      "occupation": "Police officer",
+      "groupAffiliation": "Ally of Spider-Man and Black Cat",
+      "aliases": [
+        "Larry"
+      ]
+    },
+    "672": {
+      "fullName": "Eddie Brock",
+      "occupation": "Vigilante; former symbiote hunter, shelter attendant, government operative, journalist for the Daily Globe",
+      "groupAffiliation": "Formerly; temporary partner of Agent Venom, Savage Six, Sinister Six, Revengers, former partner of Vengeance, Spider-Man, Scarlet Spider. Volunteer at F.E.A.S.T.",
+      "aliases": [
+        "Eddie",
+        "Sister Edwina",
+        "\"Ed\"",
+        "Edwin Brock",
+        "Venom",
+        "Lethal Protector",
+        "998th",
+        "Anti-Venom",
+        "White Venom"
+      ]
+    },
+    "676": {
+      "fullName": "Luornu Durgo",
+      "occupation": "-",
+      "groupAffiliation": "Legion of Super-Heroes",
+      "aliases": [
+        "Duo Damsel",
+        "Una",
+        "Triad"
+      ]
+    },
+    "677": {
+      "fullName": "Triton",
+      "occupation": "-",
+      "groupAffiliation": "Inhuman Royal Family, Universal Inhumans, Royal Guard, New Inhuman Elite; formerly Shi'ar Army Elite Corps & Imperial Guard[citation needed], Namor's Deep Six",
+      "aliases": [
+        "-"
+      ]
+    },
+    "678": {
+      "fullName": "Harvey Dent",
+      "occupation": "Reformed criminal; former district attorney",
+      "groupAffiliation": "-",
+      "aliases": [
+        "Apollo"
+      ]
+    },
+    "679": {
+      "fullName": "Tsu-Zana",
+      "occupation": "Model",
+      "groupAffiliation": "Initiative, New Warriors",
+      "aliases": [
+        "Suzy Sherman",
+        "Ultra-Girl"
+      ]
+    },
+    "680": {
+      "fullName": "Ultron",
+      "occupation": "Mass murderer, scientist, would-be world conqueror, ruler of Phalanx",
+      "groupAffiliation": "Phalanx; formerly Sons of Yinsen, Lethal Legion, Masters of Evil",
+      "aliases": [
+        "Crimson Cowl",
+        "Great Devil",
+        "Great Ultron",
+        "Iron Man",
+        "Mark",
+        "Omega",
+        "Ultimate Ultron",
+        "Ultron-5 (and hundreds of other sequential numerical designations)",
+        "Ultron Mark Twelve",
+        "Ho Yinsen"
+      ]
+    },
+    "681": {
+      "occupation": "Monarch",
+      "groupAffiliation": "Giants of Jotunheim",
+      "aliases": [
+        "-"
+      ]
+    },
+    "685": {
+      "occupation": "Professional criminal, former subversive",
+      "groupAffiliation": "(former) Outer Circle of Enforcers II, Factor Three, Fallen Angels",
+      "aliases": [
+        "Telford Porter"
+      ]
+    },
+    "686": {
+      "fullName": "Vegeta",
+      "occupation": "-",
+      "groupAffiliation": "-",
+      "aliases": [
+        "Prince Vegeta",
+        "The Saiyan Prince",
+        "The Prince of all Saiyans",
+        "Majin Vegeta",
+        "Bejiita",
+        "Bejiita no Ouji",
+        "Vejita",
+        "Vegita",
+        "Captain Vegeta",
+        "Vegeta-Sama",
+        "Makita (Hebrew dub)",
+        "Bezita (Malaysian dub)",
+        "Super Vegeta"
+      ]
+    },
+    "687": {
+      "fullName": "Eddie Brock",
+      "occupation": "Vigilante; former journalist for the Daily Globe, government operative",
+      "groupAffiliation": "Sinister Six (formerly)",
+      "aliases": [
+        "-"
+      ]
+    },
+    "688": {
+      "fullName": "Angelo Fortunato",
+      "occupation": "-",
+      "groupAffiliation": "-",
+      "aliases": [
+        "-"
+      ]
+    },
+    "689": {
+      "fullName": "MacDonald Gargan",
+      "occupation": "Government operative; former professional criminal, private eye",
+      "groupAffiliation": "Thunderbolts; formerly (as Scorpion) Masters of Evil, \"Spider-Man Revenge League\"; (as Venom) Sinister Twelve",
+      "aliases": [
+        "Scorpion"
+      ]
+    },
+    "690": {
+      "fullName": "Wade Wilson",
+      "occupation": "Conqueror; Adventurer",
+      "groupAffiliation": "-",
+      "aliases": [
+        "Deadpool"
+      ]
+    },
+    "692": {
+      "fullName": "Cisco Ramon",
+      "occupation": "-",
+      "groupAffiliation": "-",
+      "aliases": [
+        "-"
+      ]
+    },
+    "693": {
+      "fullName": "Heather Hudson",
+      "occupation": "former secretary, researcher",
+      "groupAffiliation": "Alpha Flight",
+      "aliases": [
+        "Guardian"
+      ]
+    },
+    "696": {
+      "fullName": "Violet Parr",
+      "occupation": "-",
+      "groupAffiliation": "Incredible Family, National Supers Agency",
+      "aliases": [
+        "Vi (nickname)",
+        "The Queen of the Unseen",
+        "Invisagirl (InvisaVi)"
+      ]
+    },
+    "697": {
+      "fullName": "Vision",
+      "occupation": "-",
+      "groupAffiliation": "Young Avengers, formerly; Avengers, West Coast Avengers, Defenders, Queen's Vengeance",
+      "aliases": [
+        "Victor Shade"
+      ]
+    },
+    "699": {
+      "fullName": "Mari McCabe",
+      "occupation": "Former Model",
+      "groupAffiliation": "Formerly Suicide Squad, Checkmate, Ultramarines, Birds of Prey, Justice League of America",
+      "aliases": [
+        "-"
+      ]
+    },
+    "701": {
+      "fullName": "Adrian Toomes",
+      "occupation": "Professional criminal; formerly electronics engineer",
+      "groupAffiliation": "Formerly Sinister Twelve, Sinister Six",
+      "aliases": [
+        "-"
+      ]
+    },
+    "702": {
+      "fullName": "Hubert Carpent",
+      "occupation": "Cab driver",
+      "groupAffiliation": "-",
+      "aliases": [
+        "-"
+      ]
+    },
+    "703": {
+      "fullName": "James Rupert Rhodes",
+      "occupation": "Initiative instructor, adventurer, government agent; formerly: Sentinel Squad O*N*E combat instructor, soldier, pilot",
+      "groupAffiliation": "Initiative; formerly: Sentinel Squad O*N*E, Office of National Emergency (O*N*E), Crew, Secret Defenders, Worldwatch, Stark Enterprises, Force Works, West Coast Avengers, U.S. Marine Corps",
+      "aliases": [
+        "Rhodey",
+        "Iron Man",
+        "Jim Rhodes"
+      ]
+    },
+    "705": {
+      "fullName": "Adam Warlock",
+      "occupation": "Avenger, savior of worlds",
+      "groupAffiliation": "Infinity Watch, (as the Magus) head of Universal Church of Truth in an alternate future",
+      "aliases": [
+        "Him",
+        "(in an alternate future) the Magus"
+      ]
+    },
+    "706": {
+      "fullName": "Emil LaSalle",
+      "occupation": "-",
+      "groupAffiliation": "Brotherhood of Evil, The Society",
+      "aliases": [
+        "-"
+      ]
+    },
+    "707": {
+      "fullName": "James Proudstar",
+      "occupation": "Adventurer",
+      "groupAffiliation": "X-Men (Team Cyclops), Security Recon; formerly X-Force (Strike Team), X-Corporation, X-Force, New Mutants, Hellions",
+      "aliases": [
+        "Thunderbird"
+      ]
+    },
+    "708": {
+      "fullName": "Janet Van Dyne",
+      "occupation": "Adventurer, fashion designer, independently wealthy socialite",
+      "groupAffiliation": "Avengers",
+      "aliases": [
+        "Pixie"
+      ]
+    },
+    "709": {
+      "fullName": "Uatu",
+      "occupation": "-",
+      "groupAffiliation": "The Watchers, Friend and Ally of the Fantastic Four, among other Earth heroes",
+      "aliases": [
+        "-"
+      ]
+    },
+    "711": {
+      "occupation": "-",
+      "groupAffiliation": "-",
+      "aliases": [
+        "Silk Sister",
+        "Sara Lance"
+      ]
+    },
+    "713": {
+      "fullName": "Drake Burroughs",
+      "occupation": "-",
+      "groupAffiliation": "Legion of Super-Heroes",
+      "aliases": [
+        "ERG-1",
+        "Atom'x",
+        "Randall Burroughs",
+        "Jahr-Drake Nigle"
+      ]
+    },
+    "714": {
+      "fullName": "Bucky Barnes",
+      "occupation": "Adventurer; former SHIELD operative, Assassin (See Note under \"Winter Soldier\" article), Army Mascot, Student",
+      "groupAffiliation": "Black Widow (partner), Nick Fury (employer); formerly Avengers, New Avengers, Invaders, Kid Commandos, Liberty Legion, Young Allies, Crazy S.U.E.S., Captain America (partner), Falcon (partner)",
+      "aliases": [
+        "Bucky",
+        "Captain America"
+      ]
+    },
+    "716": {
+      "fullName": "Rahne Sinclair",
+      "occupation": "Teacher",
+      "groupAffiliation": "(current) X-Factor Investigations, (former) X-Factor, New Mutants, Hellions, Excalibur",
+      "aliases": [
+        "Grimfang",
+        "Mutate #490"
+      ]
+    },
+    "717": {
+      "fullName": "Logan",
+      "occupation": "Adventurer, instructor, former bartender, bouncer, spy, government operative, mercenary, soldier, sailor, miner",
+      "groupAffiliation": "X-Men, formerly Horsemen of Apocalypse, Fantastic Four, Secret Defenders, Clan Yashida, Department H, Alpha Flight, Department K, Team X, Team_Weapon_X, Devil's Brigade, Canadian Army",
+      "aliases": [
+        "Weapon X",
+        "Weapon Ten",
+        "Death",
+        "Mutate 9601",
+        "Jim Logan",
+        "Emilio Garra",
+        "Weapon Chi",
+        "Experiment X",
+        "Agent Ten",
+        "Peter Richards",
+        "Mai kethLogan",
+        "Mr. Patch"
+      ]
+    },
+    "718": {
+      "fullName": "Cassandra Elizabeth Sandsmark",
+      "occupation": "-",
+      "groupAffiliation": "Teen Titans, Young Justice, Themyscira",
+      "aliases": [
+        "Cassandra Sandsmark",
+        "Cassie",
+        "Helen Troy",
+        "Wonder Woman",
+        "Cassie Sandsmark"
+      ]
+    },
+    "719": {
+      "fullName": "Simon Williams",
+      "occupation": "Former industrialist, now stuntman, actor, adventurer",
+      "groupAffiliation": "Former ally of the original Masters of Evil, former member of the East Coast Avengers, current member of the West Coast Avengers",
+      "aliases": [
+        "Wondie",
+        "JQ-272712-K"
+      ]
+    },
+    "720": {
+      "fullName": "Diana Prince",
+      "occupation": "Adventurer, Emissary to the world of Man, Protector of Paradise Island; former Goddess of Truth",
+      "groupAffiliation": "Justice League of America, Justice Society of America (pre-Crisis Earth-2 version); All-Star Squadron (pre-Crisis Earth-2 version)",
+      "aliases": [
+        "Princess Diana",
+        "Princess of the Amazons",
+        "Goddess of Truth",
+        "Wondy",
+        "Wonder Girl",
+        "The Amazon Princess"
+      ]
+    },
+    "722": {
+      "fullName": "Wyatt Wingfoot",
+      "occupation": "Occasional adventurer",
+      "groupAffiliation": "Ally and companion of the Fantastic Four",
+      "aliases": [
+        "-"
+      ]
+    },
+    "723": {
+      "fullName": "Laura Kinney",
+      "occupation": "Adventurer, Student, former; Assassin, Prostitute",
+      "groupAffiliation": "New X-Men, formerly Xavier Institute Student Body, The Facility",
+      "aliases": [
+        "Laura Logan",
+        "Laura Howlett",
+        "Laura X",
+        "Talon",
+        "Wolverine",
+        "X23"
+      ]
+    },
+    "724": {
+      "fullName": "Nate Grey",
+      "occupation": "Former shaman, adventurer, freedom fighter",
+      "groupAffiliation": "Formerly X-Men, Brotherhood of Mutants, Forge's resistance",
+      "aliases": [
+        "Nate the Great"
+      ]
+    },
+    "726": {
+      "fullName": "Hank Pym",
+      "occupation": "Adventurer, Biochemist, former manager of Avengers Compound",
+      "groupAffiliation": "The Avengers, The West Coast Avengers, Secret Defenders",
+      "aliases": [
+        "Hank Pym"
+      ]
+    },
+    "727": {
+      "fullName": "Rita DeMara",
+      "occupation": "Adventurer; former criminal, electronics engineer",
+      "groupAffiliation": "Formerly Guardians of the Galaxy, Avengers, Masters of Evil",
+      "aliases": [
+        "-"
+      ]
+    },
+    "728": {
+      "fullName": "Ymir",
+      "occupation": "-",
+      "groupAffiliation": "-",
+      "aliases": [
+        "Aurgelmir"
+      ]
+    },
+    "729": {
+      "fullName": "Yoda",
+      "occupation": "-",
+      "groupAffiliation": "Jedi Order, Jedi High Counsl, Galactic Republic",
+      "aliases": [
+        "-"
+      ]
+    },
+    "730": {
+      "fullName": "Zatanna Zatara",
+      "occupation": "-",
+      "groupAffiliation": "Misty Kilgore, Seven Soldiers of Victory, Justice League, Sentinels of Magic",
+      "aliases": [
+        "-"
+      ]
+    },
+    "731": {
+      "fullName": "Hunter Zolomon",
+      "occupation": "-",
+      "groupAffiliation": "Secret Society of Super Villains, formerly Keystone Police Department, F.B.I.",
+      "aliases": [
+        "-"
+      ]
+    }
+  }
+}

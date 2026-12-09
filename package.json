@@ -15,6 +15,7 @@
     "simulate": "tsx scripts/simulate.ts",
     "sim": "tsx scripts/simulator.ts",
     "balance:export": "tsx scripts/balance-export.ts",
+    "balance:fichas": "tsx scripts/export-fichas.ts",
     "balance:baseline": "tsx scripts/balance-baseline.ts",
     "balance:check": "tsx scripts/balance-check.ts",
     "abilities:check": "tsx scripts/verify-abilities.ts",

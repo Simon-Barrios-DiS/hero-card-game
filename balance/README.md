@@ -53,7 +53,7 @@ Salida en `balance/simulador/` (ignorada por git):
 - `matriz.md` y `matriz.csv` con `--compare`.
 - `tipos.md` y `tipos-comparacion.csv` con `--types-compare`.
 
-El bloque `CONFIG` al inicio de `scripts/simulator.ts` fija los valores por defecto. Los CSV usan `;` y BOM para abrirlos en Excel/Sheets.
+El bloque `CONFIG` al inicio de `scripts/simulator.ts` fija los valores por defecto. Los CSV usan `;` y BOM para abrirlos en Excel/Sheets. La clasificación de tipos se enriquece con `balance/fichas.json` (nombre completo, ocupación, afiliación y alias); regenéralo con `npm run balance:fichas` si cambia el espejo.
 
 ### Tipos temáticos (prototipo, apagado por defecto)
 
@@ -78,9 +78,10 @@ Asignación (`src/data/heroTypes.ts`): mapa manual para las cartas icónicas, he
 
 #### Cobertura y auditoría
 
-`npm run types:audit` cruza `balance/cartas.csv` con el espejo público para clasificar cada carta con la **ficha completa** (nombre real, ocupación, grupo y alias) y, en paralelo, solo con el **nombre** que ve el simulador. Es de solo lectura y cachea el espejo en `%TEMP%/heroes-all.json`.
+`npm run types:audit` cruza `balance/cartas.csv` con `balance/fichas.json` para clasificar cada carta con la **ficha completa** (nombre real, ocupación, grupo y alias) y, en paralelo, solo con el **nombre**. `fichas.json` es el snapshot que también usa el simulador; se regenera desde el espejo con `npm run balance:fichas`. La auditoría es de solo lectura y funciona sin red.
 
 ```bash
+npm run balance:fichas              # regenera balance/fichas.json desde el espejo
 npm run types:audit                 # resumen de distribución, origen y cortes
 npm run types:audit -- --list       # detalla el Humano que cae por defecto
 npm run types:audit -- --top 200    # limita cortes y detalle al top 200
@@ -108,7 +109,8 @@ Lectura:
 - El meta competitivo no depende del `Humano` por defecto: el top 100 es 100 % manual y no tiene ninguna carta Humano.
 - El `Humano` restante es, en su mayoría, correcto: Batman, Green Arrow, Punisher, Black Widow, Nightwing y compañía son humanos excepcionales por definición. La deuda está en la cola larga, no en el meta.
 - Los personajes sin poderes de otros universos (Han Solo, Spock, Stormtrooper) también caen en `Humano`: la tabla no tiene un tipo «alienígena» y `Cósmico` está reservado a poder de escala universal.
-- El simulador solo construye `Hero` con id y nombre, así que su cobertura es la columna **Solo nombre**. El mapa manual es la única vía para que esas cartas lleguen bien clasificadas al A/B.
+- El simulador ya usa la ficha completa: `loadCatalog()` rellena ocupación, afiliación y alias desde `balance/fichas.json`. Si el archivo falta, avisa y clasifica solo con el nombre.
+- La columna **Solo nombre** queda como diagnóstico: muestra qué pasaría sin el snapshot (HUM 34.6 % frente al 24.7 % real).
 
 La caché de clasificación se indexa por `id` **y** texto clasificable, de modo que una llamada con solo el nombre no comparte resultado con otra de ficha completa. `clearHeroTypeCache()` vacía ambas cachés para scripts que comparan asignaciones.
 
