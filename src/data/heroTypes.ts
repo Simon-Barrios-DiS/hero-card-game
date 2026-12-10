@@ -187,6 +187,8 @@ export const HERO_TYPES = group({
     37, // Aqualad
     607, // Snowbird
     470, // Moon Knight
+    602, // Siren (Hila, hermana gemela de Mera)
+    288, // Gog (viejo dios de DC, hermano de Magog)
   ],
   magico: [
     174, // Cheetah III
@@ -437,6 +439,7 @@ export const HERO_TYPES = group({
     139, // Brundlefly
     469, // Monica Dawson
     364, // Jim Powell
+    665, // Thundra (Femizon modificada genéticamente)
   ],
 });
 

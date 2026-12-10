@@ -16,10 +16,13 @@ El **pase de valores ya está aplicado** a todo el catálogo: las cinco cualidad
 | `../scripts/balance-values.ts` | Lógica pura de normalización, forma, roles y banderas. |
 | `../scripts/balance-check.ts` | Valida la línea base, los overrides y la rareza congelada. |
 | `../scripts/simulator.ts` | Simulador rápido: presets de mazo, informe detallado y matriz de enfrentamientos. |
+| `../scripts/export-fichas.ts` | Genera `fichas.json` desde el espejo: nombre real, ocupación, afiliación y alias por carta. |
+| `../scripts/types-audit.ts` | Auditoría de cobertura de tipos con ficha completa frente a solo nombre. |
 
 ```bash
 npm run balance:baseline  # regenera la línea base desde el espejo
 npm run balance:export    # regenera el libro y los CSV
+npm run balance:fichas    # regenera balance/fichas.json (contexto de tipos)
 npm run balance:check     # valida la capa de balance
 ```
 
@@ -92,25 +95,28 @@ Estado actual (563 cartas):
 
 | Vista | MUT | HUM | TEC | DIV | COS | MAG |
 |---|---:|---:|---:|---:|---:|---:|
-| Ficha completa | 226 (40.1 %) | 139 (24.7 %) | 56 (9.9 %) | 52 (9.2 %) | 47 (8.3 %) | 43 (7.6 %) |
-| Solo nombre | 177 (31.4 %) | 195 (34.6 %) | 57 (10.1 %) | 51 (9.1 %) | 43 (7.6 %) | 40 (7.1 %) |
+| Ficha completa | 227 (40.3 %) | 136 (24.2 %) | 56 (9.9 %) | 54 (9.6 %) | 47 (8.3 %) | 43 (7.6 %) |
+| Solo nombre | 178 (31.6 %) | 192 (34.1 %) | 57 (10.1 %) | 53 (9.4 %) | 43 (7.6 %) | 40 (7.1 %) |
 
-Origen con ficha completa: **manual 329 (58.4 %)**, **heurística 115 (20.4 %)**, **por defecto 119 (21.1 %)**.
+Origen con ficha completa: **manual 332 (59.0 %)**, **heurística 115 (20.4 %)**, **por defecto 116 (20.6 %)**.
 
 Cortes por ranking:
 
 | Corte | Tipos | Origen |
 |---|---|---|
 | Top 100 | DIV 31 · COS 28 · MUT 22 · TEC 13 · MAG 6 · **HUM 0** | 100 % manual |
-| Top 200 | MUT 69 · DIV 44 · COS 36 · TEC 26 · MAG 15 · **HUM 10** | 195 manual · 4 heur. · 1 def. |
+| Top 200 | MUT 69 · DIV 45 · COS 36 · TEC 26 · MAG 15 · **HUM 9** | 196 manual · 4 heur. · 0 def. |
 
 Lectura:
 
 - El meta competitivo no depende del `Humano` por defecto: el top 100 es 100 % manual y no tiene ninguna carta Humano.
-- El `Humano` restante es, en su mayoría, correcto: Batman, Green Arrow, Punisher, Black Widow, Nightwing y compañía son humanos excepcionales por definición. La deuda está en la cola larga, no en el meta.
+- El top 200 ya no tiene ninguna carta por defecto; las nueve `Humano` son manuales y correctas (Batman, Punisher, Black Widow y compañía).
+- El `Humano` restante de la cola larga es, en su mayoría, correcto: humanos excepcionales por definición. La deuda está en personajes menores sin ficha clara, no en el meta.
 - Los personajes sin poderes de otros universos (Han Solo, Spock, Stormtrooper) también caen en `Humano`: la tabla no tiene un tipo «alienígena» y `Cósmico` está reservado a poder de escala universal.
 - El simulador ya usa la ficha completa: `loadCatalog()` rellena ocupación, afiliación y alias desde `balance/fichas.json`. Si el archivo falta, avisa y clasifica solo con el nombre.
-- La columna **Solo nombre** queda como diagnóstico: muestra qué pasaría sin el snapshot (HUM 34.6 % frente al 24.7 % real).
+- La columna **Solo nombre** queda como diagnóstico: muestra qué pasaría sin el snapshot (HUM 34.1 % frente al 24.2 % real).
+
+Entradas manuales cerradas en la cola larga: **Siren (602)** → Divino (Hila, hermana gemela de Mera), **Gog (288)** → Divino (viejo dios de DC, hermano de Magog) y **Thundra (665)** → Mutante (Femizon modificada genéticamente). Con ellas el `Humano` por defecto baja a 116 cartas y el top 200 queda sin clasificaciones por defecto.
 
 La caché de clasificación se indexa por `id` **y** texto clasificable, de modo que una llamada con solo el nombre no comparte resultado con otra de ficha completa. `clearHeroTypeCache()` vacía ambas cachés para scripts que comparan asignaciones.
 
@@ -260,22 +266,25 @@ Los grupos de héroes y villanos permiten planificar la formación. Los neutrale
 - Rareza congelada y respetada por app y servidor.
 - IA con punto medio 52 (antes 47).
 - Libro regenerado con las tres etapas y hoja Resumen con roles finales.
+- **Habilidades**: las cinco están implementadas y verificadas (`npm run abilities:check`).
+- **Tipos temáticos**: capa opcional, apagada por defecto, con mapa manual, heurística y auditoría de cobertura.
+- **Ficha de tipos**: `balance/fichas.json` da al simulador el mismo contexto que ve la app (nombre real, ocupación, afiliación y alias).
 
-### Habilidades (siguiente fase)
+### Habilidades
 
-Cinco habilidades iniciales en 12-20 cartas, no en todo el catálogo: **Sabotaje, Muro, Ráfaga, Líder y Ancla**. Cada habilidad se paga con stats según su fiabilidad:
+Cinco habilidades en **17 cartas**, no en todo el catálogo: **Sabotaje, Muro, Ráfaga, Líder y Ancla**. Cada carta paga la habilidad con stats: todas están por debajo de la mediana del catálogo (261 de total) y sirven de presupuesto. El diseño completo, con el roster y el margen de cada carta, vive en `habilidades.md`.
 
-| Tier | Coste en total | Cuándo |
-|---|---:|---|
-| Condicional | 10-15 | Depende de formación, posición o cualidad sorteada. |
-| Fiable | 20-30 | Se activa casi siempre. |
-| Gran giro | 35-45 | Cambia el resultado de un combate por sí sola. |
+| Habilidad | Eje | Efecto |
+|---|---|---|
+| Sabotaje | Control | −2 a los dos duelos adyacentes del rival; no puede ganar el suyo. No se acumula. |
+| Muro | Defensa | Su duelo no puede perderse: una derrota queda en empate. |
+| Ráfaga | Pico | +2 en su duelo; +5 si la cualidad es VEL. |
+| Líder | Apoyo | +1 a los dos duelos adyacentes de su dueño. No se acumula. |
+| Ancla | Resistencia | +6 en su duelo, ignora Sabotaje y gana los empates. |
 
-**Sabotaje** (única con números cerrados): resta **-6** a los otros cuatro duelos del rival, no puede ganar su propio duelo y no se acumula. Un `-10` se descartó por demasiado fuerte.
+Orden de resolución real (`resolveCombat`): stat base → formación (+5) → buffs propios (Ráfaga, Ancla, Líder) → debuffs rivales (Sabotaje) → clamp 0-100 → comparar → conversiones (Sabotaje no gana; Muro salva derrota; Ancla gana empate).
 
-Orden de resolución previsto: stats base → formación → buffs propios → debuffs del rival → inmunidad → clamp 0-100 → comparar.
-
-Implementación prevista: mapa en código `src/data/heroAbilities.ts` indexado por ID, fusionado en `heroRowToApi`, sin migración de base de datos.
+Constantes en `src/game/abilities.ts`: `SABOTAJE_PENALTY = 2`, `RAFAGA_BONUS = 2`, `RAFAGA_SPEED_BONUS = 5`, `LIDER_BONUS = 1`, `ANCLA_BONUS = 6`. El roster vive en `src/data/heroAbilities.ts` indexado por ID, así que no hay migración ni columna nueva.
 
 ### Rareza
 
@@ -301,9 +310,10 @@ Banda sana IA vs IA: **45-55%** de victorias. Fuera de **40-60%** hay un problem
 - **Fase 0 · Instrumentar**: libro + línea base. Hecho.
 - **Fase 1 · Escala común**: normalización a media 52 / desviación 18. Hecho.
 - **Fase 2 · Forma**: cubretodos, cobertura, nicho y suelo. Hecho.
-- **Fase 3 · Habilidades**: 5 habilidades en 12-20 cartas, pagadas con stats.
-- **Fase 4 · Rareza**: recalcular o desacoplar con valores estables.
-- **Fase 5 · Formaciones y economía**: decidir si el +5 escala y ajustar sobres y duplicados.
+- **Fase 3 · Habilidades**: 5 habilidades en 17 cartas, pagadas con stats. Hecho.
+- **Fase 4 · Rareza**: recalcular o desacoplar con valores estables. Pendiente.
+- **Fase 5 · Formaciones y economía**: decidir si el +5 escala y ajustar sobres y duplicados. Pendiente.
+- **Tipos temáticos**: capa opcional lista y auditada; falta decidir activación en producción, UI y persistencia.
 
 ## Cómo se aplica técnicamente
 
